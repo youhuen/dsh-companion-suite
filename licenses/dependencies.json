@@ -1,0 +1,393 @@
+{
+  "generatedAt": "2026-12-27T14:24:58.117Z",
+  "lockfile": "pnpm-lock.yaml",
+  "note": "Derived from the actually installed production dependency tree of pnpm-lock.yaml (lockfile-only peers excluded where autoInstallPeers=false). license text files are copied verbatim from each package.",
+  "count": 22,
+  "packages": [
+    {
+      "name": "@deepseek-ai/cosmokit",
+      "version": "1.10.1",
+      "license": "MIT",
+      "licenseGroup": "MIT",
+      "author": "Shigma <shigma10826@gmail.com>",
+      "contributors": [],
+      "homepage": "",
+      "repository": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+      "description": "A collection of common utilities",
+      "licenseFilesCopied": [
+        "LICENSE"
+      ],
+      "licenseDir": "licenses/deps/deepseek-ai__cosmokit@1.10.1"
+    },
+    {
+      "name": "@deepseek-ai/schemastery",
+      "version": "3.20.1",
+      "license": "MIT",
+      "licenseGroup": "MIT",
+      "author": "Shigma <shigma10826@gmail.com>",
+      "contributors": [],
+      "homepage": "",
+      "repository": "git+https://github.com/deepseek-ai/deepseek-harness.git",
+      "description": "Type driven schema validator",
+      "licenseFilesCopied": [
+        "LICENSE"
+      ],
+      "licenseDir": "licenses/deps/deepseek-ai__schemastery@3.20.1"
+    },
+    {
+      "name": "@electron-internal/extract-zip",
+      "version": "1.0.11",
+      "license": "MIT",
+      "licenseGroup": "MIT",
+      "author": "",
+      "contributors": [],
+      "homepage": "",
+      "repository": "https://github.com/electron/extract-zip",
+      "description": "Fast, safe, native zip extraction for Node.js. Drop-in replacement for extract-zip.",
+      "licenseFilesCopied": [
+        "LICENSE"
+      ],
+      "licenseDir": "licenses/deps/electron-internal__extract-zip@1.0.11"
+    },
+    {
+      "name": "@electron/get",
+      "version": "5.1.1",
+      "license": "MIT",
+      "licenseGroup": "MIT",
+      "author": "Samuel Attard",
+      "contributors": [],
+      "homepage": "",
+      "repository": "https://github.com/electron/get",
+      "description": "Utility for downloading artifacts from different versions of Electron",
+      "licenseFilesCopied": [
+        "LICENSE"
+      ],
+      "licenseDir": "licenses/deps/electron__get@5.1.1"
+    },
+    {
+      "name": "@standard-schema/spec",
+      "version": "1.1.0",
+      "license": "MIT",
+      "licenseGroup": "MIT",
+      "author": "Colin McDonnell",
+      "contributors": [],
+      "homepage": "https://standardschema.dev",
+      "repository": "https://github.com/standard-schema/standard-schema",
+      "description": "A family of specs for interoperable TypeScript",
+      "licenseFilesCopied": [
+        "LICENSE"
+      ],
+      "licenseDir": "licenses/deps/standard-schema__spec@1.1.0"
+    },
+    {
+      "name": "@takboo/dsh-coopanion",
+      "version": "0.4.27",
+      "license": "AGPL-3.0-or-later",
+      "licenseGroup": "AGPL-3.0-or-later",
+      "author": "",
+      "contributors": [],
+      "homepage": "https://github.com/takboo/dsh-coopanion#readme",
+      "repository": "git+https://github.com/takboo/dsh-coopanion.git",
+      "description": "DeepSeek Whale desktop companion and task notifications for DeepSeek Harness",
+      "licenseFilesCopied": [
+        "LICENSE",
+        "LICENSE-MIT"
+      ],
+      "licenseDir": "licenses/deps/takboo__dsh-coopanion@0.4.27"
+    },
+    {
+      "name": "@types/node",
+      "version": "24.19.5",
+      "license": "MIT",
+      "licenseGroup": "MIT",
+      "author": "",
+      "contributors": [
+        "Microsoft TypeScript",
+        "Alberto Schiabel",
+        "Andrew Makarov",
+        "Benjamin Toueg",
+        "David Junger",
+        "Mohsen Azimi",
+        "Nikita Galkin",
+        "Sebastian Silbermann",
+        "Wilco Bakker",
+        "Trivikram Kamat",
+        "Junxiao Shi",
+        "ExE Boss",
+        "Piotr Błażejewicz",
+        "Anna Henningsen",
+        "NodeJS Contributors",
+        "Linus Unnebäck",
+        "wafuwafu13",
+        "Matteo Collina",
+        "Dmitry Semigradsky",
+        "René",
+        "Yagiz Nizipli"
+      ],
+      "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/node",
+      "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "description": "TypeScript definitions for node",
+      "licenseFilesCopied": [
+        "LICENSE"
+      ],
+      "licenseDir": "licenses/deps/types__node@24.19.5"
+    },
+    {
+      "name": "@types/trusted-types",
+      "version": "2.0.7",
+      "license": "MIT",
+      "licenseGroup": "MIT",
+      "author": "",
+      "contributors": [
+        "Jakub Vrana",
+        "Damien Engels",
+        "Emanuel Tesar",
+        "Bjarki",
+        "Sebastian Silbermann"
+      ],
+      "homepage": "https://github.com/DefinitelyTyped/DefinitelyTyped/tree/master/types/trusted-types",
+      "repository": "https://github.com/DefinitelyTyped/DefinitelyTyped.git",
+      "description": "TypeScript definitions for trusted-types",
+      "licenseFilesCopied": [
+        "LICENSE"
+      ],
+      "licenseDir": "licenses/deps/types__trusted-types@2.0.7"
+    },
+    {
+      "name": "debug",
+      "version": "4.4.3",
+      "license": "MIT",
+      "licenseGroup": "MIT",
+      "author": "Josh Junon (https://github.com/qix-)",
+      "contributors": [
+        "TJ Holowaychuk <tj@vision-media.ca>",
+        "Nathan Rajlich <nathan@tootallnate.net> (http://n8.io)",
+        "Andrew Rhyne <rhyneandrew@gmail.com>"
+      ],
+      "homepage": "",
+      "repository": "git://github.com/debug-js/debug.git",
+      "description": "Lightweight debugging utility for Node.js and the browser",
+      "licenseFilesCopied": [
+        "LICENSE"
+      ],
+      "licenseDir": "licenses/deps/debug@4.4.3"
+    },
+    {
+      "name": "dompurify",
+      "version": "3.4.17",
+      "license": "(MPL-2.0 OR Apache-2.0)",
+      "licenseGroup": "(MPL-2.0 OR Apache-2.0)",
+      "author": "Dr.-Ing. Mario Heiderich, Cure53 <mario@cure53.de> (https://cure53.de/)",
+      "contributors": [],
+      "homepage": "https://github.com/cure53/DOMPurify",
+      "repository": "git://github.com/cure53/DOMPurify.git",
+      "description": "DOMPurify is a DOM-only, super-fast, uber-tolerant XSS sanitizer for HTML, MathML and SVG. It runs as JavaScript and works in all modern browsers, as well as in Node.js (via jsdom). DOMPurify is written by security people who have vast background in web attacks and XSS. Fear not.",
+      "licenseFilesCopied": [
+        "LICENSE",
+        "LICENSE-MPL"
+      ],
+      "licenseDir": "licenses/deps/dompurify@3.4.17"
+    },
+    {
+      "name": "electron",
+      "version": "44.7.0",
+      "license": "MIT",
+      "licenseGroup": "MIT",
+      "author": "Electron Community",
+      "contributors": [],
+      "homepage": "",
+      "repository": "https://github.com/electron/electron",
+      "description": "Build cross platform desktop apps with JavaScript, HTML, and CSS",
+      "licenseFilesCopied": [
+        "LICENSE"
+      ],
+      "licenseDir": "licenses/deps/electron@44.7.0"
+    },
+    {
+      "name": "env-paths",
+      "version": "3.0.0",
+      "license": "MIT",
+      "licenseGroup": "MIT",
+      "author": "Sindre Sorhus",
+      "contributors": [],
+      "homepage": "",
+      "repository": "sindresorhus/env-paths",
+      "description": "Get paths for storing things like data, config, cache, etc",
+      "licenseFilesCopied": [
+        "license"
+      ],
+      "licenseDir": "licenses/deps/env-paths@3.0.0"
+    },
+    {
+      "name": "fflate",
+      "version": "0.8.3",
+      "license": "MIT",
+      "licenseGroup": "MIT",
+      "author": "Arjun Barrett <arjunbarrett@gmail.com>",
+      "contributors": [],
+      "homepage": "https://101arrowz.github.io/fflate",
+      "repository": "https://github.com/101arrowz/fflate",
+      "description": "High performance (de)compression in an 8kB package",
+      "licenseFilesCopied": [
+        "LICENSE"
+      ],
+      "licenseDir": "licenses/deps/fflate@0.8.3"
+    },
+    {
+      "name": "graceful-fs",
+      "version": "4.2.12",
+      "license": "BlueOak-1.0.0",
+      "licenseGroup": "BlueOak-1.0.0",
+      "author": "",
+      "contributors": [],
+      "homepage": "",
+      "repository": "https://github.com/isaacs/node-graceful-fs",
+      "description": "A drop-in replacement for fs, making various improvements.",
+      "licenseFilesCopied": [
+        "LICENSE.md"
+      ],
+      "licenseDir": "licenses/deps/graceful-fs@4.2.12"
+    },
+    {
+      "name": "marked",
+      "version": "18.1.1",
+      "license": "MIT",
+      "licenseGroup": "MIT",
+      "author": "Christopher Jeffrey",
+      "contributors": [],
+      "homepage": "https://marked.js.org",
+      "repository": "git+https://github.com/markedjs/marked.git",
+      "description": "A markdown parser built for speed",
+      "licenseFilesCopied": [
+        "LICENSE"
+      ],
+      "licenseDir": "licenses/deps/marked@18.1.1"
+    },
+    {
+      "name": "ms",
+      "version": "2.1.3",
+      "license": "MIT",
+      "licenseGroup": "MIT",
+      "author": "",
+      "contributors": [],
+      "homepage": "",
+      "repository": "vercel/ms",
+      "description": "Tiny millisecond conversion utility",
+      "licenseFilesCopied": [
+        "license.md"
+      ],
+      "licenseDir": "licenses/deps/ms@2.1.3"
+    },
+    {
+      "name": "progress",
+      "version": "2.0.3",
+      "license": "MIT",
+      "licenseGroup": "MIT",
+      "author": "TJ Holowaychuk <tj@vision-media.ca>",
+      "contributors": [
+        "Christoffer Hallas <christoffer.hallas@gmail.com>",
+        "Jordan Scales <scalesjordan@gmail.com>",
+        "Andrew Rhyne <rhyneandrew@gmail.com>",
+        "Marco Brack <PapstDonB@Googlemail.com>"
+      ],
+      "homepage": "",
+      "repository": "git://github.com/visionmedia/node-progress",
+      "description": "Flexible ascii progress bar",
+      "licenseFilesCopied": [
+        "LICENSE"
+      ],
+      "licenseDir": "licenses/deps/progress@2.0.3"
+    },
+    {
+      "name": "semver",
+      "version": "7.8.6",
+      "license": "ISC",
+      "licenseGroup": "ISC",
+      "author": "GitHub Inc.",
+      "contributors": [],
+      "homepage": "",
+      "repository": "git+https://github.com/npm/node-semver.git",
+      "description": "The semantic version parser used by npm.",
+      "licenseFilesCopied": [
+        "LICENSE"
+      ],
+      "licenseDir": "licenses/deps/semver@7.8.6"
+    },
+    {
+      "name": "sumchecker",
+      "version": "3.0.1",
+      "license": "Apache-2.0",
+      "licenseGroup": "Apache-2.0",
+      "author": "Mark Lee",
+      "contributors": [],
+      "homepage": "https://github.com/malept/sumchecker#readme",
+      "repository": "git+https://github.com/malept/sumchecker.git",
+      "description": "Checksum validator",
+      "licenseFilesCopied": [
+        "LICENSE"
+      ],
+      "licenseDir": "licenses/deps/sumchecker@3.0.1"
+    },
+    {
+      "name": "undici",
+      "version": "7.30.5",
+      "license": "MIT",
+      "licenseGroup": "MIT",
+      "author": "",
+      "contributors": [
+        "Daniele Belardi",
+        "Ethan Arrowood",
+        "Matteo Collina",
+        "Matthew Aitken",
+        "Robert Nagy",
+        "Szymon Marczak",
+        "Tomas Della Vedova"
+      ],
+      "homepage": "https://undici.nodejs.org",
+      "repository": "git+https://github.com/nodejs/undici.git",
+      "description": "An HTTP/1.1 client, written from scratch for Node.js",
+      "licenseFilesCopied": [
+        "LICENSE"
+      ],
+      "licenseDir": "licenses/deps/undici@7.30.5"
+    },
+    {
+      "name": "undici-types",
+      "version": "7.24.6",
+      "license": "MIT",
+      "licenseGroup": "MIT",
+      "author": "",
+      "contributors": [
+        "Daniele Belardi",
+        "Ethan Arrowood",
+        "Matteo Collina",
+        "Matthew Aitken",
+        "Robert Nagy",
+        "Szymon Marczak",
+        "Tomas Della Vedova"
+      ],
+      "homepage": "https://undici.nodejs.org",
+      "repository": "git+https://github.com/nodejs/undici.git",
+      "description": "A stand-alone types package for Undici",
+      "licenseFilesCopied": [
+        "LICENSE"
+      ],
+      "licenseDir": "licenses/deps/undici-types@7.24.6"
+    },
+    {
+      "name": "zod",
+      "version": "4.6.5",
+      "license": "MIT",
+      "licenseGroup": "MIT",
+      "author": "Colin McDonnell <zod@colinhacks.com>",
+      "contributors": [],
+      "homepage": "https://zod.dev",
+      "repository": "git+https://github.com/colinhacks/zod.git",
+      "description": "TypeScript-first schema declaration and validation library with static type inference",
+      "licenseFilesCopied": [
+        "LICENSE"
+      ],
+      "licenseDir": "licenses/deps/zod@4.6.5"
+    }
+  ]
+}

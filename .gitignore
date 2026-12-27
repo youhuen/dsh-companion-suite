@@ -1,0 +1,32 @@
+# 依赖与构建产物（不进 Git、不进 npm tarball）
+node_modules/
+.pnpm-store/
+dist/
+*.tgz
+*.log
+.DS_Store
+Thumbs.db
+
+# 本地密钥与个人数据（绝不入库/不进包）
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+cookies.json
+chat-pin.json
+
+# 模型/音频/受限美术素材
+*.onnx
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.gguf
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.ogg

@@ -1,0 +1,26 @@
+## Add youhuen/dsh-companion-suite
+
+- Repository: https://github.com/youhuen/dsh-companion-suite
+- npm package: `dsh-companion-suite@0.1.0` (published by the repository owner; registry link pending)
+- Category: `fun`
+- One new entry file: `data/plugins/youhuen__dsh-companion-suite.yml`; generated READMEs are not edited by hand.
+
+### What it does
+
+`dsh-companion-suite` is one installable DSH bundle that ships its own behaviour:
+
+- a sidebar dialogue bubble panel (our own `dsh-dialogue-viewer` code with session rebinding and failed-draft resend);
+- a single `cloudmusic_player` tool extending the MIT-licensed `dsh-cloudmusic-player@0.6.2` base by jx70 with real NetEase Cloud Music search, name-based playback with ambiguous-match confirmation, read-only recommendations, and opt-in listen-along change events (off by default, in-memory only). `lib/discover.mjs` and `lib/listen.mjs` are our new modules; upstream notices are kept.
+
+No other third-party plugin is re-uploaded under our account; `@takboo/dsh-coopanion@0.4.27` stays a locked upstream npm dependency and its restricted artwork is not redistributed. Optional speech/TTS models and personal plugins are not bundled.
+
+### Checklist
+
+- [ ] Repository is public and at least one day old (new repo; waiting period respected)
+- [ ] `dsh.bundle` declared in `package.json` with `cordis.patch.yml`
+- [ ] Repo topic `dsh-plugin` added
+- [ ] npm tarball verified installable from registry; `repository` points to this repo
+- [ ] `pnpm run verify:pack` clean; no `.git`, secrets, personal paths, models, or restricted artwork in the tarball
+- [ ] Only this entry file is added; README files untouched
+
+Source, license (`AGPL-3.0-or-later`, with upstream MIT notices retained) and model/optional-addon inventory: see `THIRD_PARTY_NOTICES.md`, `docs/SOURCES.md`, `docs/MODELS.md`, and `docs/OPTIONAL_ADDONS.md` in the repository.

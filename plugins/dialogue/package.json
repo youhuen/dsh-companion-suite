@@ -1,0 +1,32 @@
+{
+  "name": "dsh-companion-suite-dialogue",
+  "version": "0.1.0",
+  "private": true,
+  "description": "桌边陪伴套件·对话气泡面板（由本套件自研的 dsh-dialogue-viewer@0.3.0 并入，含会话重绑、失败草稿重发修复与通用会话解析）",
+  "license": "AGPL-3.0-or-later",
+  "author": "dsh-companion-suite contributors",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "dialogue",
+    "chat-history",
+    "voice-input"
+  ],
+  "dsh": {
+    "manifestVersion": "1",
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-modules"
+      ]
+    }
+  }
+}

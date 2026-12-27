@@ -1,0 +1,71 @@
+{
+  "name": "dsh-companion-suite",
+  "version": "0.1.0",
+  "description": "桌边陪伴套件：把 DSH 对话气泡面板、网易云音乐陪听/搜歌点歌/推荐与可选桌宠整合成一个可发布的 DSH 套件。自有改动 AGPL-3.0-or-later；并入的 MIT 上游代码保留原声明与许可。",
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "deepseek-harness",
+    "companion",
+    "dialogue",
+    "cloudmusic",
+    "netease",
+    "desktop-pet"
+  ],
+  "author": "dsh-companion-suite contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/youhuen/dsh-companion-suite.git"
+  },
+  "homepage": "https://github.com/youhuen/dsh-companion-suite#readme",
+  "bugs": {
+    "url": "https://github.com/youhuen/dsh-companion-suite/issues"
+  },
+  "bin": {
+    "dsh-companion-suite-doctor": "./bin/doctor.mjs"
+  },
+  "exports": {
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "bin",
+    "plugins",
+    "test",
+    "docs",
+    "licenses",
+    "scripts",
+    "README.md",
+    "CHANGELOG.md",
+    "THIRD_PARTY_NOTICES.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "test:upstream": "node --test plugins/cloudmusic/test/*.test.mjs",
+    "verify:licenses": "node scripts/verify-licenses.mjs",
+    "verify:pack": "node scripts/verify-pack.mjs",
+    "doctor": "node bin/doctor.mjs"
+  },
+  "engines": {
+    "node": ">=22.19",
+    "dsh": ">=0.3.0-rc.4 <0.4.0"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.18.1",
+    "@takboo/dsh-coopanion": "0.4.27"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

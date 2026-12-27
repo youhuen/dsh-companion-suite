@@ -1,0 +1,34 @@
+{
+  "name": "dsh-companion-suite-cloudmusic",
+  "version": "0.1.0",
+  "private": true,
+  "description": "桌边陪伴套件·网易云音乐播放器（基于 jx70 的 dsh-cloudmusic-player@0.6.2 MIT 底座，含本套件新增 lib/discover.mjs、lib/listen.mjs）",
+  "license": "AGPL-3.0-or-later",
+  "author": "dsh-cloudmusic-player contributors (MIT base, jx70); modifications and additions by dsh-companion-suite contributors (AGPL-3.0-or-later)",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./icon": "./icon.svg",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "icon": "./icon.svg",
+  "engines": {
+    "dsh": ">=0.3.0-rc.4 <0.4.0",
+    "node": ">=22"
+  },
+  "dependencies": {
+    "@deepseek-ai/schemastery": "^3.18.1"
+  },
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale"
+      ]
+    }
+  }
+}

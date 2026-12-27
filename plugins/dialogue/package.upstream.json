@@ -1,0 +1,40 @@
+{
+  "name": "dsh-dialogue-viewer",
+  "version": "0.3.0",
+  "description": "在左侧栏添加「对话」入口，以聊天气泡形式实时回看当前 DSH 会话里用户与助手的正文消息，并可直接在气泡下方给小鲸鱼发文字、图片和语音。",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "dialogue",
+    "chat-history",
+    "voice-input",
+    "对话"
+  ],
+  "dsh": {
+    "manifestVersion": "1",
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-modules"
+      ]
+    }
+  }
+}
