@@ -1,8 +1,13 @@
 # 变更记录 · dsh-companion-suite
 
-本项目遵循语义化版本；日期为本地候选整理日期。当前 **0.1.0 为待发布候选**：公开 GitHub 仓库 https://github.com/youhuen/dsh-companion-suite 已建，尚未把本地代码推上去；尚未上 npm，npm 待发布。
+本项目遵循语义化版本。**0.1.0 已于 2026-12-27 发布**：公开 GitHub 仓库 https://github.com/youhuen/dsh-companion-suite 的 `main` 与 tag `v0.1.0` 已推送，npm 包 https://www.npmjs.com/package/dsh-companion-suite 已公开。npm 上的 `0.1.0` tarball 是不可变快照；发布状态说明在发布后的仓库文档提交中补充，未改写该版本内容。
 
-## [0.1.0] — 2026-12-27（本地候选，待发布）
+## [0.1.0] — 2026-12-27（已发布）
+
+### 发布状态
+- 2026-12-27 23:16（北京时间）GitHub `main` 推送完成（发布提交 `c118503`，annotated tag `v0.1.0`，topics：`dsh-plugin`、`deepseek-harness`）。
+- 2026-12-27 23:35:31（北京时间，registry 记录 `2026-12-27T15:35:31.502Z`）npm 发布成功；dist shasum `e04c3de990b79d2a27525871f611e8c8bedf934f`，integrity `sha512-eDVOV8y2aNa9Dq5bSmru3OvCBoFK0OyIHXHnxPIzgDeTYEpEo6mUqJsmBClgJ2yBgYcrD0lQDSsXwTBHJT5wIQ==`，`latest` 指向 `0.1.0`。首次发布曾留下 npm 自动创建的 `0.0.0-stage` 占位版本，不是可安装的套件版本。
+- 公共 npm 的 `0.1.0` 已在一个全新隔离 DSH profile（独立 `DSH_HOME`、全新 web 模板）用 `plugin add dsh-companion-suite@0.1.0` 实装；`--dump-config` 与 doctor 退出码均为 0。GitHub Release 与 awesome-dsh-plugin PR 尚未提交（awesome 要求仓库满 1 天，约 2026-12-28 22:54 北京时间后）。
 
 ### 新增 · 套件与发布准备
 - 新建自有品牌套件 `dsh-companion-suite@0.1.0`（中文暂定“桌边陪伴套件”），一个 tarball 内含云音乐与对话两个宿主行；仅打包这一个套件。
@@ -31,6 +36,6 @@
 - 不包含账号、Cookie、密钥、个人路径、模型权重、音色/参考音频、鲸鱼纹理或桌宠精灵；卸装不删伙伴数据。
 
 ### 已知边界
-- 已在本地单测与隔离的 DSH `0.3.0-rc.5` 新 profile（独立 `DSH_HOME`，用本地 tarball 实装）验证；公开仓库已由伙伴授权创建于 `youhuen/dsh-companion-suite`，但本地代码待推送；npm 发布与 awesome PR 仍**待伙伴本人登录/授权**，未发布。
+- 已在本地单测与隔离的 DSH `0.3.0-rc.5` 新 profile（独立 `DSH_HOME`）验证，并完成公共 npm `0.1.0` 的全新隔离实装验收；npm tarball 的安装锁完整性（`sha512-eDVOV8y2…`）与 registry 一致。npm 版本未再次做 GUI 逐项点击回归；实际启动、客户端模块列出与只读路由探测是在同一份代码的隔离本地 tarball 上完成的，联网写入路径由离线注入测试覆盖。
 - 隔离全新 profile 安装后，组合树中旧 id 不存在会输出“patch: entry not found”的警告（本套件清单对旧 id 的压制在干净环境仍是预期提示，不影响启动）；真实 DSH 启动后两个客户端模块均被宿主列出，云音乐 `/api/cloudmusic-player/state` 与 `/health` 路由返回 200。真实网易云桌面端只做了只读状态/健康探测；点歌、推荐、陪听的联网写入路径未在本次以真实账号操作验证，由离线注入测试覆盖。
 - 网易云真实联网行为依赖客户端版本与登录态，自动化测试全部离线注入假数据；客户端未开/未登录时如实报错。

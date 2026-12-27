@@ -2,7 +2,7 @@
 
 > 底座：`dsh-cloudmusic-player@0.6.2`（jx70，MIT）。上游历史见 `CHANGELOG.upstream.md`；原 MIT 许可见 `LICENSE`。以下是套件 0.1.0 候选相对该上游底座的差异。
 
-## [0.1.0] — 2026-12-27（本地候选，待发布）
+## [0.1.0] — 2026-12-27（随 dsh-companion-suite 0.1.0 发布）
 
 ### 我们的新增
 - `lib/discover.mjs`：`DiscoveryService` 实现 `search`（公开只读）、`play_song`（明确匹配/候选确认后点播并复核）、`recommend`（只读真实候选；来源/降级如实标注；不改队列/不播放/不收藏）。

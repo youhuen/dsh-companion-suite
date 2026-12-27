@@ -1,19 +1,19 @@
 # 发布与投稿手册 / Publishing
 
-> 当前状态（2026-12-27 更新）：**仓库已建，等待把本地代码推上去/剩余发布授权与登录；npm 待发布**。伙伴授权创建的公开 GitHub 仓库为 https://github.com/youhuen/dsh-companion-suite （owner `youhuen`，repo `dsh-companion-suite`，public，当前为空仓库）。本地已准备可发布 tarball、测试与发布脚本，`package.json` 已写入该仓库地址；**本地代码尚未推送，npm 包、GitHub Release 与 awesome-dsh-plugin PR 均未发布/未提交**。当前环境没有可用的 `git`/`gh`，也没有本机 Git 凭据/SSH 密钥/GitHub CLI 登录/Token；浏览器登录不等于本机命令行已授权。npm 登录同样未确认（本机没有 `~/.npmrc` 或 Token 环境变量，也不能运行 `npm whoami`）。后续发布动作必须由伙伴本人登录并明确授权，助手不冒用账号、不代替点“发布”。
+> 当前状态（2026-12-27 发布后更新）：**`dsh-companion-suite@0.1.0` 已发布到 GitHub 与 npm，并已从公共 registry 在全新隔离 profile 完成安装验收。** 公开仓库 https://github.com/youhuen/dsh-companion-suite （owner `youhuen`，repo `dsh-companion-suite`，public）的 `main` 与 annotated tag `v0.1.0` 已推送，topics 为 `dsh-plugin`、`deepseek-harness`；npm 包 https://www.npmjs.com/package/dsh-companion-suite 已公开，`latest=0.1.0`，dist shasum `e04c3de990b79d2a27525871f611e8c8bedf934f`，integrity `sha512-eDVOV8y2aNa9Dq5bSmru3OvCBoFK0OyIHXHnxPIzgDeTYEpEo6mUqJsmBClgJ2yBgYcrD0lQDSsXwTBHJT5wIQ==`。**GitHub Release 与 awesome-dsh-plugin PR 尚未提交**（awesome 要求仓库创建满 1 天）。发布用的一次性 npm granular token 已在服务端吊销、本机临时凭据已删除。以下保留复现步骤，真实发布与验收结果见 §4.2；后续版本发布仍需伙伴明确授权。
 
 ## 0. 发布前需伙伴确认/提供
 
-| 待确认项 | 当前状态 | 确认后要做什么 |
+| 项目 | 当前状态 | 后续要做什么 |
 |---|---|---|
-| 正式包名 | 暂定 `dsh-companion-suite@0.1.0`；2026-12-27 只读查询公共 registry 返回 404（未找到），但最终以伙伴登录后 `npm view` / 发布结果为准 | 若被占用/无权使用，选自有 scope（如 `@youhuen/dsh-companion-suite`）并同步 `package.json`、README、子插件 name 可选保留，重新 pack |
-| GitHub 账号（owner）与仓库名（repo） | **已确认/已创建**：`youhuen/dsh-companion-suite`；本地 `package.json` 的 `repository`/`homepage`/`bugs` 已写入该地址；PR 条目实际文件为 `templates/awesome-dsh-plugin/data/plugins/youhuen__dsh-companion-suite.yml` | 待把本地代码 `git init`/commit/push 到该仓库；不要再用 `gh repo create` 新建，不要使用 jx70、changjiang91、takboo 账号或原包名 |
-| 仓库可见性 | **已确认 public**（2026-12-27 GitHub API 只读核对 `private=false`、`visibility=public`、`default_branch=main`、`size=0`、`pushed_at=2026-12-27T14:54:02Z`） | 推送本地代码后，加 topic `dsh-plugin`（及可选 `deepseek-harness`） |
-| 本机 git/gh 与 GitHub 凭据 | **缺失**：PATH 无 `git`、`gh`、`git-credential-manager`；无 `~/.gitconfig`、`~/.git-credentials`、`~/.ssh/id_*`、GitHub CLI `hosts.yml`、`GH_TOKEN`/`GITHUB_TOKEN`。仅浏览器登录 `youhuen`，不能证明或代替命令行凭据 | 伙伴本人安装/打开 Git（或告知已有 git.exe 路径）并完成登录授权：`gh auth login` 浏览器 OAuth，或 Git Credential Manager 登录 `youhuen`，或用本人 SSH key；助手只做本地提交/推送准备，不读取浏览器 cookie/不冒用账号 |
-| npm 登录 | **未确认/本机无凭据**：无 `~/.npmrc`、`NPM_TOKEN`；本机 PATH 无 `npm`（仅捆绑 pnpm），无法运行 `npm whoami` | 伙伴本人执行 `npm login` 并确认 `npm whoami` 是本人账号；需 2FA/一次性密码时本人完成 |
-| 正式发布动作 | **待伙伴明确说“发布”** | 助手可代跑命令，但需本人在场完成登录/2FA 并明确授权 |
-| 仓库创建满 1 天 | GitHub API 显示 `created_at=2026-12-27T14:54:00Z`；当天不满足 awesome 收录 CI | 先把代码推到公开仓库并加 topic `dsh-plugin`，满 1 天后（约 2026-12-28 22:54 北京时间以后）提 PR |
-| npm 发布后 24 小时内可能被 pnpm 跳过 | 已知行为 | 验装时显式写版本 `dsh-companion-suite@0.1.0`；提交 awesome 前先确认 registry `latest` 与 tarball 可下载 |
+| 正式包名 | **已发布**：`dsh-companion-suite@0.1.0`（unscoped，public）；`latest=0.1.0` | 后续版本沿用或按需调整；不要覆盖已发布版本号 |
+| GitHub 账号（owner）与仓库名（repo） | **已确认并推送**：`youhuen/dsh-companion-suite`；`main` 含发布提交 `c118503` 与之后的文档状态提交，annotated tag `v0.1.0` 指向发布提交；仓库 `package.json` 的 `repository`/`homepage`/`bugs` 与 PR 模板均指向该仓库 | 后续提交推 `main`；不要移动已发布的 `v0.1.0` tag，不要使用 jx70、changjiang91、takboo 账号或原包名 |
+| 仓库可见性 | **public**；默认分支 `main`；topics `dsh-plugin`、`deepseek-harness` 已加 | 无需重复建仓 |
+| 本机 git/gh 与 GitHub 凭据 | **本次用官方 Node + isomorphic-git 完成提交/推送**，并完成 GitHub CLI OAuth 设备授权（账号 `youhuen`，scope `read:user,repo`）；系统 PATH 仍无 `git`/`gh`，授权 token 仅存于本机受限文件，不在仓库/文档/聊天里 | 后续发行可继续用同一受限工具，或由伙伴配置正式 Git/gh；不得把浏览器登录当作命令行已授权 |
+| npm 登录与发布凭据 | **发布已完成**；npm 网页登录账号 `youhuen`，`~/.npmrc` 是伙伴的网页登录会话。发布接口要求可发布的 2FA；本次经伙伴明确确认，临时创建过 7 天有效、可绕过 2FA 的 granular token，发布后已在 npm 设置页删除并在服务端吊销，本机无 npm 发布 token | 后续版本由伙伴重新登录/完成 2FA，或再次明确授权创建短时最小权限凭据；不要复用或泄露临时 token |
+| 正式发布动作 | **已完成**：伙伴确认“继续发布”并授权发布凭据后执行 `npm publish`，registry 于 `2026-12-27T15:35:31.502Z` 记录 `0.1.0` | 后续版本发布前仍需伙伴明确授权 |
+| 仓库创建满 1 天 | GitHub API 显示 `created_at=2026-12-27T14:54:00Z`，已推送代码与 topic，但发布日期当天不满足 awesome 收录 CI | 满 1 天后（约 2026-12-28 22:54 北京时间以后）再由伙伴决定/授权提 PR |
+| npm 发布后 24 小时内可能被 pnpm 跳过 | 已知行为；本次验收已显式写 `@0.1.0` | 文档读者安装时也建议显式写版本；提交 awesome 前再次确认 `latest` 与 tarball 可下载 |
 
 ## 1. 本地预检（已可执行，无需账号）
 
@@ -32,9 +32,9 @@ pnpm run verify:pack                # 解包核对真实 tarball：无 .git、�
 - 不要在仓库目录放 `.env`、Cookie、模型、个人音色、截图之外的私人文件；`pnpm run verify:pack` 会拦截常见项。
 - 首次发布只需这一个套件包；`plugins/*` 是工作区私有子包，不单独发布。
 
-## 2. 把本地代码推到已建好的公开仓库（仓库已建，缺本机 git 与 GitHub 凭据）
+## 2. 把本地代码推到公开仓库（2026-12-27 已完成；以下为复现/后续步骤）
 
-目标仓库：https://github.com/youhuen/dsh-companion-suite （已存在且为空，**不需要也不能再执行 `gh repo create`**）。本机当前没有 `git`/`gh` 命令和凭据，以下命令需在伙伴本人完成 Git 安装与登录授权后执行：
+目标仓库：https://github.com/youhuen/dsh-companion-suite （已存在且公开，**不需要也不能再执行 `gh repo create`**）。本次环境没有 `git`/`gh`，实际用 isomorphic-git 完成下面等价操作（含 annotated tag、push、topics）；若使用标准 Git 工具，可在伙伴本人登录授权后执行：
 
 ```powershell
 cd <套件目录>
@@ -54,10 +54,10 @@ gh repo edit youhuen/dsh-companion-suite --add-topic dsh-plugin --add-topic deep
 ```
 
 - 若没有 `gh`：可用 Git for Windows 自带的 Git Credential Manager 在首次 push 时选浏览器登录（必须是 `youhuen` 本人）；或在 GitHub 网页手动加 topic `dsh-plugin`。也可由伙伴本人提供已授权的本机 git 路径/环境给助手代跑本地提交，但云端推送仍需本人授权。
-- `package.json` 已写入真实 `repository`/`homepage`/`bugs` 并会重新 `pnpm pack`；不要用旧 tarball 发布。
-- 当前状态：**仓库已建/空，本地代码尚未 commit/push**；浏览器已登录不等于命令行已登录，推送前必须核对凭据归属。
+- `package.json` 已写入真实 `repository`/`homepage`/`bugs`，发布用 tarball 已包含这些字段；不要再用旧 tarball 覆盖发布。
+- 当前状态：**已完成**。`refs/heads/main` 与 `refs/tags/v0.1.0` 均已在 GitHub；`v0.1.0` 指向发布提交，之后的文档状态更新只追加到 `main`，不改写已发布 tag。
 
-## 3. 发布到 npm（需要伙伴本人登录并明确确认）
+## 3. 发布到 npm（0.1.0 已完成；以下命令供复现/后续版本参考）
 
 ```powershell
 npm whoami                          # 必须显示伙伴本人 npm 账号；不是本人就停
@@ -65,11 +65,11 @@ npm view dsh-companion-suite version # 若已存在/无权使用，停下来与�
 npm publish .\dist\dsh-companion-suite-0.1.0.tgz --access public
 ```
 
-- 发布前再次确认 tarball 是加入真实 `repository`（`youhuen/dsh-companion-suite`）后重新打的包，并核对 SHA256；npm 登录需伙伴本人在已安装 npm 的终端完成（本机目前只能运行捆绑 pnpm，PATH 无 npm）。
-- 首次发新包时 npm 可能短暂只返回 `+ name@version` 但 registry 尚不可装；等待/重查：
+- 发布前再次确认 tarball 是加入真实 `repository`（`youhuen/dsh-companion-suite`）后重新打的包，并核对 SHA256。本次实际用便携官方 Node/npm 运行；系统 PATH 默认仍可能没有 Node/npm。
+- 首次发新包时 npm 可能先返回 `202`/`+ name@version` 并创建 `0.0.0-stage` 占位，几分钟后正式版本才出现；等待/重查：
   `npm view dsh-companion-suite@0.1.0 version dist.tarball dist.integrity`，确认 `dist-tags.latest` 指向 `0.1.0` 且 tarball URL 可下载。
-- 如 npm 账号开了 2FA，输入 OTP 的动作由伙伴本人完成。
-- 未发布前状态一律写 **待发布**，不要把本地 tarball 说成“已上 npm”。
+- 0.1.0 发布时网页登录会话被 npm 以“需要 2FA 或带 bypass 2FA 的 granular token”拒绝；经伙伴确认，临时创建了 7 天有效、包读写权限的 granular token（当时该账号没有可发布 2FA，且未发布的新 unscoped 包只能选“所有套餐”）。发布成功后立即吊销并删除本机临时文件。**不要**把这一步当作常态；后续优先启用 2FA 或配置可信发布（Trusted Publishing）。
+- 未发布前状态写 **待发布**，不要把本地 tarball 说成“已上 npm”；发布后以 registry 实际元数据为准。
 
 ## 4. 发布后干净安装验收（npm 版本）
 
@@ -83,7 +83,7 @@ dsh --profile suite-npm-verify --dump-config      # 看组合树是否含两个�
 
 验收要点：registry 实际装的版本 = `0.1.0`；配置中出现 `companion-suite-cloudmusic`、`companion-suite-dialogue`；旧 `cloudmusic-player`/`dialogue-viewer` 未启用；doctor 无致命错误；真实 DSH 启动不崩；`cloudmusic_player` 工具只有一套；卸载/禁用后不删数据。把实际输出记入进度卡。
 
-### 4.1 本地 tarball 实装记录（2026-12-27，已完成；npm 版本验收仍待发布后执行）
+### 4.1 本地 tarball 实装记录（2026-12-27，已完成）
 
 环境：本机 DSH `0.3.0-rc.5`、runtime Node `v24.22.3`、pnpm `11.28.5`；**没有触碰正在用的 `desktop` profile**，使用一个独立的临时 `DSH_HOME`。本机 `dsh` 不在 PATH，用 Electron 的 Node 模式执行 asar 内 CLI（普通安装环境可直接用 `dsh` 命令；下面尖括号路径请换成你本机的实际位置）：
 
@@ -111,7 +111,16 @@ $bin = '<DSH 安装目录>\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh\
 - 实际启动隔离 web profile 后，本机回环端口返回 200；页面注入的两个客户端模块清单同时出现 `dsh-companion-suite-dialogue/client.js` 与 `dsh-companion-suite-cloudmusic/client.js`；`GET /api/cloudmusic-player/state` 与 `GET /api/cloudmusic-player/health` 返回 200（只读探测本机网易云客户端当前状态，`transport: connection.fetch`）。随后停止该隔离进程。
 - 卸载安全：在隔离 `suite-e2e` profile 中预置两个哨兵数据文件后执行 `plugin --profile suite-e2e remove dsh-companion-suite`，退出码 0；依赖与 bundle 项移除、profile 的 `node_modules\dsh-companion-suite` 不再存在，两个哨兵文件原样保留。没有访问或删除任何正式数据目录。
 - 最终重新打包后又在一个全新的隔离 web profile 实装核对：`plugin add` 与 `--dump-config` 退出码 0，组合树同时含 `companion-suite-cloudmusic` 与 `companion-suite-dialogue`，doctor 退出码 0，无阻断性冲突。
-- 边界：这轮只验证了本地 tarball 的安装/激活/只读路由与卸载保留数据；**没有**执行 npm registry 安装（尚未发布），未用真实账号执行点歌/推荐/陪听写入操作（这些由离线注入测试覆盖），未进行图形界面逐项点击回归。
+- 边界：这轮只验证了本地 tarball 的安装/激活/只读路由与卸载保留数据；未用真实账号执行点歌/推荐/陪听写入操作（这些由离线注入测试覆盖），未进行图形界面逐项点击回归。公共 npm 版本的实装见下节。
+
+### 4.2 公共 npm 0.1.0 干净安装验收（2026-12-27，已完成）
+
+- 使用全新的独立 `DSH_HOME`（与正在用的 `desktop` profile 分离），通过随 DSH 附带的 web 模板新建 `suite-public-1227`，并把 npm 用户配置指向不含任何凭据的临时空配置；执行 `plugin add dsh-companion-suite@0.1.0` 从公共 `https://registry.npmjs.org/` 实装，退出码 0。profile 依赖为 `dsh-companion-suite: 0.1.0`，`dsh.profile.bundles` 包含 `dsh-companion-suite`；锁文件解析的包版本为 `0.1.0`、integrity 为 `sha512-eDVOV8y2aNa9Dq5bSmru3OvCBoFK0OyIHXHnxPIzgDeTYEpEo6mUqJsmBClgJ2yBgYcrD0lQDSsXwTBHJT5wIQ==`，与 registry 发布元数据一致。
+- `--dump-config` 退出码 0，输出 51768 字节；组合树含 `companion-suite-cloudmusic`（指向隔离 profile 内 `node_modules/dsh-companion-suite/plugins/cloudmusic/index.js`）与 `companion-suite-dialogue`（指向 `.../plugins/dialogue/lib/index.js`）。stderr 仅有两条干净环境下预期的非阻断提示：`patch: entry "cloudmusic-player" not found`、`patch: entry "dialogue-viewer" not found`。
+- `dsh-companion-suite-doctor --profile suite-public-1227` 退出码 0：Node `24.22.3` 满足要求、未检测到旧插件、已安装套件 `0.1.0`、未发现阻断性冲突。
+- 装后元数据：`dsh-companion-suite@0.1.0`，license `AGPL-3.0-or-later`，repository `git+https://github.com/youhuen/dsh-companion-suite.git`；包内含 `bin`、`docs`、`licenses`、`plugins`、`scripts`、`test` 与来源/许可文档。
+- registry 公开记录：发布时间 `2026-12-27T15:35:31.502Z`，dist shasum `e04c3de990b79d2a27525871f611e8c8bedf934f`，`latest=0.1.0`。npm 首次建档时自动产生的 `0.0.0-stage` 占位仍列在旧版本列表里，不是可用的套件发行版，安装请明确写 `@0.1.0`。
+- 边界：公共 npm 版本完成了真实下载、安装、组合配置与 doctor 验收；没有对该隔离新 profile 再做浏览器启动/逐项点击回归。此前同一份代码的本地 tarball 已做隔离启动、客户端模块列出与只读路由探测，联网写入路径由离线注入测试覆盖。发布后的文档状态提交不包含在不可变的 npm 0.1.0 tarball 中，npm 页面上的 README 为发布时快照。
 
 ## 5. 向 awesome-dsh-plugin 提 PR（需要伙伴本人 GitHub 账号；满 1 天后）
 
@@ -144,17 +153,17 @@ gh pr create --repo awesome-dsh-plugin/awesome-dsh-plugin --title "Add youhuen/d
 ```
 
 - 提交前可选本地预检（在其 README 所述脚本可用时）：`npm ci && node scripts/generate-readme.mjs`，但**不要提交生成出来的 README 改动**（只保留新增的 yml 文件）。
-- 当前状态：**仓库已建但本地代码尚未推送，目标仓库创建于 2026-12-27T14:54:00Z；需先推送、加 topic、满 1 天后由伙伴本人登录提交，本地未打开任何 PR**。
+- 当前状态：**代码、tag 与 topic 已就绪，尚未提 PR**。目标仓库创建于 `2026-12-27T14:54:00Z`，需满 1 天（约 2026-12-28 22:54 北京时间后）再由伙伴账号 `youhuen` 提交；本地未打开任何 PR。
 
 ## 6. 发布检查清单
 
 - [x] 伙伴授权创建公开 GitHub 仓库 `youhuen/dsh-companion-suite`（2026-12-27 已只读核对 public/空仓库）
 - [x] 在 `package.json` 写入真实 `repository`/`homepage`/`bugs` 并重新 pack；确认 tarball 无个人路径/密钥/模型/受限美术/`.git`
-- [ ] 伙伴本人完成本机 Git 安装 + GitHub 命令行登录/授权；本地 `git init`/commit/tag/push 到 `youhuen/dsh-companion-suite`（**未推送**）
-- [ ] 仓库加 topic `dsh-plugin` 等；确认仓库创建满 1 天后再提 awesome PR
-- [ ] 伙伴确认 npm 正式包名并本人 `npm login`（本机当前无 npm/无凭据）、完成 2FA；`npm publish` 成功
-- [ ] registry `latest` = 0.1.0，tarball 可下载，记录 sha256/integrity
-- [ ] 全新干净 profile 用 npm 版本实装 + doctor + `--dump-config` 验收
+- [x] 完成 GitHub 授权；本地 commit/tag 并 push 到 `youhuen/dsh-companion-suite`（2026-12-27 完成，`main` + annotated tag `v0.1.0`）
+- [x] 仓库加 topic `dsh-plugin`、`deepseek-harness`；仓库创建满 1 天后再提 awesome PR（**PR 尚未提交**）
+- [x] 伙伴确认发布并授权凭据；`npm publish` 成功，发布用临时 token 已立即吊销（2026-12-27）
+- [x] registry `latest` = 0.1.0，tarball 可下载，记录 shasum/integrity
+- [x] 全新干净 profile 用 npm 版本实装 + doctor + `--dump-config` 验收（见 §4.2）
 - [x] 全新隔离 web profile 用本地 tarball 实装 + doctor + `--dump-config` + 回环启动只读探测 + 隔离卸载保留数据（2026-12-27，见 §4.1）
-- [ ] 推送 `main` 与 `v0.1.0` tag 后核对 GitHub 页面代码/Release 可见（**当前仓库为空，未推送**）
+- [x] 推送 `main` 与 `v0.1.0` tag 后核对 GitHub API 的 ref 与 topics；GitHub Release 尚未创建
 - [ ] 仓库创建满 1 天后由伙伴账号 `youhuen` 向 awesome-dsh-plugin 提 PR（文件已按 `youhuen__dsh-companion-suite.yml` 备好）并跟踪 CI（当前**待提交**）
