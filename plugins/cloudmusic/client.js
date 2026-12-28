@@ -98,6 +98,14 @@ window.__ModuleLoader__.load({
         dailyUnavailable: '这台机器还没接日推',
         dailyFailed: '客户端没接住日推指令',
         dailyWindowWarn: '切日推会短暂唤起播放器窗口',
+        listen: '陪听',
+        listenOn: '陪听 · 开',
+        listenOff: '陪听 · 关',
+        listenOnTitle: '陪听已开启，点一下关闭',
+        listenOffTitle: '陪听已关闭，点一下开启',
+        listenLoading: '陪听状态读取中…',
+        listenBusy: '陪听切换中…',
+        listenFailed: '陪听开关没切成功，再点一下试试',
         modeTitle: '播放顺序',
         modeOrder: '顺序',
         modeCycle: '列表循环',
@@ -157,6 +165,14 @@ window.__ModuleLoader__.load({
         dailyUnavailable: 'Daily picks are not wired up on this machine',
         dailyFailed: 'The client did not take the daily command',
         dailyWindowWarn: 'Switching to daily picks briefly pulls the player window up',
+        listen: 'Listen-along',
+        listenOn: 'Listen · on',
+        listenOff: 'Listen · off',
+        listenOnTitle: 'Listen-along is on — click to turn it off',
+        listenOffTitle: 'Listen-along is off — click to turn it on',
+        listenLoading: 'Reading listen-along state…',
+        listenBusy: 'Toggling…',
+        listenFailed: 'Could not toggle listen-along, try again',
         modeTitle: 'Play order',
         modeOrder: 'Sequential',
         modeCycle: 'List loop',
@@ -339,6 +355,15 @@ window.__ModuleLoader__.load({
           stroke: filled ? 'none' : 'currentColor',
         }),
       )
+    // 陪听：小耳机。颜色跟着 currentColor 走，开/关的高亮由 .nc-listen-btn.on 决定。
+    const HeadphonesIcon = () =>
+      h(
+        Svg,
+        null,
+        h('path', { d: 'M4.5 14.5v-2.5a7.5 7.5 0 0115 0v2.5' }),
+        h('rect', { x: 3, y: 13.5, width: 3.4, height: 6, rx: 1.6 }),
+        h('rect', { x: 17.6, y: 13.5, width: 3.4, height: 6, rx: 1.6 }),
+      )
     // 播放顺序四态图标。MODE 枚举→图标在 MiniPlayer 里查表，这里只画形状。
     const ModeOrderIcon = () =>
       h(
@@ -385,6 +410,10 @@ window.__ModuleLoader__.load({
       const [err, setErr] = React.useState('')
       const [lyr, setLyr] = React.useState(null)
       const [lyrState, setLyrState] = React.useState('idle') // idle|loading|ok|off|none|error
+      // 陪听换歌事件的开关状态：null = 还没拉到；{ enabled, listening } 来自 GET /listen
+      const [listen, setListen] = React.useState(null)
+      const [listenBusy, setListenBusy] = React.useState(false)
+      const [listenErr, setListenErr] = React.useState(false)
 
       // ── 本地 UI ──
       const [ui, setUi] = React.useState(loadUi)
@@ -396,6 +425,9 @@ window.__ModuleLoader__.load({
       const rootRef = React.useRef(null)
       const volTimer = React.useRef(0)
       const volLast = React.useRef(0)
+      // 陪听开关：点击在途时别让旧轮询把按钮拽回去；每次切完 gen +1 作废旧响应
+      const listenLock = React.useRef(false)
+      const listenGen = React.useRef(0)
 
       const patchUi = React.useCallback((patch) => {
         setUi((prev) => {
@@ -420,6 +452,16 @@ window.__ModuleLoader__.load({
             } catch (e) {
               if (!alive) return
               setErr(String((e && e.message) || e))
+            }
+            // 陪听开关跟播放器状态同拍轮询；失败保持旧值，不打断上面的播放器状态
+            const gen = listenGen.current
+            try {
+              const l = await call('/listen')
+              if (alive && !listenLock.current && gen === listenGen.current && l && l.ok === true) {
+                setListen({ enabled: !!l.enabled, listening: !!l.listening })
+              }
+            } catch {
+              /* 下次轮询再试；按钮保持上一次已知状态 */
             }
           }
           if (alive) timer = window.setTimeout(tick, document.hidden ? POLL_HIDDEN_MS : POLL_MS)
@@ -655,6 +697,29 @@ window.__ModuleLoader__.load({
       }
 
       const retry = () => run('restart', () => post('/restart', {}))
+
+      /**
+       * 陪听换歌事件的开/关：点一下把目标状态（取反当前值）POST 给 /listen。
+       * 只在 false→true 时反映到服务端状态和按钮；失败只提示这一行小字，不碰播放器 err。
+       */
+      const toggleListen = async () => {
+        if (listenLock.current || !listen) return
+        const target = !listen.enabled
+        listenLock.current = true
+        setListenBusy(true)
+        setListenErr(false)
+        try {
+          const res = await post('/listen', { enabled: target })
+          if (!res || res.ok !== true) throw new Error((res && res.error) || 'failed')
+          setListen({ enabled: !!res.enabled, listening: !!res.listening })
+        } catch {
+          setListenErr(true)
+        } finally {
+          listenGen.current += 1
+          listenLock.current = false
+          setListenBusy(false)
+        }
+      }
 
       // ── 拖动 ──────────────────────────────────────────────────────────────
       const onPointerDown = (e) => {
@@ -1076,7 +1141,29 @@ window.__ModuleLoader__.load({
             busy === 'play_daily' ? h(RefreshIcon) : h(NoteIcon, { size: 11 }),
             h('span', null, busy === 'play_daily' ? t('dailyBusy') : t('daily')),
           ),
-          dailyErrText ? h('span', { className: 'nc-daily-hint' }, dailyErrText) : null,
+          // 陪听开关：小胶囊，开着实心高亮「陪听 · 开」，点一下变「陪听 · 关」
+          h('button', {
+            className: `nc-daily-btn nc-listen-btn${listen && listen.enabled ? ' on' : ''}`,
+            title: listenBusy
+              ? t('listenBusy')
+              : listen
+                ? t(listen.enabled ? 'listenOnTitle' : 'listenOffTitle')
+                : t('listenLoading'),
+            'aria-pressed': !!(listen && listen.enabled),
+            disabled: listenBusy || !listen,
+            onPointerDown: (e) => e.stopPropagation(),
+            onClick: toggleListen,
+          },
+            listenBusy ? h(RefreshIcon) : h(HeadphonesIcon),
+            h('span', null, listenBusy
+              ? t('listenBusy')
+              : listen
+                ? t(listen.enabled ? 'listenOn' : 'listenOff')
+                : t('listen')),
+          ),
+          dailyErrText || listenErr
+            ? h('span', { className: 'nc-daily-hint' }, dailyErrText || t('listenFailed'))
+            : null,
         ),
 
         // 音量行
@@ -1364,6 +1451,19 @@ body[data-ds-dark-theme] .nc-root{
 .nc-daily-hint{
   font-size:9px;line-height:1.2;
   color:var(--dsw-alias-state-error-primary,#d33);opacity:.9;
+}
+/* 陪听开关：跟今日推荐同款小胶囊；关着是普通描边款，开着实心强调色高亮 */
+.nc-listen-btn svg{width:11px;height:11px;flex:none;}
+.nc-listen-btn.on{
+  color:var(--nc-accent-ink);
+  border-color:var(--nc-accent);
+  background:var(--nc-accent);
+}
+.nc-listen-btn.on:hover:not(:disabled){
+  color:var(--nc-accent-ink);
+  border-color:var(--nc-accent);
+  background:var(--nc-accent);
+  filter:brightness(1.08);
 }
 
 /* ── 音量 ── */

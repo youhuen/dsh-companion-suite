@@ -1,7 +1,7 @@
 # 第三方声明与来源总账 / Third-Party Notices
 
-- 套件：`dsh-companion-suite@0.1.0`（中文暂用名「桌边陪伴套件」）
-- 本文件对应源码快照日期：2026-12-27
+- 套件：`dsh-companion-suite@0.1.1`（中文暂用名「桌边陪伴套件」）
+- 本文件对应源码快照日期：2026-12-28
 - 自有部分（根配置、安装/诊断脚本、文档、`dsh-dialogue-viewer` 的改名与修复、`dsh-cloudmusic-player` 中的新增与修改）按 **AGPL-3.0-or-later** 发布；完整文本见根 `LICENSE`。
 - 并入的 MIT 上游代码**不改变其原作者**。我们只是整合已有成果并附加自己的改动，不把别人的代码、模型、美术或文档写成原创。
 - 机器可读版本：`licenses/dependencies.json`（生产依赖及其许可证）；逐文件来源见 `docs/SOURCES.md`；模型与外部可选组件见 `docs/MODELS.md`。
@@ -27,9 +27,9 @@
 | 来源 | npm 包 `dsh-cloudmusic-player@0.6.2`；上游作者/维护者 **jx70**；仓库 `https://github.com/jx70/dsh-cloudmusic-player`；上游包元数据保存在 `plugins/cloudmusic/package.upstream.json` |
 | 许可证 | 上游 **MIT**，原文保留在 `plugins/cloudmusic/LICENSE` 与 `licenses/dsh-cloudmusic-player-MIT.txt`（Copyright (c) 2026 dsh-cloudmusic-player contributors） |
 | 上游原生能力 | 本机网易云客户端控制：播放/暂停/切歌/进度/音量/歌词/每日推荐/播放模式/收藏等 |
-| 我们的改动/新增 | `lib/discover.mjs`（**新增**）：真实网易云搜索、按名点歌、同名/多版本候选确认、只读推荐（每日/已喜欢/相似/关键词）、失败降级与如实报错；`lib/listen.mjs`（**新增**）：陪听开关、曲目稳定判定、去重/冷却/不补发/自触发抑制、按 DSH 当前可用会话投递、可选语音占用跳过；`index.js`（**修改**）：注册 `search/play_song/recommend/listen_on/listen_off/listen_status`、配置项、从个人路径改配置化、会话与语音地址可配；`package.json`（**修改**）：子包改名/私有化/许可证改为 AGPL-3.0-or-later 并保留上游 MIT；新增并运行 `test/*.test.mjs`；新增本套件编写的 README 与 CHANGELOG；原 `CHANGELOG.upstream.md` 保留为上游历史 |
+| 我们的改动/新增 | `lib/discover.mjs`（**新增**）：真实网易云搜索、按名点歌、同名/多版本候选确认、只读推荐（每日/已喜欢/相似/关键词）、失败降级与如实报错；`lib/listen.mjs`（**新增**）：陪听开关（0.1.1 起默认开启，构造即 `enable()`，`defaultEnabled:false` 可关；`listen_off` 临时关闭、重载恢复默认开）、曲目稳定判定、去重/冷却/不补发/自触发抑制、按 DSH 当前可用会话投递、可选语音占用跳过；`lib/listen-route.mjs`（**新增**，0.1.1）：陪听开关路由处理 `GET/POST /api/cloudmusic-player/listen`（GET 读状态、POST 按布尔 `enabled` 切换、坏 body 400、未知方法 405）；`index.js`（**修改**）：注册 `search/play_song/recommend/listen_on/listen_off/listen_status`、配置项、从个人路径改配置化、会话与语音地址可配，0.1.1 注册 `GET/POST /listen` 路由并同步默认开启口径文案；`client.js`（**修改**）：入口 id 改为 `dsh-companion-suite-cloudmusic`，0.1.1 新增悬浮播放器展开态「陪听 · 开/关」小胶囊按钮（读/写 `/listen`，只切开关、不改队列；与播放器状态同拍轮询，切换在途防旧响应）；`package.json`（**修改**）：子包改名/私有化/许可证改为 AGPL-3.0-or-later 并保留上游 MIT；新增并运行 `test/*.test.mjs`（含 0.1.1 的 `test/listen-route.test.mjs`）；新增本套件编写的 README 与 CHANGELOG；原 `CHANGELOG.upstream.md` 保留为上游历史 |
 | 许可证关系 | 我们的新增与修改按 AGPL-3.0-or-later 发布；MIT 允许这一点，但原作者版权与 MIT 许可声明继续保留。上游原有的纯 MIT 版本仍可在 npm 获取 |
-| 对应文件 | `plugins/cloudmusic/index.js`、`lib/discover.mjs`、`lib/listen.mjs`、`test/*`、`CHANGELOG.upstream.md`、`LICENSE` |
+| 对应文件 | `plugins/cloudmusic/index.js`、`client.js`、`lib/discover.mjs`、`lib/listen.mjs`、`lib/listen-route.mjs`、`test/*`、`CHANGELOG.upstream.md`、`LICENSE` |
 
 > 说明：`lib/player.mjs` 等文件来自上游 MIT 包；我们在其中未做修改的文件仍是上游代码。详细逐文件“改了/没改”见 `docs/SOURCES.md`。
 

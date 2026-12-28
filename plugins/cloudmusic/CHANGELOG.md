@@ -1,6 +1,24 @@
 # 本目录变更记录（套件内云音乐模块）
 
-> 底座：`dsh-cloudmusic-player@0.6.2`（jx70，MIT）。上游历史见 `CHANGELOG.upstream.md`；原 MIT 许可见 `LICENSE`。以下是套件 0.1.0 候选相对该上游底座的差异。
+> 底座：`dsh-cloudmusic-player@0.6.2`（jx70，MIT）。上游历史见 `CHANGELOG.upstream.md`；原 MIT 许可见 `LICENSE`。以下是套件 0.1.0 起相对该上游底座的差异。
+
+## [0.1.1] — 2026-12-28（待发布）
+
+### 新增
+- `lib/listen-route.mjs`（**新增**，零第三方依赖）：`handleListenRequest(request, { listen, jsonResponse })`；`GET` 读 `status()` 只返回 `{ ok, enabled, listening, defaultEnabled }`；`POST` 要求 body `{ enabled: boolean }`，true 走 `enable()`、false 走 `disable()`；坏 body/非布尔 400 `bad-body` 不碰开关；未知方法 405 `method-not-allowed`；异常交给 `index.js` 的 guard 统一处理。
+- `test/listen-route.test.mjs`（**新增**）：9 项离线用例覆盖 GET/POST、开关变化、坏 body、未知方法、status 抛错。
+- `client.js`：DSH 右下角悬浮播放器**展开态**底行新增「陪听 · 开/关」小胶囊按钮（在「今日推荐」旁）——开着是实心强调色、关着是灰色描边；点击后等 POST `/listen` 结果再落状态，在途时不会被旧轮询拽回，失败提示「陪听开关没切成功，再点一下试试」；陪听状态跟播放器状态同拍轮询（可见约 2 秒一次、页面隐藏时跳过，切回可见立即补拉）。按钮只切开关，不影响播放/队列。中英文文案与样式同步。
+
+### 修改
+- `lib/listen.mjs`：构造选项 `defaultEnabled`（默认 true，非 false 即开）；构造末尾 `if (this.defaultEnabled) this.enable()`；`status().defaultEnabled` 改为如实反映构造选项；`enable()` 文案改为「默认开启；listen_off 可临时关闭」；`defaultEnabled: false` 保持 0.1.0 的默认关行为。
+- `index.js`：import `handleListenRequest`；ROUTES 新增 `listen: \`${NS}/listen\``；路由表新增 `GET/POST /listen` 条目（经 guard 包装）；陪听配置注释、工具说明与 `listen_on`/`listen_off`/`listen_status` 返回文案改为默认开启口径。
+- `test/listen.test.mjs`：harness 透传 `defaultEnabled`；默认行为用例改为「默认开启：构造即 enable、150ms 定时器、首次 tick 只建基线不冒泡、enable 幂等、disable/stop 清理」；新增 `defaultEnabled: false` 兼容用例。
+- `package.json`：版本 `0.1.0` → `0.1.1`。
+- 根目录：`package.json` 版本 `0.1.1`；`test/listen.test.mjs` 补默认开启与 `defaultEnabled: false` 兼容用例；`scripts/verify-pack.mjs` 版本检查同步 0.1.1 并把 `lib/listen-route.mjs`、`test/listen-route.test.mjs` 纳入必需文件清单。
+
+### 测试
+- 离线：本目录 165 项全过，套件根目录 34 项全过（便携 Node 24.22.3 `--test`）。
+- 桌面版 DSH 真实环境：悬浮播放器展开态显示「陪听 · 开/关」按钮；点按钮→工具 `listen_status` 变「已关闭」，再点→「已开启」；工具 `listen_off`/`listen_on` → 按钮 2 秒内跟着变。
 
 ## [0.1.0] — 2026-12-27（随 dsh-companion-suite 0.1.0 发布）
 

@@ -1,7 +1,7 @@
 /**
  * lib/listen.mjs —— 「陪听」换歌事件
  * ============================================================================
- * 默认关闭，只在本次插件运行期间有效（重启 / 热重载恢复关闭）。
+ * 默认开启，只在本次插件运行期间有效（listen_off 可临时关闭；重启 / 热重载恢复默认开启）。
  *
  * 开启后轮询 PlayerService 已有的客户端日志车道（elog，只读内存状态，不额外打接口）。
  * 只有「当前曲目 songId 真的换成了另一首，并且稳定播放」才把一条事件送进
@@ -145,6 +145,8 @@ export class ListenService {
     this.now = options.now || (() => Date.now())
     this.setInterval = options.setInterval || ((fn, ms) => setInterval(fn, ms))
     this.clearInterval = options.clearInterval || ((timer) => clearInterval(timer))
+    // 默认开启；传 defaultEnabled:false 可回到「默认关闭、手动 listen_on」的用法
+    this.defaultEnabled = options.defaultEnabled !== false
 
     this.enabled = false
     this.timer = null
@@ -226,6 +228,7 @@ export class ListenService {
     }
     this.player?.on?.('self-action', this.onSelfAction)
     this.player?.on?.('self-action-result', this.onSelfResult)
+    if (this.defaultEnabled) this.enable()
   }
 
   #emptyCounters() {
@@ -277,7 +280,7 @@ export class ListenService {
       }, this.cfg.pollMs)
       this.timer?.unref?.()
     }
-    this.log('陪听已开启（仅本次运行有效）')
+    this.log('陪听已开启（默认开启；listen_off 可临时关闭）')
     return this.status()
   }
 
@@ -327,7 +330,7 @@ export class ListenService {
     const base = {
       enabled: this.enabled,
       runtimeOnly: true,
-      defaultEnabled: false,
+      defaultEnabled: this.defaultEnabled,
       listening: this.enabled && !!(es && es.available && es.track),
       elogAvailable: !!(es && es.available),
       current,

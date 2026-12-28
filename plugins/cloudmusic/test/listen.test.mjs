@@ -41,6 +41,7 @@ function harness(overrides = {}) {
   }
   const service = new ListenService({
     player,
+    defaultEnabled: overrides.defaultEnabled,
     log: (m) => logs.push(m),
     now: () => nowMs,
     setInterval: (fn, ms) => { timer.fn = fn; timer.ms = ms; return timer },
@@ -69,23 +70,23 @@ function harness(overrides = {}) {
   }
 }
 
-test('默认关闭，不装定时器；关闭时 tick/自操作事件都不做事', async () => {
+test('默认开启：构造即装 150ms 定时器，status 标 defaultEnabled:true，首次 tick 只建基线不冒泡', async () => {
   const h = harness()
-  assert.equal(h.service.enabled, false)
-  assert.equal(h.timer.fn, null)
+  assert.equal(h.service.enabled, true)
+  assert.equal(typeof h.timer.fn, 'function')
+  assert.equal(h.timer.ms, 150)
   assert.equal(await h.service.tick(), false)
-  h.player.emit('self-action', { action: 'play_song' })
-  assert.equal(h.service.suppress, null)
   const st = h.service.status()
-  assert.equal(st.enabled, false)
+  assert.equal(st.enabled, true)
+  assert.equal(st.defaultEnabled, true)
   assert.equal(st.runtimeOnly, true)
   assert.equal(st.current.title, '起点的歌')
+  assert.equal(st.listening, true)
   assert.equal(h.sent.length, 0)
 })
 
-test('enable 只装一个 150ms 轮询；重复 enable 不重置；重启/stop 后恢复关闭', async () => {
+test('enable 幂等：重复 enable 不重置定时器；stop 后关闭', async () => {
   const h = harness()
-  h.service.enable()
   const fn = h.timer.fn
   assert.equal(h.timer.ms, 150)
   assert.equal(h.service.enabled, true)
@@ -94,9 +95,29 @@ test('enable 只装一个 150ms 轮询；重复 enable 不重置；重启/stop �
   h.service.stop()
   assert.equal(h.timer.cleared, true)
   assert.equal(h.service.enabled, false)
-  const fresh = harness()
-  assert.equal(fresh.service.enabled, false)
-  assert.equal(fresh.timer.fn, null)
+})
+
+test('defaultEnabled:false 时保持旧行为：默认关闭、不装定时器、关闭时 tick/自操作事件都不做事；手动 enable 仍可用', async () => {
+  const h = harness({ defaultEnabled: false })
+  assert.equal(h.service.enabled, false)
+  assert.equal(h.timer.fn, null)
+  assert.equal(await h.service.tick(), false)
+  h.player.emit('self-action', { action: 'play_song' })
+  assert.equal(h.service.suppress, null)
+  const st = h.service.status()
+  assert.equal(st.enabled, false)
+  assert.equal(st.defaultEnabled, false)
+  assert.equal(st.current.title, '起点的歌')
+  assert.equal(h.sent.length, 0)
+  h.service.enable()
+  assert.equal(h.service.enabled, true)
+  assert.equal(typeof h.timer.fn, 'function')
+  assert.equal(h.timer.ms, 150)
+  const fn = h.timer.fn
+  h.service.enable()
+  assert.equal(h.timer.fn, fn)
+  h.service.stop()
+  assert.equal(h.service.enabled, false)
 })
 
 test('开启时正在放的歌只当基线，不冒泡；同曲暂停继续/拖进度/调音量/重复日志都不触发', async () => {

@@ -34,6 +34,7 @@ function makeHarness(options = {}) {
   const writePin = options.writePin || ((id) => { pins.push(id) })
   const svc = new ListenService({
     player,
+    defaultEnabled: options.defaultEnabled,
     log: (m) => logs.push(m),
     getCoopanion,
     getSessionController,
@@ -68,26 +69,24 @@ function makeHarness(options = {}) {
   }
 }
 
-test('默认关闭、仅本次运行有效；缺省配置跟随 DSH 可用会话（不写死个人聊天目录或助手名）', async () => {
+test('默认开启、仅本次运行有效；缺省配置跟随 DSH 可用会话（不写死个人聊天目录或助手名）', async () => {
   assert.equal(LISTEN_DEFAULTS.chatCwd, '')
   assert.equal(LISTEN_DEFAULTS.assistantName, '助手')
   const h = makeHarness()
-  assert.equal(h.svc.enabled, false)
-  assert.equal(h.timers.created, 0)
+  assert.equal(h.svc.enabled, true)
+  assert.equal(h.timers.created, 1)
   const st = h.svc.status()
-  assert.equal(st.enabled, false)
+  assert.equal(st.enabled, true)
   assert.equal(st.runtimeOnly, true)
-  assert.equal(st.defaultEnabled, false)
+  assert.equal(st.defaultEnabled, true)
   assert.equal(st.settings.chatCwd, '')
   assert.equal(st.settings.assistantName, '助手')
-  assert.equal(st.listening, false)
-  // 未开启时换歌不投递、不计候选
-  await h.tickAt(1000)
-  await h.toStable('202', 2000)
+  assert.equal(st.listening, true)
+  // 开启时正在放的歌只当基线，不冒泡
+  assert.equal(await h.tickAt(1000), false)
   assert.equal(h.followups.length, 0)
   assert.equal(h.svc.counters.delivered, 0)
-  // 开启：注册定时器；再次开启幂等
-  h.svc.enable()
+  // 再次开启幂等：不重复注册 timer
   h.svc.enable()
   assert.equal(h.svc.enabled, true)
   assert.equal(h.timers.created, 1)
@@ -96,10 +95,29 @@ test('默认关闭、仅本次运行有效；缺省配置跟随 DSH 可用会话
   assert.equal(h.svc.enabled, false)
   assert.equal(h.timers.cleared, 1)
   assert.equal(h.timers.created, 1)
-  // 新实例（相当于重启/重载）恢复关闭，旧曲/旧候选不补发
+  // 新实例（相当于重启/重载）恢复默认开启，旧曲/旧候选不补发
   const h2 = makeHarness()
-  assert.equal(h2.svc.enabled, false)
+  assert.equal(h2.svc.enabled, true)
+  assert.equal(h2.timers.created, 1)
   assert.equal(h2.followups.length, 0)
+  assert.equal(await h2.tickAt(1000), false)
+  assert.equal(h2.followups.length, 0)
+})
+
+test('defaultEnabled:false 时保持旧行为：默认关闭、不装定时器，手动 enable 后仍可用', async () => {
+  const h = makeHarness({ defaultEnabled: false })
+  assert.equal(h.svc.enabled, false)
+  assert.equal(h.timers.created, 0)
+  const st = h.svc.status()
+  assert.equal(st.enabled, false)
+  assert.equal(st.defaultEnabled, false)
+  // 未开启时换歌不投递、不计候选
+  assert.equal(await h.tickAt(1000), false)
+  await h.toStable('202', 2000)
+  assert.equal(h.followups.length, 0)
+  h.svc.enable()
+  assert.equal(h.svc.enabled, true)
+  assert.equal(h.timers.created, 1)
 })
 
 test('基线不冒泡：开启时已经在放的歌不发；真正手动换歌并稳定播放后才发一条真实信息', async () => {

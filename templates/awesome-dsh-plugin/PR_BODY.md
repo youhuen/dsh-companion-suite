@@ -1,7 +1,7 @@
 ## Add youhuen/dsh-companion-suite
 
 - Repository: https://github.com/youhuen/dsh-companion-suite
-- npm package: `dsh-companion-suite@0.1.0` (published by the repository owner; registry link pending)
+- npm package: `dsh-companion-suite@0.1.1` (published by the repository owner; registry link pending at PR time — update before submitting)
 - Category: `fun`
 - One new entry file: `data/plugins/youhuen__dsh-companion-suite.yml`; generated READMEs are not edited by hand.
 
@@ -10,7 +10,7 @@
 `dsh-companion-suite` is one installable DSH bundle that ships its own behaviour:
 
 - a sidebar dialogue bubble panel (our own `dsh-dialogue-viewer` code with session rebinding and failed-draft resend);
-- a single `cloudmusic_player` tool extending the MIT-licensed `dsh-cloudmusic-player@0.6.2` base by jx70 with real NetEase Cloud Music search, name-based playback with ambiguous-match confirmation, read-only recommendations, and opt-in listen-along change events (off by default, in-memory only). `lib/discover.mjs` and `lib/listen.mjs` are our new modules; upstream notices are kept.
+- a single `cloudmusic_player` tool extending the MIT-licensed `dsh-cloudmusic-player@0.6.2` base by jx70 with real NetEase Cloud Music search, name-based playback with ambiguous-match confirmation, read-only recommendations, and listen-along change events (on by default, in-memory only, with a toggle button in the floating player panel and a `defaultEnabled:false` opt-out). `lib/discover.mjs`, `lib/listen.mjs`, and `lib/listen-route.mjs` are our new modules; upstream notices are kept.
 
 No other third-party plugin is re-uploaded under our account; `@takboo/dsh-coopanion@0.4.27` stays a locked upstream npm dependency and its restricted artwork is not redistributed. Optional speech/TTS models and personal plugins are not bundled.
 

@@ -27,6 +27,7 @@ import { DailyService } from './lib/daily.mjs'
 import { DiscoveryService } from './lib/discover.mjs'
 import { LikeService } from './lib/like.mjs'
 import { ListenService } from './lib/listen.mjs'
+import { handleListenRequest } from './lib/listen-route.mjs'
 import { LyricsService } from './lib/lyrics.mjs'
 import { PlayerService, PLAYER_DEFAULTS } from './lib/player.mjs'
 import { mountTransport } from './lib/transport.mjs'
@@ -198,7 +199,7 @@ export const Config = z.object({
     .description('助手崩溃后最多自动重启几次；超了就停下来等用户点重试')
     .volatile(),
 
-  // ── 陪听（可选，默认关闭）──────────────────────────────────────────────
+  // ── 陪听（可选，默认开启）──────────────────────────────────────────────
   listenChatCwd: z
     .string()
     .default('')
@@ -265,6 +266,7 @@ const ROUTES = {
   action: `${NS}/action`,
   volume: `${NS}/volume`,
   lyrics: `${NS}/lyrics`,
+  listen: `${NS}/listen`,
   health: `${NS}/health`,
   restart: `${NS}/restart`,
 }
@@ -342,7 +344,7 @@ export function apply(ctx, config) {
   const player = new PlayerService({ backend, getConfig, log, daily, like })
   const discovery = new DiscoveryService({ getConfig, log, player, daily })
   const lyrics = new LyricsService({ getConfig }, cacheDir)
-  // 陪听换歌事件：默认关闭，只读 elog；投递只走官方 sessionController → agent.followup。
+  // 陪听换歌事件：默认开启（插件加载即自动 enable），只读 elog；投递只走官方 sessionController → agent.followup。
   const serviceOf = (key) => {
     try {
       return typeof ctx.get === 'function' ? ctx.get(key) : ctx[key]
@@ -455,6 +457,12 @@ export function apply(ctx, config) {
           { 'cache-control': 'public, max-age=3600' },
         )
       }),
+    },
+    {
+      // 陪听换歌事件的开关：悬浮播放器上的「陪听」小胶囊按钮走这里（GET 读状态，POST 切换）
+      path: ROUTES.listen,
+      methods: ['GET', 'POST'],
+      handler: guard((request) => handleListenRequest(request, { listen, jsonResponse })),
     },
     {
       path: ROUTES.health,
@@ -570,8 +578,8 @@ export function apply(ctx, config) {
         + 'recommend 只读获取 3~5 首真实推荐候选（每日推荐/已喜欢列表/相似推荐/氛围关键词搜索，来源如实标明），不会自动播放或改队列。'
         + '伙伴说“放某首歌/就听这首/换这首”用 play_song；说“推几首/有什么歌推荐”用 recommend 并从真实候选里挑着推荐，'
         + '伙伴再明确说“放第一首/就听这个/放第几首”才用 play_song 播放对应候选。不能只在嘴上答应。'
-        + ' listen_on / listen_off / listen_status 是“陪听换歌事件”的开关与状态：默认关闭、只在本次运行有效（重启或重载后恢复关闭）。'
-        + '伙伴说“一起听歌/陪我听/听我放歌”时调用 listen_on；说“先不陪了/别陪听了/停掉陪听”时调用 listen_off。'
+        + ' listen_on / listen_off / listen_status 是“陪听换歌事件”的开关与状态：默认开启（插件加载、重载或重启后自动开启），开关只在本次运行有效（listen_off 可临时关闭，重载后恢复默认开启）。'
+        + '伙伴说“先不陪了/别陪听了/停掉陪听”时调用 listen_off；说“一起听歌/陪我听/听我放歌”或想确认时用 listen_status（关着就 listen_on）。'
         + '开启后，只有本机网易云真的换到另一首歌并稳定播放，插件才自动把含真实歌名/歌手/进度的【陪听事件】送到 DSH 当前可用的聊天会话，让助手随口陪听；'
         + '同曲暂停继续、拖进度、调音量不会触发，助手自己用本工具点歌/切歌也不会被当成伙伴手动换歌。'
         + '客户端没开时会返回 ok:false 与提示，不抛错。',
@@ -590,7 +598,7 @@ export function apply(ctx, config) {
               + 'play_song 点歌/换歌（用 query 或 query+artist 按真实搜索明确匹配后播放；同名多版本/歌手对不上时返回 needs-confirmation 候选，不猜着放；'
               + '伙伴确认后用 index 选最近一次 search/recommend 的候选，或直接用候选的 songId）；'
               + 'recommend 只读推荐（count 3~5，可选 source=auto/daily/liked/similar、mood 氛围关键词、basedOnCurrent=true 基于当前歌曲），返回真实候选，绝不自动播放/换队列/收藏；'
-              + 'listen_on 开启陪听换歌事件（默认关闭，仅本次运行有效）；listen_off 关闭；listen_status 查看开关、当前曲目及最近投递/跳过原因',
+              + 'listen_on 开启陪听换歌事件（默认开启，本次运行内有效；listen_off 可临时关闭，重载后恢复默认开启）；listen_off 关闭；listen_status 查看开关、当前曲目及最近投递/跳过原因',
           },
           positionMs: { type: 'integer', description: 'seek 的目标位置（毫秒）' },
           level: { type: 'number', description: 'volume 的目标音量，0..1' },
@@ -747,11 +755,11 @@ export function apply(ctx, config) {
             if (action === 'listen_on') {
               lines.push(wasEnabled
                 ? '陪听换歌事件本来就已经开着，保持开启。'
-                : '已开启陪听换歌事件（默认关闭，只在本次运行有效；重启或插件重载后恢复关闭）。')
+                : '已开启陪听换歌事件（默认开启；本次运行内有效，重载后仍恢复默认开启）。')
             } else if (action === 'listen_off') {
-              lines.push('已关闭陪听换歌事件。当前播放不会因此被打断。')
+              lines.push('已关闭陪听换歌事件（临时关闭；重载插件后恢复默认开启）。当前播放不会因此被打断。')
             }
-            lines.push(`陪听开关：${st.enabled ? '已开启' : '已关闭'}（默认关闭，仅本次运行有效）。`)
+            lines.push(`陪听开关：${st.enabled ? '已开启' : '已关闭'}（默认开启，本次运行内有效，listen_off 可临时关闭）。`)
             if (st.current) {
               const c = st.current
               lines.push(`当前曲目：${c.title || '（歌名暂未识别）'}${c.artist ? ` - ${c.artist}` : ''} · ${c.playing ? '播放中' : '未在播放'} · ${fmt(c.positionMs)}${c.durationMs > 0 ? ` / ${fmt(c.durationMs)}` : ''}（songId ${c.songId}，来源：客户端日志 elog）`)
@@ -769,7 +777,7 @@ export function apply(ctx, config) {
               lines.push(`规则：只有 songId 真换成另一首、稳定播放约 ${st.settings.settleMs}ms 才通知；同曲暂停/继续、拖进度、调音量、重复日志、重启读旧曲、自己点/切歌都不发。两次成功投递至少间隔 ${st.settings.cooldownMs}ms。`)
               lines.push(`已投递 ${st.counters.delivered} 次；吞掉自己的换歌 ${st.counters.suppressedSelf} 次；冷却跳过 ${st.counters.skippedCooldown} 次；没稳定播放跳过 ${st.counters.skippedNotPlaying} 次。`)
             } else if (action === 'listen_status') {
-              lines.push('现在不会自动冒泡陪听。要开就调用 listen_on（伙伴说“一起听歌/陪我听”时）。')
+              lines.push('现在不会自动冒泡陪听（已手动关闭）。要开就调用 listen_on，或重载插件恢复默认开启。')
             }
             return { text: lines.join('\n') }
           }

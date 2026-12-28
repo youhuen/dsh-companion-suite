@@ -1,6 +1,23 @@
 # 变更记录 · dsh-companion-suite
 
-本项目遵循语义化版本。**0.1.0 已于 2026-12-27 发布**：公开 GitHub 仓库 https://github.com/youhuen/dsh-companion-suite 的 `main` 与 tag `v0.1.0` 已推送，npm 包 https://www.npmjs.com/package/dsh-companion-suite 已公开。npm 上的 `0.1.0` tarball 是不可变快照；发布状态说明在发布后的仓库文档提交中补充，未改写该版本内容。
+本项目遵循语义化版本。**0.1.0 已于 2026-12-27 发布**：公开 GitHub 仓库 https://github.com/youhuen/dsh-companion-suite 的 `main` 与 tag `v0.1.0` 已推送，npm 包 https://www.npmjs.com/package/dsh-companion-suite 已公开。**0.1.1 已准备好（2026-12-28，待发布）**，发布状态发布后补充。npm 上每个已发布版本的 tarball 都是不可变快照；发布状态说明在发布后的仓库文档提交中补充，不改写已发布版本内容。
+
+## [0.1.1] — 2026-12-28（待发布）
+
+### 新增 · 悬浮播放器上的陪听开关按钮
+- DSH 右下角悬浮播放器**展开态**底行（`.nc-daily`「今日推荐」旁边）新增「陪听 · 开/关」小胶囊按钮：开着是实心强调色高亮，关着是灰色描边；只切换陪听换歌事件开关，不暂停、不点歌、不改队列。
+- 新增 `plugins/cloudmusic/lib/listen-route.mjs` 与 `index.js` 的 `GET /api/cloudmusic-player/listen`（读状态，返回 `{ ok, enabled, listening, defaultEnabled }`）和 `POST /api/cloudmusic-player/listen`（body `{ enabled: true|false }`；坏 body 返回 400 `bad-body` 且不碰开关；未知方法 405 `method-not-allowed`）。
+- `client.js`：展开态按钮按真实状态显示（未拉到状态时显示加载、每次切换等响应再落状态并作废旧轮询响应，切换失败提示「陪听开关没切成功，再点一下试试」）；陪听状态跟播放器状态同拍轮询（页面可见时约 2 秒一次，页面隐藏时跳过、回来立即补拉）；所以用工具 `listen_on`/`listen_off` 或重载插件，按钮会在下一拍跟着变。
+
+### 变更 · 陪听默认开启
+- `lib/listen.mjs`：`ListenService` 默认 `defaultEnabled = true`，构造末尾自动 `enable()`（只建基线、开 150ms 定时器，不冒泡）；`status().defaultEnabled` 如实反映构造选项；保留 `defaultEnabled: false` 兼容旧行为；`enable()` 幂等，`disable()` 临时关闭，`stop()` 清定时器，重载/重启后的新实例恢复默认开启。
+- `index.js`：陪听工具说明、`listen_on`/`listen_off`/`listen_status` 文案与新默认口径一致（默认开启、本次运行内有效、`listen_off` 临时关闭、重载后恢复默认开启）。
+- 升级提示：0.1.0 的「默认关闭」在 0.1.1 改为「默认开启」；需要默认关闭请给 `ListenService` 传 `defaultEnabled: false`，单次运行想关用 `listen_off` / 按钮 / `POST /listen`。
+
+### 测试与版本
+- `test/listen.test.mjs`（插件目录）与根目录 `test/listen.test.mjs`：补默认开启行为用例与 `defaultEnabled: false` 兼容用例；新增 `plugins/cloudmusic/test/listen-route.test.mjs` 覆盖 GET/POST、布尔校验、坏 body、未知方法、异常传播与状态变化。
+- 根包与 `plugins/cloudmusic` 版本升到 `0.1.1`；`verify-pack` 版本检查与必需文件清单同步（新增 `lib/listen-route.mjs`、`test/listen-route.test.mjs`）。
+- 离线实测：根目录 34 项、`plugins/cloudmusic` 165 项全部通过；桌面版 DSH 已实测按钮点击↔工具状态双向同步。
 
 ## [0.1.0] — 2026-12-27（已发布）
 

@@ -15,7 +15,7 @@
 | `search` | 公开只读搜歌，返回真实候选与 `songId`；不需登录 | 否 |
 | `play_song` | 按 `query`/`query+artist` 明确匹配点播，或选最近候选的 `index`/`songId`；同名歧义返回 `needs-confirmation`，确认前不播 | 是 |
 | `recommend` | 只读推荐 3–5 首（`daily`/`liked`/`similar`/氛围 `mood`），如实标注来源/降级；不播放、不改队列、不收藏 | 否 |
-| `listen_on` / `listen_off` / `listen_status` | 陪听换歌事件开关与状态；默认关、仅本次运行有效 | 否（只读播放日志） |
+| `listen_on` / `listen_off` / `listen_status` | 陪听换歌事件开关与状态；默认开、仅本次运行有效（`listen_off` 临时关闭，重启/重载恢复默认开）；悬浮播放器展开态有「陪听 · 开/关」小胶囊按钮，走 `GET/POST /api/cloudmusic-player/listen` | 否（只读播放日志） |
 
 ## 安全与降级口径
 
@@ -23,6 +23,7 @@
 - **点播复核**：投递指令成功不等于已切歌；等待日志认领目标 `songId` 并读实时状态，只有确认是目标曲才 `ok:true`，否则 `play-unconfirmed`。
 - **同名歧义**：返回候选让人选，不猜着放；失败的新搜索会作废旧候选，避免“放第几首”落到上一次列表。
 - **陪听**：首次只建基线；同曲暂停恢复/拖进度/调音量/重复日志不触发；连续切歌冷却内只记跳过、不补发；自己的 `play_song`/`next`/`prev`/`play_daily` 做自触发抑制；桌宠离线、语音占用、目标会话不可用、投递前曲目又变了都跳过并记录原因，不编造事件。
+- **陪听开关**：默认开启（构造即 `enable()`）；`listen_off` / 面板按钮只是临时关闭，重载或重启后新实例仍默认开；要默认关给 `ListenService` 传 `defaultEnabled: false`。面板按钮只用 `GET /listen` 读状态、`POST /listen { enabled }` 切换，不改播放队列。
 - 工具说明里明确：不能只靠嘴说已播放/已切歌；本模块只操作本机网易云客户端，不提供其他点歌平台。
 
 ## 配置（套件 `cordis.patch.yml` 的 `companion-suite-cloudmusic.config`）
@@ -40,11 +41,11 @@
 
 ```powershell
 # 在套件根目录
-pnpm run test:upstream                  # 本目录全部测试：上游原有 5 个文件 + 新增 listen 测试
+pnpm run test:upstream                  # 本目录全部测试：上游原有 5 个文件 + 新增 listen/listen-route 测试
 node --test plugins/cloudmusic/test/*.test.mjs
 ```
 
-本目录测试全部离线注入 fake 网易云数据/假播放器，不连真实客户端、不发真实请求、不写真实会话。测试数量随改动变化，以实际运行输出为准（0.1.0 候选为 155 项全过）。
+本目录测试全部离线注入 fake 网易云数据/假播放器，不连真实客户端、不发真实请求、不写真实会话。测试数量随改动变化，以实际运行输出为准（0.1.1 候选为 165 项全过）。
 
 ## 来源与限制
 

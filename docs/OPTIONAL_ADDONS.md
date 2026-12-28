@@ -1,6 +1,6 @@
 # 可选附件与功能边界 / Optional Add-ons
 
-本套件首批**只发一个包**：`dsh-companion-suite@0.1.0`。它包含两个子插件；其余桌宠、语音、记忆、游戏陪伴等能力要么是锁定依赖，要么完全由使用者另行安装/自备，**不随包、不假装内置**。模型许可与核对细节见 [`MODELS.md`](./MODELS.md)；逐文件来源见 [`SOURCES.md`](./SOURCES.md)。
+本套件首批**只发一个包**：`dsh-companion-suite@0.1.1`（0.1.0 已发布，0.1.1 已准备好）。它包含两个子插件；其余桌宠、语音、记忆、游戏陪伴等能力要么是锁定依赖，要么完全由使用者另行安装/自备，**不随包、不假装内置**。模型许可与核对细节见 [`MODELS.md`](./MODELS.md)；逐文件来源见 [`SOURCES.md`](./SOURCES.md)。
 
 ## 1. 功能矩阵
 
@@ -8,7 +8,7 @@
 |---|---|---|---|
 | 网易云基础控制（播放/暂停/切歌/进度/音量/歌词/每日推荐/模式/收藏） | **内置**（fork 自 jx70 MIT 插件） | `plugins/cloudmusic` → `cloudmusic_player` 工具与路由 | 需本机已安装并登录网易云音乐客户端；客户端未开时如实返回 `ok:false`，不抛错不假称成功 |
 | 搜歌 `search`、按名点歌 `play_song`、只读推荐 `recommend` | **内置（我们的新增）** | `lib/discover.mjs` + `cloudmusic_player` action | 走真实网易云 Web 接口；需客户端登录 Cookie；同名/多版本歧义返回 `needs-confirmation`，确认前不播放；`recommend` 绝不自动播放、不改队列、不收藏 |
-| 陪听换歌事件 `listen_on/listen_off/listen_status` | **内置（我们的新增）** | `lib/listen.mjs` | 默认关闭、仅本次运行有效（重启/重载恢复关闭）；只在本机网易云真的换到另一首歌并稳定播放后投递；同曲暂停/进度/音量不触发；助手自己用工具点歌不会触发；不补发、不重复；如实跳过 |
+| 陪听换歌事件 `listen_on/listen_off/listen_status` | **内置（我们的新增）** | `lib/listen.mjs` + `lib/listen-route.mjs` + 悬浮播放器按钮 | 默认开启（`defaultEnabled:false` 可默认关）、仅本次运行有效；`listen_off`/按钮只是临时关闭，重启/重载恢复默认开启；DSH 悬浮播放器展开态底行「今日推荐」旁的「陪听 · 开/关」小胶囊按钮可直接切换（`GET/POST /api/cloudmusic-player/listen`，与工具共享同一开关）；只在本机网易云真的换到另一首歌并稳定播放后投递；同曲暂停/进度/音量不触发；助手自己用工具点歌不会触发；不补发、不重复；如实跳过 |
 | 桌边对话气泡面板（侧栏「对话」、文字/图片发送、会话重绑、失败草稿重发） | **内置**（自有 `dsh-dialogue-viewer` 并入） | `plugins/dialogue` | 面向 DSH Web 界面；按 DSH 当前可用会话工作，不写死个人目录 |
 | 桌宠本体、鲸鱼形象、桌宠动作、语音输入/合成 | **可选，不随包**（依赖 `@takboo/dsh-coopanion`，美术自备） | 使用者自行安装/配置 coopanion；本套件只锁定 npm 依赖并在陪听投递前检测其 `coopanion` 服务 | 套件 tarball 不含 coopanion 源码/美术/纹理/托盘图标；检测不到桌宠/不可见时陪听安全跳过并写明原因 |
 | DSH 自带语音、Qwen3-ASR 1.7B int8、SenseVoice | **可选、外部自备、不随包** | DSH 自带语音或使用者的 DSH/桌宠扩展 | 本套件不注册 ASR、不打包模型、不修改转录代码 |

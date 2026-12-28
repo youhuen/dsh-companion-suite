@@ -1,6 +1,6 @@
 {
   "name": "dsh-companion-suite",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "桌边陪伴套件：把 DSH 对话气泡面板、网易云音乐陪听/搜歌点歌/推荐与可选桌宠整合成一个可发布的 DSH 套件。自有改动 AGPL-3.0-or-later；并入的 MIT 上游代码保留原声明与许可。",
   "license": "AGPL-3.0-or-later",
   "type": "module",
