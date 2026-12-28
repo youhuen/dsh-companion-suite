@@ -1,7 +1,7 @@
 ## Add youhuen/dsh-companion-suite
 
 - Repository: https://github.com/youhuen/dsh-companion-suite
-- npm package: `dsh-companion-suite@0.1.1` (published by the repository owner; registry link pending at PR time — update before submitting)
+- npm package: [`dsh-companion-suite@0.1.1`](https://www.npmjs.com/package/dsh-companion-suite/v/0.1.1) (published by the repository owner; latest published version)
 - Category: `fun`
 - One new entry file: `data/plugins/youhuen__dsh-companion-suite.yml`; generated READMEs are not edited by hand.
 
@@ -17,10 +17,10 @@ No other third-party plugin is re-uploaded under our account; `@takboo/dsh-coopa
 ### Checklist
 
 - [ ] Repository is public and at least one day old (new repo; waiting period respected)
-- [ ] `dsh.bundle` declared in `package.json` with `cordis.patch.yml`
-- [ ] Repo topic `dsh-plugin` added
-- [ ] npm tarball verified installable from registry; `repository` points to this repo
-- [ ] `pnpm run verify:pack` clean; no `.git`, secrets, personal paths, models, or restricted artwork in the tarball
+- [x] `dsh.bundle` declared in `package.json` with `cordis.patch.yml`
+- [x] Repo topic `dsh-plugin` added
+- [x] npm tarball verified installable from registry; `repository` points to this repo
+- [x] `pnpm run verify:pack` clean; no `.git`, secrets, personal paths, models, or restricted artwork in the tarball
 - [ ] Only this entry file is added; README files untouched
 
 Source, license (`AGPL-3.0-or-later`, with upstream MIT notices retained) and model/optional-addon inventory: see `THIRD_PARTY_NOTICES.md`, `docs/SOURCES.md`, `docs/MODELS.md`, and `docs/OPTIONAL_ADDONS.md` in the repository.

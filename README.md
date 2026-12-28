@@ -2,9 +2,9 @@
 
 `dsh-companion-suite@0.1.1` 是一个面向 **DeepSeek Harness（DSH）** 的自有品牌整合套件：把现有的**对话气泡面板**、**网易云音乐搜歌/点歌/推荐/陪听**与可选的**桌边桌宠**能力整理成可安装、可卸载、可复现的一个包。
 
-> **当前状态：0.1.1 已准备好（2026-12-28，待发布）；0.1.0 已于 2026-12-27 发布。** 公开 GitHub 仓库 [youhuen/dsh-companion-suite](https://github.com/youhuen/dsh-companion-suite) 的 `main` 与 annotated tag `v0.1.0` 已推送；npm 包 [`dsh-companion-suite`](https://www.npmjs.com/package/dsh-companion-suite) 的 `0.1.0` 已公开，并已在全新隔离的 DSH profile 里从公共 registry 安装、核对组合树和 doctor。GitHub Release 与 awesome-dsh-plugin PR 尚未提交（awesome 要求仓库创建满 1 天，约 2026-12-28 22:54 北京时间后可提）；发布记录和步骤见 [`docs/PUBLISHING.md`](./docs/PUBLISHING.md)。本包**不会**发到 jx70、changjiang91、takboo 等原作者账号或原包名下。
+> **当前状态：0.1.1 已于 2026-12-28 发布；0.1.0 已于 2026-12-27 发布。** 公开 GitHub 仓库 [youhuen/dsh-companion-suite](https://github.com/youhuen/dsh-companion-suite) 的 `main` 与 annotated tag `v0.1.1`（发布提交 `00af5f1`）已推送；npm 包 [`dsh-companion-suite`](https://www.npmjs.com/package/dsh-companion-suite) 的 `0.1.1` 已公开（`latest=0.1.1`，registry 记录 `2026-12-28T11:45:07.835Z`），并已在全新隔离的 DSH profile 里从公共 registry 安装、核对组合树和 doctor；`0.1.0` 的发布与验收记录保留在发布手册 §4.2。GitHub Release 与 awesome-dsh-plugin PR 尚未提交（awesome 要求仓库创建满 1 天，约 2026-12-28 22:54 北京时间后可提）；发布记录和步骤见 [`docs/PUBLISHING.md`](./docs/PUBLISHING.md)。本包**不会**发到 jx70、changjiang91、takboo 等原作者账号或原包名下。
 
-> 发布说明：npm 上每个已发布版本的 tarball（`0.1.0`、`0.1.1`）都是不可变的发布快照，其中的 README/CHANGELOG 是发布时的文字；本页的“已发布”状态更新在发布后的文档提交里，没有重发或改写已发布的版本。
+> 发布说明：npm 上每个已发布版本的 tarball（`0.1.0`、`0.1.1`）都是不可变快照；`0.1.1` 的 tarball 是发布前打包的，其中 README/CHANGELOG 仍写着发布前的候选状态。本页的“已发布”状态、shasum/integrity 与验收记录更新在发布后的文档提交里（只追加到 GitHub `main`，不改写 npm 快照或已发布 tag `v0.1.1`）。
 
 > **我们只是整合并加上自己的改动。** 网易云插件底座来自 **jx70** 的 MIT 项目 `dsh-cloudmusic-player@0.6.2`；套件自有新增/修改按 **AGPL-3.0-or-later** 发布，原 MIT 声明完整保留。完整来源账本见 [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)、[`docs/SOURCES.md`](./docs/SOURCES.md)。
 
@@ -23,7 +23,7 @@
 
 功能矩阵的完整口径（含未装时的降级行为）见 [`docs/OPTIONAL_ADDONS.md`](./docs/OPTIONAL_ADDONS.md)。
 
-## 安装（npm 0.1.0 已发布；0.1.1 待发布）
+## 安装（npm 0.1.0 / 0.1.1 已发布，推荐 0.1.1）
 
 要求：DSH `>=0.3.0-rc.4 <0.4.0`（`engines.dsh`），Node.js `>=22.19`，pnpm 由 DSH 管理。推荐从公共 npm 安装；只想离线复现时也可用本地 tarball：
 

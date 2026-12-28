@@ -1,8 +1,14 @@
 # 变更记录 · dsh-companion-suite
 
-本项目遵循语义化版本。**0.1.0 已于 2026-12-27 发布**：公开 GitHub 仓库 https://github.com/youhuen/dsh-companion-suite 的 `main` 与 tag `v0.1.0` 已推送，npm 包 https://www.npmjs.com/package/dsh-companion-suite 已公开。**0.1.1 已准备好（2026-12-28，待发布）**，发布状态发布后补充。npm 上每个已发布版本的 tarball 都是不可变快照；发布状态说明在发布后的仓库文档提交中补充，不改写已发布版本内容。
+本项目遵循语义化版本。**0.1.1 已于 2026-12-28 发布**：公开 GitHub 仓库 https://github.com/youhuen/dsh-companion-suite 的 `main` 与 tag `v0.1.1` 已推送（发布提交 `00af5f1`），npm 包 https://www.npmjs.com/package/dsh-companion-suite 已公开且 `latest=0.1.1`。**0.1.0 已于 2026-12-27 发布**。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
 
-## [0.1.1] — 2026-12-28（待发布）
+## [0.1.1] — 2026-12-28（已发布）
+
+### 发布状态
+- 2026-12-28（北京时间）GitHub `main` 与 annotated tag `v0.1.1` 已推送，发布提交 `00af5f1dce6eba5b7abec867223b2b6c430379a6`（`feat: player panel listen-along toggle + default on (0.1.1)`）；`v0.1.1` 是指向该提交的 annotated tag。
+- registry 记录 `0.1.1` 发布时间 `2026-12-28T11:45:07.835Z`（北京时间 19:45:07）；dist shasum `6ce672c8c85c0f84e988faf03127717e4d4c9076`，integrity `sha512-6SCr8toFjfKdyYZqjbIAkkF4h7C8Jmxo/gZYQ5iWqAOzalpdzTmMfXnEnCoUqy+9EaCqlfq78h9C/5EY/JcYog==`，`latest=0.1.1`。
+- 公共 npm 的 `0.1.1` 已在一个全新隔离 DSH profile（独立 `DSH_HOME`、全新 web 模板、空 npm 配置）用 `plugin add dsh-companion-suite@0.1.1` 实装；`--dump-config` 与 doctor 退出码均为 0，详见 `docs/PUBLISHING.md` §4.3。
+- 发布用的一次性 npm granular token 仅限 `dsh-companion-suite` 包读写、7 天到期；发布后已在 npm 设置页删除并在服务端失效（再用返回 401），本机临时凭据文件已删除。GitHub Release 与 awesome-dsh-plugin PR 尚未提交（awesome 要求仓库满 1 天，约 2026-12-28 22:54 北京时间后）。
 
 ### 新增 · 悬浮播放器上的陪听开关按钮
 - DSH 右下角悬浮播放器**展开态**底行（`.nc-daily`「今日推荐」旁边）新增「陪听 · 开/关」小胶囊按钮：开着是实心强调色高亮，关着是灰色描边；只切换陪听换歌事件开关，不暂停、不点歌、不改队列。

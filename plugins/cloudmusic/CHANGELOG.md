@@ -2,7 +2,7 @@
 
 > 底座：`dsh-cloudmusic-player@0.6.2`（jx70，MIT）。上游历史见 `CHANGELOG.upstream.md`；原 MIT 许可见 `LICENSE`。以下是套件 0.1.0 起相对该上游底座的差异。
 
-## [0.1.1] — 2026-12-28（待发布）
+## [0.1.1] — 2026-12-28（已发布，随 dsh-companion-suite 0.1.1 发布；npm registry 发布时间 `2026-12-28T11:45:07.835Z`）
 
 ### 新增
 - `lib/listen-route.mjs`（**新增**，零第三方依赖）：`handleListenRequest(request, { listen, jsonResponse })`；`GET` 读 `status()` 只返回 `{ ok, enabled, listening, defaultEnabled }`；`POST` 要求 body `{ enabled: boolean }`，true 走 `enable()`、false 走 `disable()`；坏 body/非布尔 400 `bad-body` 不碰开关；未知方法 405 `method-not-allowed`；异常交给 `index.js` 的 guard 统一处理。

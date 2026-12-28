@@ -18,7 +18,7 @@
 
 - 本套件网易云部分的上游是 **jx70** 的 `dsh-cloudmusic-player@0.6.2`（MIT）。
 - 据任务背景，`changjiang91` 也是相关原插件生态的作者之一；本包**未**从 changjiang91 账号发布，**未**使用其包名/账号，也不宣称代表其观点或获得其背书。若后续核对发现某个被引用插件属于 changjiang91，请在 `THIRD_PARTY_NOTICES.md` 补充并在仓库 issue 说明；当前 tarball 内没有署名 changjiang91 的代码。
-- 套件自有仓库已发布在伙伴本人账号 `youhuen` 下：公开仓库 https://github.com/youhuen/dsh-companion-suite （`main` 与 `v0.1.0` 已推送）；npm 正式包名 `dsh-companion-suite`，`0.1.0` 已于 2026-12-27 发布到公共 registry；`0.1.1` 已准备好（2026-12-28，待发布）。不会发到 jx70、changjiang91、takboo 的账号或原包名下。
+- 套件自有仓库已发布在伙伴本人账号 `youhuen` 下：公开仓库 https://github.com/youhuen/dsh-companion-suite （`main` 与 `v0.1.0`、`v0.1.1` 已推送）；npm 正式包名 `dsh-companion-suite`，`0.1.0` 已于 2026-12-27 发布、`0.1.1` 已于 2026-12-28 发布到公共 registry（`latest=0.1.1`）。不会发到 jx70、changjiang91、takboo 的账号或原包名下。
 
 ## 2. `plugins/dialogue` 逐项
 
