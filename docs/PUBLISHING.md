@@ -1,6 +1,6 @@
 # 发布与投稿手册 / Publishing
 
-> 当前状态（2026-12-28 更新）：**`dsh-companion-suite@0.1.1` 已于 2026-12-28 发布**（新增悬浮播放器陪听开关按钮、陪听默认开启）：GitHub `main` 与 annotated tag `v0.1.1`（发布提交 `00af5f1`）已推送，npm 包 https://www.npmjs.com/package/dsh-companion-suite 已公开且 `latest=0.1.1`，registry 记录发布时间 `2026-12-28T11:45:07.835Z`，dist shasum `6ce672c8c85c0f84e988faf03127717e4d4c9076`，integrity `sha512-6SCr8toFjfKdyYZqjbIAkkF4h7C8Jmxo/gZYQ5iWqAOzalpdzTmMfXnEnCoUqy+9EaCqlfq78h9C/5EY/JcYog==`，并已在全新隔离 profile 从公共 registry 完成安装验收（§4.3）。上一版记录：`dsh-companion-suite@0.1.0` 已于 2026-12-27 发布到 GitHub 与 npm 并完成隔离安装验收（§4.2）；其 dist shasum `e04c3de990b79d2a27525871f611e8c8bedf934f`，integrity `sha512-eDVOV8y2aNa9Dq5bSmru3OvCBoFK0OyIHXHnxPIzgDeTYEpEo6mUqJsmBClgJ2yBgYcrD0lQDSsXwTBHJT5wIQ==`。公开仓库 https://github.com/youhuen/dsh-companion-suite （owner `youhuen`，repo `dsh-companion-suite`，public）的 topics 为 `dsh-plugin`、`deepseek-harness`；**GitHub Release 与 awesome-dsh-plugin PR 尚未提交**（awesome 要求仓库创建满 1 天，约 2026-12-28 22:54 北京时间后）。0.1.1 发布用的一次性 npm granular token 已在 npm 设置页删除并在服务端吊销（复用返回 401），本机临时凭据文件已删除；后续版本发布仍需伙伴明确授权。以下保留复现步骤，真实发布与验收结果见 §4.2（0.1.0）与 §4.3（0.1.1）。
+> 当前状态（2026-12-29 更新）：**`dsh-companion-suite@0.1.1` 已于 2026-12-28 发布**（新增悬浮播放器陪听开关按钮、陪听默认开启）：GitHub `main` 与 annotated tag `v0.1.1`（发布提交 `00af5f1`）已推送，npm 包 https://www.npmjs.com/package/dsh-companion-suite 已公开且 `latest=0.1.1`，registry 记录发布时间 `2026-12-28T11:45:07.835Z`，dist shasum `6ce672c8c85c0f84e988faf03127717e4d4c9076`，integrity `sha512-6SCr8toFjfKdyYZqjbIAkkF4h7C8Jmxo/gZYQ5iWqAOzalpdzTmMfXnEnCoUqy+9EaCqlfq78h9C/5EY/JcYog==`，并已在全新隔离 profile 从公共 registry 完成安装验收（§4.3）。上一版记录：`dsh-companion-suite@0.1.0` 已于 2026-12-27 发布到 GitHub 与 npm 并完成隔离安装验收（§4.2）；其 dist shasum `e04c3de990b79d2a27525871f611e8c8bedf934f`，integrity `sha512-eDVOV8y2aNa9Dq5bSmru3OvCBoFK0OyIHXHnxPIzgDeTYEpEo6mUqJsmBClgJ2yBgYcrD0lQDSsXwTBHJT5wIQ==`。公开仓库 https://github.com/youhuen/dsh-companion-suite （owner `youhuen`，repo `dsh-companion-suite`，public）的 topics 为 `dsh-plugin`、`deepseek-harness`。**2026-12-29 已向 awesome-dsh-plugin 提交收录 PR [#27923](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/27923)**（只新增一个条目文件；当前 open，首个 `PR check` 工作流结论 `action_required`，等待维护者批准运行/审核；尚未合并，因此尚未进入公共市场索引）；GitHub Release 尚未创建。0.1.1 发布用的一次性 npm granular token 已在 npm 设置页删除并在服务端吊销（复用返回 401），本机临时凭据文件已删除；后续版本发布仍需伙伴明确授权。以下保留复现步骤，真实发布与验收结果见 §4.2（0.1.0）与 §4.3（0.1.1）。
 
 ## 0. 发布前需伙伴确认/提供
 
@@ -12,7 +12,7 @@
 | 本机 git/gh 与 GitHub 凭据 | **本次用官方 Node + isomorphic-git 完成提交/推送**，并完成 GitHub CLI OAuth 设备授权（账号 `youhuen`，scope `read:user,repo`）；系统 PATH 仍无 `git`/`gh`，授权 token 仅存于本机受限文件，不在仓库/文档/聊天里 | 后续发行可继续用同一受限工具，或由伙伴配置正式 Git/gh；不得把浏览器登录当作命令行已授权 |
 | npm 登录与发布凭据 | **0.1.0 与 0.1.1 发布均已完成**；npm 网页登录账号 `youhuen`，`~/.npmrc` 是伙伴的网页登录会话。发布接口要求可发布的 2FA，网页会话直接调用发布返回 401。0.1.0（2026-12-27）与 0.1.1（2026-12-28）均经伙伴明确授权，各临时创建过 1 个 7 天有效、可绕过 2FA 的 granular token（0.1.1 仅限 `dsh-companion-suite` 包读写），发布后立即在 npm 设置页删除并在服务端吊销（0.1.1 复用调 `npm whoami` 返回 `E401 Unauthorized`），本机临时文件已删除，无 npm 发布 token | 后续版本由伙伴重新登录/完成 2FA，或再次明确授权创建短时最小权限凭据；不要复用或泄露临时 token |
 | 正式发布动作 | 0.1.0 **已完成**：伙伴确认“继续发布”并授权发布凭据后执行 `npm publish`，registry 于 `2026-12-27T15:35:31.502Z` 记录 `0.1.0`。0.1.1 **已完成**：伙伴授权 GitHub 与 npm 更新后执行 `npm publish`，registry 于 `2026-12-28T11:45:07.835Z` 记录 `0.1.1` | 后续版本发布前仍需伙伴明确授权 |
-| 仓库创建满 1 天 | GitHub API 显示 `created_at=2026-12-27T14:54:00Z`，已推送代码与 topic，但发布日期当天不满足 awesome 收录 CI | 满 1 天后（约 2026-12-28 22:54 北京时间以后）再由伙伴决定/授权提 PR |
+| 仓库创建满 1 天与投稿 | **已满足**：GitHub API 显示 `created_at=2026-12-27T14:54:00Z`；2026-12-29 经伙伴要求已提交 awesome-dsh-plugin PR [#27923](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/27923) | 等待维护者批准工作流、审核并合并；合并后核对公共 `index.json` / 站点数据出现本条目；不要重复开 PR |
 | npm 发布后 24 小时内可能被 pnpm 跳过 | 已知行为；0.1.0 与 0.1.1 验收均已显式写版本号 | 文档读者安装时也建议显式写版本；提交 awesome 前再次确认 `latest` 与 tarball 可下载 |
 
 ## 1. 本地预检（已可执行，无需账号）
@@ -131,7 +131,7 @@ $bin = '<DSH 安装目录>\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh\
 - `--dump-config` 退出码 0，输出 53092 字节：组合树含 `companion-suite-cloudmusic` 与 `companion-suite-dialogue` 两个宿主行；stderr 仅有干净环境下预期的两条非阻断提示 `dsh: [dsh-companion-suite] patch: entry "cloudmusic-player" not found`、`"dialogue-viewer" not found`。
 - 边界：公共 npm 的 0.1.1 完成了真实下载、安装、锁文件完整性核对、组合配置与 doctor 验收；没有对这个隔离新 profile 再做图形界面的逐项点击回归。界面按钮与工具状态双向同步是在发布前同一份代码的桌面版 DSH 上实测（按钮点击→工具 `listen_status` 变为关闭/开启；工具 `listen_off`/`listen_on`→约 2 秒轮询后按钮变灰/高亮），联网写入路径由离线注入测试覆盖。本节的发布后文档状态提交只进 GitHub，不包含在不可变的 npm 0.1.1 tarball 中；npm 页面上的 0.1.1 README/CHANGELOG 是发布前打包时的快照文字。
 
-## 5. 向 awesome-dsh-plugin 提 PR（需要伙伴本人 GitHub 账号；满 1 天后）
+## 5. 向 awesome-dsh-plugin 提 PR（2026-12-29 已用伙伴本人 GitHub 账号提交 PR #27923）
 
 上游仓库：`https://github.com/awesome-dsh-plugin/awesome-dsh-plugin`；规则见其 `contributing.md`（本次已读原文）。要点：只新增 **一个** 文件 `data/plugins/<owner>__<repo>.yml`；不要手改 README；描述如实、单行、英文句号结尾；无营销词；仓库声明 `dsh.bundle` 且真实可用；仓库至少 1 天；加 topic `dsh-plugin`；公开可访问。本套件自己带行为（对话面板 + 网易云搜歌/陪听），不是只列依赖的纯聚合包，可独立收录。
 
@@ -142,13 +142,14 @@ url: https://github.com/youhuen/dsh-companion-suite
 name: youhuen/dsh-companion-suite
 category: fun
 description:
-  en: Adds a DSH sidebar dialogue panel and a single cloudmusic_player tool for NetEase Cloud Music controls, song search and lookup playback, read-only recommendations, and optional listen-along change events.
-  zh: 添加 DSH 侧边栏对话气泡面板，并以单一 cloudmusic_player 工具提供网易云音乐控制、搜歌与按名点歌、只读推荐以及可选的陪听换歌事件。
+  en: Adds a DSH sidebar dialogue panel and a single cloudmusic_player tool for NetEase Cloud Music controls, song search and lookup playback, read-only recommendations, and toggleable listen-along change events.
+  zh: 添加 DSH 侧边栏对话气泡面板，并以单一 cloudmusic_player 工具提供网易云音乐控制、搜歌与按名点歌、只读推荐以及可开关的陪听换歌事件。
 ```
 
 - 实际提交到 awesome 的文件名应为 `data/plugins/youhuen__dsh-companion-suite.yml`（`owner__repo`，对应公开仓库 `youhuen/dsh-companion-suite`）。条目已按确认仓库名填写并本地保存；若未来改名需同步改文件名与 `name`。分类选 `fun`（桌边陪伴/音乐趣味）；维护者可按其判断调整分类。
 - 英文描述不用冒号+空格，无需引号；如果后续改写含 `: ` 必须加引号（YAML 语法要求）。
-- 正式提交流程（伙伴已 `gh auth login` / fork 完成）：
+- 2026-12-29 实际提交记录（使用本机已有的 GitHub OAuth 凭据直接调 GitHub REST API，本机没有 `gh` CLI）：fork `youhuen/awesome-dsh-plugin`（id `1516499181`）；从上游 `main` `2d0bd1636fa9ca71dff1e5b6128cb30778cbc65c` 建分支 `add/youhuen-dsh-companion-suite`；通过 Contents API 只添加 `data/plugins/youhuen__dsh-companion-suite.yml`，提交 `12d398d1cbc3e9000d6d5170027440d0c21ab573`（Github API 核对：1 个父提交、1 个文件、+6 行、0 删除）；PR **https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/27923**。回执保存在本机 `B:\桌宠\work\tools\awesome-dsh-plugin-submit\`，不随包发布。
+- 等效 `gh` 流程留作以后参考（本次没有执行这些命令）：
 
 ```powershell
 gh repo fork awesome-dsh-plugin/awesome-dsh-plugin --clone --remote
@@ -162,19 +163,20 @@ gh pr create --repo awesome-dsh-plugin/awesome-dsh-plugin --title "Add youhuen/d
 ```
 
 - 提交前可选本地预检（在其 README 所述脚本可用时）：`npm ci && node scripts/generate-readme.mjs`，但**不要提交生成出来的 README 改动**（只保留新增的 yml 文件）。
-- 当前状态：**代码、tag 与 topic 已就绪，尚未提 PR**。目标仓库创建于 `2026-12-27T14:54:00Z`，需满 1 天（约 2026-12-28 22:54 北京时间后）再由伙伴账号 `youhuen` 提交；本地未打开任何 PR。
+- 当前状态（2026-12-29）：**PR #27923 已提交，open，尚未合并**。PR 只新增上述 1 个文件，`mergeable=true`；GitHub Actions 自动创建的 `PR check`（run `52508534653`）结论为 `action_required`、尚未执行任何 job，这是 fork 首次贡献等待维护者批准运行工作流的正常状态，不是检查失败。尚未收到维护者评论或退修意见，不能宣称已通过 CI 或已收录；合并后公共索引/站点重建并出现条目，才算市场可搜索。
 
 ## 6. 发布检查清单
 
 - [x] 伙伴授权创建公开 GitHub 仓库 `youhuen/dsh-companion-suite`（2026-12-27 已只读核对 public/空仓库）
 - [x] 在 `package.json` 写入真实 `repository`/`homepage`/`bugs` 并重新 pack；确认 tarball 无个人路径/密钥/模型/受限美术/`.git`
 - [x] 完成 GitHub 授权；本地 commit/tag 并 push 到 `youhuen/dsh-companion-suite`（2026-12-27 完成，`main` + annotated tag `v0.1.0`）
-- [x] 仓库加 topic `dsh-plugin`、`deepseek-harness`；仓库创建满 1 天后再提 awesome PR（**PR 尚未提交**）
+- [x] 仓库加 topic `dsh-plugin`、`deepseek-harness`；满 1 天后由伙伴账号 `youhuen` 提交 awesome-dsh-plugin PR #27923（2026-12-29，只新增 1 个 YAML）
 - [x] 伙伴确认发布并授权凭据；`npm publish` 成功，发布用临时 token 已立即吊销（2026-12-27）
 - [x] registry `latest` = 0.1.0，tarball 可下载，记录 shasum/integrity
 - [x] 全新干净 profile 用 npm 版本实装 + doctor + `--dump-config` 验收（见 §4.2）
 - [x] 全新隔离 web profile 用本地 tarball 实装 + doctor + `--dump-config` + 回环启动只读探测 + 隔离卸载保留数据（2026-12-27，见 §4.1）
 - [x] 推送 `main` 与 `v0.1.0` tag 后核对 GitHub API 的 ref 与 topics；GitHub Release 尚未创建
-- [ ] 仓库创建满 1 天后由伙伴账号 `youhuen` 向 awesome-dsh-plugin 提 PR（文件已按 `youhuen__dsh-companion-suite.yml` 备好）并跟踪 CI（当前**待提交**）
+- [x] 由伙伴账号 `youhuen` 向 awesome-dsh-plugin 提 PR #27923（2026-12-29 已提交，分支 `add/youhuen-dsh-companion-suite`，提交 `12d398d1`）；当前 open，`PR check` 为 `action_required`，等待维护者批准运行/审核
+- [ ] PR #27923 合并入 awesome-dsh-plugin `main`，且公共 `index.json` / 市场站出现 `youhuen/dsh-companion-suite` 并可按名称搜索（**未完成；以实际合并与索引输出为准**）
 - [x] 0.1.1：本地单测（根 34 + 云音乐 165）与 `verify:pack` 通过；GitHub 提交 `00af5f1`/annotated tag `v0.1.1` 推送；npm 发布成功并记录 shasum/integrity；全新隔离 profile 从公共 registry 实装 + doctor 验收；发布用临时 npm token 已删除并失效；结果已回写本文件与 README/CHANGELOG/SOURCES
 - [x] 0.1.1 发布后的文档状态更新只追加提交到 GitHub `main`（不改写 `v0.1.1` tag、不重发 npm tarball；npm 页面的 README/CHANGELOG 仍为发布时快照）

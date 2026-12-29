@@ -16,11 +16,11 @@ No other third-party plugin is re-uploaded under our account; `@takboo/dsh-coopa
 
 ### Checklist
 
-- [ ] Repository is public and at least one day old (new repo; waiting period respected)
+- [x] Repository is public and at least one day old (created 2026-12-27; over 1.8 days old at submission)
 - [x] `dsh.bundle` declared in `package.json` with `cordis.patch.yml`
 - [x] Repo topic `dsh-plugin` added
 - [x] npm tarball verified installable from registry; `repository` points to this repo
 - [x] `pnpm run verify:pack` clean; no `.git`, secrets, personal paths, models, or restricted artwork in the tarball
-- [ ] Only this entry file is added; README files untouched
+- [x] Only this entry file is added; README files untouched
 
 Source, license (`AGPL-3.0-or-later`, with upstream MIT notices retained) and model/optional-addon inventory: see `THIRD_PARTY_NOTICES.md`, `docs/SOURCES.md`, `docs/MODELS.md`, and `docs/OPTIONAL_ADDONS.md` in the repository.

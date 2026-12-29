@@ -8,7 +8,7 @@
 - 2026-12-28（北京时间）GitHub `main` 与 annotated tag `v0.1.1` 已推送，发布提交 `00af5f1dce6eba5b7abec867223b2b6c430379a6`（`feat: player panel listen-along toggle + default on (0.1.1)`）；`v0.1.1` 是指向该提交的 annotated tag。
 - registry 记录 `0.1.1` 发布时间 `2026-12-28T11:45:07.835Z`（北京时间 19:45:07）；dist shasum `6ce672c8c85c0f84e988faf03127717e4d4c9076`，integrity `sha512-6SCr8toFjfKdyYZqjbIAkkF4h7C8Jmxo/gZYQ5iWqAOzalpdzTmMfXnEnCoUqy+9EaCqlfq78h9C/5EY/JcYog==`，`latest=0.1.1`。
 - 公共 npm 的 `0.1.1` 已在一个全新隔离 DSH profile（独立 `DSH_HOME`、全新 web 模板、空 npm 配置）用 `plugin add dsh-companion-suite@0.1.1` 实装；`--dump-config` 与 doctor 退出码均为 0，详见 `docs/PUBLISHING.md` §4.3。
-- 发布用的一次性 npm granular token 仅限 `dsh-companion-suite` 包读写、7 天到期；发布后已在 npm 设置页删除并在服务端失效（再用返回 401），本机临时凭据文件已删除。GitHub Release 与 awesome-dsh-plugin PR 尚未提交（awesome 要求仓库满 1 天，约 2026-12-28 22:54 北京时间后）。
+- 发布用的一次性 npm granular token 仅限 `dsh-companion-suite` 包读写、7 天到期；发布后已在 npm 设置页删除并在服务端失效（再用返回 401），本机临时凭据文件已删除。GitHub Release 尚未创建；awesome-dsh-plugin 收录 PR [#27923](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/27923) 已于 2026-12-29 提交（fork 分支只新增 `data/plugins/youhuen__dsh-companion-suite.yml`；当前 open，首个 `PR check` 为 `action_required`，等待维护者批准运行/审核/合并；尚未进入市场索引）。
 
 ### 新增 · 悬浮播放器上的陪听开关按钮
 - DSH 右下角悬浮播放器**展开态**底行（`.nc-daily`「今日推荐」旁边）新增「陪听 · 开/关」小胶囊按钮：开着是实心强调色高亮，关着是灰色描边；只切换陪听换歌事件开关，不暂停、不点歌、不改队列。
