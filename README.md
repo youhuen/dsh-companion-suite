@@ -2,7 +2,7 @@
 
 `dsh-companion-suite@0.2.0` 是一个面向 **DeepSeek Harness（DSH）** 的整合套件：把桌边对话、网易云音乐陪听、语音桥接与自动朗读、四层记忆宿主桥、鲸镇观景台、工作区共享进度卡，以及可选的桌宠语音静音闸门补丁，整理成**一个可安装、可卸载、可复现的包**。
 
-> **当前状态：`0.2.0` 是本次新增的待发布版本（本地预检/隔离验收结果与真实发布状态见 [`docs/PUBLISHING.md`](./docs/PUBLISHING.md)）。** 已发布过的历史版本为 `0.1.0`（2026-12-27）、`0.1.1`（2026-12-28）、`0.1.2`（2026-12-30）；它们对应的公开 GitHub 发布提交与 annotated tag 均已推送并保留。npm 上每个已发布版本的 tarball 都是不可变快照；发布后的状态说明只追加到 GitHub `main` 的文档提交，不改写已发布 tag 或 npm 快照。本包发在 [youhuen/dsh-companion-suite](https://github.com/youhuen/dsh-companion-suite)，**不会**发到 jx70、changjiang91、takboo 等原作者账号或原包名下。
+> **当前状态：`dsh-companion-suite@0.2.0` 已于 2026-12-30 发布到公共 npm（`latest=0.2.0`），GitHub Release 也已创建（见 [`v0.2.0`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.0)）；本地预检、隔离验收与真实发布元数据见 [`docs/PUBLISHING.md`](./docs/PUBLISHING.md) §4.5。** 已发布过的历史版本为 `0.1.0`（2026-12-27）、`0.1.1`（2026-12-28）、`0.1.2`（2026-12-30）、`0.2.0`（2026-12-30）；它们对应的公开 GitHub 发布提交、annotated tag 与 npm tarball 均已保留。npm 上每个已发布版本的 tarball 都是不可变快照；发布后的状态说明只追加到 GitHub `main` 的文档提交，不改写已发布 tag 或 npm 快照。本包发在 [youhuen/dsh-companion-suite](https://github.com/youhuen/dsh-companion-suite)，**不会**发到 jx70、changjiang91、takboo 等原作者账号或原包名下。
 
 > **我们只是整合并加上自己的改动。** 网易云插件底座来自 **jx70** 的 MIT 项目 `dsh-cloudmusic-player@0.6.2`；语音工具/自动朗读源自 **changjiang91** 的 MIT 扩展 `dsh-dfy-voice`；其余套件自有新增/修改按 **AGPL-3.0-or-later** 发布，各 MIT 原声明完整保留。完整来源账本见 [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)、[`docs/SOURCES.md`](./docs/SOURCES.md)。
 

@@ -1,8 +1,15 @@
 # 变更记录 · dsh-companion-suite
 
-本项目遵循语义化版本。**0.2.0（2026-12-30）已准备好本地发布（待发布；实际 registry 发布/验收结果见 `docs/PUBLISHING.md` §4.5）。** 上一个已发布版本是 `0.1.2`（2026-12-30 发布到公共 npm，发布后 `latest=0.1.2`）；0.1.1 已于 2026-12-28 发布（公开 GitHub 仓库 https://github.com/youhuen/dsh-companion-suite 的发布提交 `00af5f1` 与 tag `v0.1.1` 已推送）；0.1.0 已于 2026-12-27 发布。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
+本项目遵循语义化版本。**0.2.0（2026-12-30）已发布到公共 npm（`latest=0.2.0`），GitHub Release [`v0.2.0`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.0) 已创建；实际 registry 发布与验收结果见 `docs/PUBLISHING.md` §4.5。** 上一个已发布版本是 `0.1.2`（2026-12-30 发布到公共 npm）；0.1.1 已于 2026-12-28 发布（公开 GitHub 仓库 https://github.com/youhuen/dsh-companion-suite 的发布提交 `00af5f1` 与 tag `v0.1.1` 已推送）；0.1.0 已于 2026-12-27 发布。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
 
-## [0.2.0] — 2026-12-30（待发布）
+## [0.2.0] — 2026-12-30（已发布）
+
+### 发布状态
+- 发布：registry 记录 `0.2.0` 发布时间 `2026-12-30T13:36:19.281Z`（北京时间 21:36:19），`dist-tags.latest=0.2.0`；dist shasum `2579738773f9b5148dc5808ca6ed954b8ffdaf16`，integrity `sha512-QLIir9Ui8H4zjZLVx0qyddwtw4bkhdKUTtM07r4ZyMpfJSL21AKBdYTvRFouG3cRMt7gHhz0k5EdOpvUm/LPDQ==`。tarball `https://registry.npmjs.org/dsh-companion-suite/-/dsh-companion-suite-0.2.0.tgz` 可下载（HTTP 200，744168 字节，111 个文件，unpacked 1731760 字节；SHA256 `ef58906152eceda69694a7a8a129a83741ec375c627d0e0ff1d4ef324f5fadac` 与本地最终打包产物一致）。
+- GitHub：发布提交 `102c2befc8a0f4c8061cbd57e2e3aa7d1c648006`（tree `df0370ae3b5097155c4a7f46fe222167040c8347`）与 annotated tag `v0.2.0`（tag 对象 `f26a1691170569d8ceffb26eed98fedf526c7a7f`）已推送到 `main` / tags；GitHub Release [`v0.2.0`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.0)（id `503984278`）于 `2026-12-30T13:38:55Z` 发布，非草稿、非预发布。发布后文档状态更新只追加提交到 `main`，不改写 npm 快照或已发布 tag。
+- 预检：根目录 9 个测试文件 57 项与 `plugins/cloudmusic` 165 项全部通过；`verify:licenses` 与 `verify:pack` 通过（111 个文件，必需文件 55 项齐全，未打包 `.git`/密钥/个人路径/模型/受限美术）。
+- 公共 npm 验收：在全新独立 `DSH_HOME` 的干净 profile `suite-public-0200` 用 `plugin add dsh-companion-suite@0.2.0` 从公共 registry 实装，锁文件 integrity 与 registry 一致且不含本地 tarball 引用；doctor 退出码 0，`--dump-config`（53521 字节）含 6 个 `companion-suite-*` 宿主行；隔离实例真实启动后页面列出对话与云音乐客户端模块、不含旧客户端，只读 `health`/`state` 路由均返回 200（见 `docs/PUBLISHING.md` §4.5）。
+- 发布凭据：使用伙伴提供、仅限发布 `dsh-companion-suite` 的专用 granular token 经环境变量与临时 npmrc 传入，未打印或写入仓库/日志/文档；发布后按伙伴指示保留该凭据，未吊销删除。
 
 ### 新增 · 一个包内置 6 个宿主行插件
 - 新增内置 `plugins/dfy-voice`（源自 changjiang91 的 MIT 扩展 `dsh-dfy-voice`，通用化配置）：提供 `dfy_voice_status`、`dfy_voice_convert`、`dfy_voice_send_qq`、`dfy_pet_walk` 工具；可选自动朗读（默认 `autoSpeak.enabled:false`）在新回复后经外部 GPT-SoVITS TTS 与 YuVoice RVC 变声，再经 Windows `SoundPlayer` 在本机播放（非 Windows 仅保留音频文件并提示），配置项含 `serviceUrl/model/outDir/rootDir/autoStart/send/autoSpeak/muteProbeUrl`，去掉个人路径与账号硬编码。模型、YuVoice Studio、GPT-SoVITS、SnowLuma/OneBot 仍为外部自备，不随包。
@@ -20,7 +27,7 @@
 
 ### 明确边界
 - 桌宠本体 `@takboo/dsh-coopanion@0.4.27` 仍只是锁定 npm 依赖，不复制其源码/受限美术；模型、音色、参考音频、外部服务、个人数据与账号凭据均不随包。静音闸门补丁只随包附带 opt-in 脚本，不在安装时自动运行。
-- 0.2.0 的真实发布元数据（发布时间、shasum、integrity、tag、公共 npm 干净安装验收）待发布后回写 `docs/PUBLISHING.md` §4.5 与本节。
+- 0.2.0 的真实发布元数据（发布时间、shasum、integrity、tag、公共 npm 干净安装验收）已回写 `docs/PUBLISHING.md` §4.5 与本节；以上发布状态属于发布后的 `main` 文档提交，不改变已发布的 npm tarball 快照内容。
 
 ## [0.1.2] — 2026-12-30（已发布）
 

@@ -1,6 +1,6 @@
 # 第三方声明与来源总账 / Third-Party Notices
 
-- 套件：`dsh-companion-suite@0.2.0`（中文暂用名「桌边陪伴套件」；0.2.0 待发布，0.1.0、0.1.1、0.1.2 已发布）
+- 套件：`dsh-companion-suite@0.2.0`（中文暂用名「桌边陪伴套件」；0.1.0、0.1.1、0.1.2、0.2.0 均已发布，当前 `latest=0.2.0`）
 - 本文件对应源码快照日期：2026-12-30
 - 自有部分（根配置、安装/诊断脚本、文档、`dsh-dialogue-viewer` 的改名与修复、`dsh-cloudmusic-player` 中的新增与修改，以及源自 `dsh-dfy-voice` 的修改）按 **AGPL-3.0-or-later** 发布；完整文本见根 `LICENSE`。自研并内置的 `dsh-whale-memory`、`dsh-whale-town-viewer`、`dsh-daily-progress` 与静音闸门补丁脚本按 **MIT** 发布（各自 `LICENSE`）；源自 `dsh-dfy-voice`（MIT）的原声明保留。
 - 并入的 MIT 上游代码**不改变其原作者**。我们只是整合已有成果并附加自己的改动，不把别人的代码、模型、美术或文档写成原创。

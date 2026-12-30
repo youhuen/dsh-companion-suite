@@ -23,7 +23,7 @@
 
 - 本套件网易云部分的上游是 **jx70** 的 `dsh-cloudmusic-player@0.6.2`（MIT）。
 - 0.2.0 起，`plugins/dfy-voice/` 合并自 **changjiang91** 的 `dsh-dfy-voice`（MIT，原文 LICENSE 与署名保留在 `plugins/dfy-voice/LICENSE`、`README.md`）；我们的修改（配置通用化、默认关闭自动朗读、补齐测试等）在修改文件上声明，原 MIT 声明保留。本包仍**未**从 changjiang91 账号发布、未使用其包名/账号，也不宣称代表其观点或获得其背书。
-- 套件自有仓库已发布在伙伴本人账号 `youhuen` 下：公开仓库 https://github.com/youhuen/dsh-companion-suite （`main` 与 `v0.1.0`、`v0.1.1`、`v0.1.2` 已推送，发布后文档提交只追加到 `main`）；npm 正式包名 `dsh-companion-suite`，`0.1.0` 已于 2026-12-27 发布、`0.1.1` 已于 2026-12-28 发布、`0.1.2` 已于 2026-12-30 发布到公共 registry（当前 `latest=0.1.2`）。不会发到 jx70、changjiang91、takboo 的账号或原包名下。
+- 套件自有仓库已发布在伙伴本人账号 `youhuen` 下：公开仓库 https://github.com/youhuen/dsh-companion-suite （`main` 与 `v0.1.0`、`v0.1.1`、`v0.1.2`、`v0.2.0` 已推送，发布后文档提交只追加到 `main`；Release [`v0.2.0`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.0) 已创建）；npm 正式包名 `dsh-companion-suite`，`0.1.0` 已于 2026-12-27 发布、`0.1.1` 已于 2026-12-28 发布、`0.1.2` 已于 2026-12-30 发布、`0.2.0` 已于 2026-12-30 发布到公共 registry（当前 `latest=0.2.0`）。不会发到 jx70、changjiang91、takboo 的账号或原包名下。
 
 ## 2. `plugins/dialogue` 逐项
 
