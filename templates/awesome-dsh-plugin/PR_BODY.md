@@ -1,5 +1,7 @@
 ## Add youhuen/dsh-companion-suite
 
+> 历史存档：本文件是 2026-12-29 提交 awesome-dsh-plugin PR #27923 时的正文；该 PR 已于 2026-12-29 19:53:54 UTC 合并，条目已进入上游 `main`。下方 `0.1.1` 是提交时最新已发布版本，未改写为待发布的 `0.1.2`。
+
 - Repository: https://github.com/youhuen/dsh-companion-suite
 - npm package: [`dsh-companion-suite@0.1.1`](https://www.npmjs.com/package/dsh-companion-suite/v/0.1.1) (published by the repository owner; latest published version)
 - Category: `fun`

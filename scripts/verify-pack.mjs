@@ -150,7 +150,7 @@ function main() {
 
     if (rels.has('package.json')) {
       const pkg = JSON.parse(fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8'))
-      if (pkg.name !== 'dsh-companion-suite' || pkg.version !== '0.1.1') fail(`package.json 名称/版本不符：${pkg.name}@${pkg.version}`)
+      if (pkg.name !== 'dsh-companion-suite' || pkg.version !== '0.1.2') fail(`package.json 名称/版本不符：${pkg.name}@${pkg.version}`)
       if (pkg.license !== 'AGPL-3.0-or-later') fail(`package.json license 应为 AGPL-3.0-or-later，实际 ${pkg.license}`)
       if (pkg.dependencies?.['@takboo/dsh-coopanion'] !== '0.4.27') fail('未以锁定版本依赖 @takboo/dsh-coopanion@0.4.27')
       if (pkg.dependencies && Object.keys(pkg.dependencies).some((k) => /cloudmusic|dialogue/.test(k))) fail('根依赖不应再单独依赖旧 cloudmusic/dialogue 插件（已内置）')
@@ -161,7 +161,7 @@ function main() {
       // 兼容旧数据目录/工具名可保留原插件 id；只需确认存在。
       warnings.push(`plugins/cloudmusic 包名：${cmPkg.name}`)
     }
-    if (cmPkg && cmPkg.version !== '0.1.1') fail(`plugins/cloudmusic/package.json 版本不符：${cmPkg.version}`)
+    if (cmPkg && cmPkg.version !== '0.1.2') fail(`plugins/cloudmusic/package.json 版本不符：${cmPkg.version}`)
     const maxFile = 5 * 1024 * 1024
     for (const { full, rel } of files) if (fs.statSync(full).size > maxFile) fail(`单文件过大（>5MB）：${rel}`)
     if (total > 20 * 1024 * 1024) fail(`解包总体积过大（>20MB）：${total} 字节`)

@@ -1,10 +1,10 @@
 # 桌边陪伴套件 · dsh-companion-suite
 
-`dsh-companion-suite@0.1.1` 是一个面向 **DeepSeek Harness（DSH）** 的自有品牌整合套件：把现有的**对话气泡面板**、**网易云音乐搜歌/点歌/推荐/陪听**与可选的**桌边桌宠**能力整理成可安装、可卸载、可复现的一个包。
+`dsh-companion-suite@0.1.2` 是一个面向 **DeepSeek Harness（DSH）** 的自有品牌整合套件：把现有的**对话气泡面板**、**网易云音乐搜歌/点歌/推荐/陪听**与可选的**桌边桌宠**能力整理成可安装、可卸载、可复现的一个包。
 
-> **当前状态：0.1.1 已于 2026-12-28 发布；0.1.0 已于 2026-12-27 发布。** 公开 GitHub 仓库 [youhuen/dsh-companion-suite](https://github.com/youhuen/dsh-companion-suite) 的 `main` 与 annotated tag `v0.1.1`（发布提交 `00af5f1`）已推送；npm 包 [`dsh-companion-suite`](https://www.npmjs.com/package/dsh-companion-suite) 的 `0.1.1` 已公开（`latest=0.1.1`，registry 记录 `2026-12-28T11:45:07.835Z`），并已在全新隔离的 DSH profile 里从公共 registry 安装、核对组合树和 doctor；`0.1.0` 的发布与验收记录保留在发布手册 §4.2。GitHub Release 尚未创建；awesome-dsh-plugin 收录 PR [#27923](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/27923) 已于 2026-12-29 提交（只新增条目文件，当前 open，首个 `PR check` 工作流为 `action_required`，等待维护者批准运行/审核；尚未合并，也尚未进入公共市场索引）；发布记录和步骤见 [`docs/PUBLISHING.md`](./docs/PUBLISHING.md)。本包**不会**发到 jx70、changjiang91、takboo 等原作者账号或原包名下。
+> **当前状态（2026-12-30）：0.1.2 已完成版本与文档更新，等待伙伴授权 npm 发布；npm `latest` 目前仍是 0.1.1。** `0.1.1` 已于 2026-12-28 发布（registry 记录 `2026-12-28T11:45:07.835Z`），`0.1.0` 已于 2026-12-27 发布；两个版本的公开 GitHub 仓库 [youhuen/dsh-companion-suite](https://github.com/youhuen/dsh-companion-suite) 发布提交与 annotated tag `v0.1.0`、`v0.1.1` 均已推送并保留。0.1.2 在 DSH `0.4.0-rc.2` 的干净隔离 profile 上对 0.1.1 tarball 完成安装、doctor、真实启动、客户端模块与只读路由验收（见发布手册 §4.4）；0.1.2 的功能代码与 0.1.1 相同，只同步版本号与文档，从公共 registry 的 0.1.2 验收将在发布后回写。awesome-dsh-plugin 收录 PR [#27923](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/27923) 已于 2026-12-29 19:53:54 UTC 合并，条目 `data/plugins/youhuen__dsh-companion-suite.yml` 已在上游 `main`；GitHub Release 尚未创建。发布记录和步骤见 [`docs/PUBLISHING.md`](./docs/PUBLISHING.md)。本包**不会**发到 jx70、changjiang91、takboo 等原作者账号或原包名下。
 
-> 发布说明：npm 上每个已发布版本的 tarball（`0.1.0`、`0.1.1`）都是不可变快照；`0.1.1` 的 tarball 是发布前打包的，其中 README/CHANGELOG 仍写着发布前的候选状态。本页的“已发布”状态、shasum/integrity 与验收记录更新在发布后的文档提交里（只追加到 GitHub `main`，不改写 npm 快照或已发布 tag `v0.1.1`）。
+> 发布说明：npm 上每个已发布版本的 tarball（`0.1.0`、`0.1.1`）都是不可变快照；`0.1.1` 的 tarball 是发布前打包的，其中 README/CHANGELOG 仍写着发布前的候选状态。`0.1.2` 的 README/CHANGELOG 记录的是发布前准备状态；真实发布时间、shasum/integrity 与公共 registry 验收结果更新在发布后的文档提交里（只追加到 GitHub `main`，不改写 npm 快照或已发布 tag）。
 
 > **我们只是整合并加上自己的改动。** 网易云插件底座来自 **jx70** 的 MIT 项目 `dsh-cloudmusic-player@0.6.2`；套件自有新增/修改按 **AGPL-3.0-or-later** 发布，原 MIT 声明完整保留。完整来源账本见 [`THIRD_PARTY_NOTICES.md`](./THIRD_PARTY_NOTICES.md)、[`docs/SOURCES.md`](./docs/SOURCES.md)。
 
@@ -23,16 +23,16 @@
 
 功能矩阵的完整口径（含未装时的降级行为）见 [`docs/OPTIONAL_ADDONS.md`](./docs/OPTIONAL_ADDONS.md)。
 
-## 安装（npm 0.1.0 / 0.1.1 已发布，推荐 0.1.1）
+## 安装（npm 0.1.0 / 0.1.1 已发布；本仓库当前版本 0.1.2 待发布，发布前请显式安装 0.1.1）
 
-要求：DSH `>=0.3.0-rc.4 <0.4.0`（`engines.dsh`），Node.js `>=22.19`，pnpm 由 DSH 管理。推荐从公共 npm 安装；只想离线复现时也可用本地 tarball：
+要求：DSH `>=0.3.0-rc.4 <0.4.0`（`engines.dsh`；该声明本次未改），Node.js `>=22.19`，pnpm 由 DSH 管理。套件同时已在 DSH `0.4.0-rc.2` 上完成隔离安装与启动验收（见发布手册 §4.4）。推荐从公共 npm 安装；只想离线复现时也可用本地 tarball：
 
 ```powershell
 # 从 npm（刚发布 24 小时内请显式写版本号，pnpm 可能跳过太新的 latest）
-dsh plugin --profile <你的profile> add dsh-companion-suite@0.1.1
+dsh plugin --profile <你的profile> add dsh-companion-suite@0.1.1   # 0.1.2 发布前先装 npm 现有的 0.1.1；发布后改为 @0.1.2
 
 # 或从仓库自带的本地 tarball 离线安装
-dsh plugin --profile <测试用新profile> add <套件目录>\dist\dsh-companion-suite-0.1.1.tgz
+dsh plugin --profile <测试用新profile> add <套件目录>\dist\dsh-companion-suite-0.1.2.tgz
 ```
 
 - **先在测试 profile 验证**，不要拿正在用的 `desktop` 当小白鼠；我们的预检也不动你的日常 profile。
@@ -97,12 +97,12 @@ pnpm test                  # 根测试
 pnpm run test:upstream     # 网易云插件目录全部测试（上游原有测试 + 本地新增的陪听测试）
 pnpm run verify:licenses   # 校验 lockfile 生产依赖许可证账本
 pnpm run verify:pack       # 打包卫生与内容检查
-pnpm pack --pack-destination dist   # 生成 dist/dsh-companion-suite-0.1.1.tgz
+pnpm pack --pack-destination dist   # 生成 dist/dsh-companion-suite-0.1.2.tgz
 ```
 
 测试覆盖：真实数据结构下的搜歌/按名点歌（注入 fake 网易云响应）、候选歧义需确认不播放、推荐只读且不改队列、陪听默认开启/开关/去重/冷却不补发/自触发抑制、/listen 路由与按钮读写（GET/POST、坏 body 400、未知方法 405）、会话重绑与 pin 失效、桌宠不可见/语音占用/目标会话不可用/缺配置的安全降级、doctor 旧插件冲突与坏 profile 安全降级；原有上游测试全部保留运行。根目录 34 项（`test/*.test.mjs`）与网易云插件目录 165 项（`plugins/cloudmusic/test/*.test.mjs`）均通过。
 
-已在隔离的新 DSH `0.3.0-rc.5` web profile 用本地 tarball 实装并真实启动验证：两个客户端模块均被宿主页面列出，云音乐 `state`/`health` 只读路由返回 200，隔离卸载后哨兵数据保留。记录见 [`docs/PUBLISHING.md`](./docs/PUBLISHING.md) §4.1（0.1.0）；0.1.0 的公共 npm 验收见 §4.2；0.1.1 的公共 npm 验收在发布后执行并记录。
+已在隔离的新 DSH `0.3.0-rc.5` web profile 用本地 tarball 实装并真实启动验证：两个客户端模块均被宿主页面列出，云音乐 `state`/`health` 只读路由返回 200，隔离卸载后哨兵数据保留。记录见 [`docs/PUBLISHING.md`](./docs/PUBLISHING.md) §4.1（0.1.0）；0.1.0 的公共 npm 验收见 §4.2，0.1.1 的公共 npm 验收见 §4.3。针对 DSH `0.4.0-rc.2`，0.1.1 tarball 已在独立干净 profile 完成安装、doctor、真实启动、两个客户端模块与只读路由验收，记录见 §4.4；0.1.2 从公共 registry 的验收在发布后回写同节。
 
 ## 许可证与署名
 

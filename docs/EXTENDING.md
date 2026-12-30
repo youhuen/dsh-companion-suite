@@ -1,6 +1,6 @@
 # 架构与扩展指南 / Extending
 
-本文说明 `dsh-companion-suite@0.1.1` 的实际结构、哪些接口已在本次施工中验证、哪些只是保留位置/未验证的设想，并给出最小“加一个工具”的示例。
+本文说明 `dsh-companion-suite@0.1.2` 的实际结构、哪些接口已在本次施工中验证、哪些只是保留位置/未验证的设想，并给出最小“加一个工具”的示例。
 
 ## 1. 总览
 
@@ -130,7 +130,7 @@ pnpm install            # Node.js >= 22.19，pnpm；生成工作区链接
 pnpm test               # 根测试（node --test test/*.test.mjs）
 pnpm run test:upstream  # plugins/cloudmusic/test/*.test.mjs（上游 5 + listen/listen-route 新增）
 pnpm run verify:licenses
-pnpm pack               # 产出 dsh-companion-suite-0.1.1.tgz
+pnpm pack               # 产出 dsh-companion-suite-0.1.2.tgz
 ```
 
 以实际 `package.json` 的 scripts 为准。

@@ -1,6 +1,21 @@
 # 变更记录 · dsh-companion-suite
 
-本项目遵循语义化版本。**0.1.1 已于 2026-12-28 发布**：公开 GitHub 仓库 https://github.com/youhuen/dsh-companion-suite 的 `main` 与 tag `v0.1.1` 已推送（发布提交 `00af5f1`），npm 包 https://www.npmjs.com/package/dsh-companion-suite 已公开且 `latest=0.1.1`。**0.1.0 已于 2026-12-27 发布**。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
+本项目遵循语义化版本。**0.1.2（2026-12-30）已完成版本与文档更新，等待伙伴授权 npm 发布；发布前 npm `latest` 仍是 0.1.1。** 0.1.1 已于 2026-12-28 发布（公开 GitHub 仓库 https://github.com/youhuen/dsh-companion-suite 的发布提交 `00af5f1` 与 tag `v0.1.1` 已推送，npm 包 `latest` 在 0.1.2 发布前仍为 `0.1.1`）；0.1.0 已于 2026-12-27 发布。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
+
+## [0.1.2] — 2026-12-30（待发布）
+
+### 发布状态
+- 2026-12-30 完成版本号与文档刷新：根包与 `plugins/cloudmusic` 升到 `0.1.2`，`plugins/dialogue` 保持 `0.1.0`；更新 `README.md`、`CHANGELOG.md`、`plugins/cloudmusic/CHANGELOG.md`、`docs/PUBLISHING.md`、`docs/OPTIONAL_ADDONS.md`、`docs/SOURCES.md`、`docs/MODELS.md`、`docs/EXTENDING.md`、`THIRD_PARTY_NOTICES.md` 与 `templates/awesome-dsh-plugin/PR_BODY.md` 的当前版本/发布状态。npm 发布、tag 与公共 registry 验收结果在发布后回写；本条目写作时尚未发布，不代表已上 npm。
+- 兼容性验收：在 DSH `0.4.0-rc.2` 的独立干净 profile（独立 `DSH_HOME`、全新 web 模板、空 npm 配置）对套件 `0.1.1` tarball 完成 `plugin add`、`dsh-companion-suite-doctor`、`--dump-config`、真实启动、两个客户端模块加载与云音乐只读 `state`/`health` 路由验收，全部通过（见 `docs/PUBLISHING.md` §4.4）。因此 0.1.2 只做版本号/文档更新，不改变功能代码或行为。
+
+### 兼容性与文档
+- DSH `0.4.0-rc.2` 隔离验收：`--dump-config` 退出码 0，组合树含 `companion-suite-cloudmusic` 与 `companion-suite-dialogue`；doctor 退出码 0；隔离实例真实启动后页面加载两个客户端模块，`GET /api/cloudmusic-player/state` 与 `/health` 返回 200；测完停止隔离实例，未触碰正在用的 `desktop` profile。
+- awesome-dsh-plugin 收录 PR [#27923](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/27923) 已于 2026-12-29 19:53:54 UTC 合并，条目文件 `data/plugins/youhuen__dsh-companion-suite.yml` 已存在于上游 `main`（本条 0.1.2 更新时复核）。
+- 明确边界：本机桌宠更新、语音静音闸门等是使用者本机 DSH profile / 私有插件侧的配置与补丁，**不随本套件发布、也不在本仓库源码内**；本套件对 `@takboo/dsh-coopanion` 仍只锁定 npm 依赖 `0.4.27`，不分发其源码或受限美术。
+
+### 测试与版本
+- 根包与 `plugins/cloudmusic` 的 `package.json` 版本升到 `0.1.2`；`scripts/verify-pack.mjs` 版本断言同步为 `0.1.2`；`engines.dsh` 声明、依赖锁定（含 `@takboo/dsh-coopanion@0.4.27`）与功能源码/测试未改。
+- 本地离线测试：根目录 34 项、`plugins/cloudmusic` 165 项通过；`verify:licenses`、`pack`、`verify:pack` 通过（真实 tarball 与记录在发布手册 §4.4）。
 
 ## [0.1.1] — 2026-12-28（已发布）
 
@@ -8,7 +23,7 @@
 - 2026-12-28（北京时间）GitHub `main` 与 annotated tag `v0.1.1` 已推送，发布提交 `00af5f1dce6eba5b7abec867223b2b6c430379a6`（`feat: player panel listen-along toggle + default on (0.1.1)`）；`v0.1.1` 是指向该提交的 annotated tag。
 - registry 记录 `0.1.1` 发布时间 `2026-12-28T11:45:07.835Z`（北京时间 19:45:07）；dist shasum `6ce672c8c85c0f84e988faf03127717e4d4c9076`，integrity `sha512-6SCr8toFjfKdyYZqjbIAkkF4h7C8Jmxo/gZYQ5iWqAOzalpdzTmMfXnEnCoUqy+9EaCqlfq78h9C/5EY/JcYog==`，`latest=0.1.1`。
 - 公共 npm 的 `0.1.1` 已在一个全新隔离 DSH profile（独立 `DSH_HOME`、全新 web 模板、空 npm 配置）用 `plugin add dsh-companion-suite@0.1.1` 实装；`--dump-config` 与 doctor 退出码均为 0，详见 `docs/PUBLISHING.md` §4.3。
-- 发布用的一次性 npm granular token 仅限 `dsh-companion-suite` 包读写、7 天到期；发布后已在 npm 设置页删除并在服务端失效（再用返回 401），本机临时凭据文件已删除。GitHub Release 尚未创建；awesome-dsh-plugin 收录 PR [#27923](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/27923) 已于 2026-12-29 提交（fork 分支只新增 `data/plugins/youhuen__dsh-companion-suite.yml`；当前 open，首个 `PR check` 为 `action_required`，等待维护者批准运行/审核/合并；尚未进入市场索引）。
+- 发布用的一次性 npm granular token 仅限 `dsh-companion-suite` 包读写、7 天到期；发布后已在 npm 设置页删除并在服务端失效（再用返回 401），本机临时凭据文件已删除。GitHub Release 尚未创建；awesome-dsh-plugin 收录 PR [#27923](https://github.com/awesome-dsh-plugin/awesome-dsh-plugin/pull/27923) 已于 2026-12-29 提交（fork 分支只新增 `data/plugins/youhuen__dsh-companion-suite.yml`；0.1.1 发布时点尚未合并，当时 `PR check` 为 `action_required`；该 PR 后续已于 2026-12-29 19:53:54 UTC 合并，见 0.1.2 条目）。
 
 ### 新增 · 悬浮播放器上的陪听开关按钮
 - DSH 右下角悬浮播放器**展开态**底行（`.nc-daily`「今日推荐」旁边）新增「陪听 · 开/关」小胶囊按钮：开着是实心强调色高亮，关着是灰色描边；只切换陪听换歌事件开关，不暂停、不点歌、不改队列。
