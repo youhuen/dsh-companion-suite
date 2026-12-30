@@ -1,8 +1,8 @@
 # 第三方声明与来源总账 / Third-Party Notices
 
-- 套件：`dsh-companion-suite@0.1.2`（中文暂用名「桌边陪伴套件」；0.1.0、0.1.1、0.1.2 已发布）
+- 套件：`dsh-companion-suite@0.2.0`（中文暂用名「桌边陪伴套件」；0.2.0 待发布，0.1.0、0.1.1、0.1.2 已发布）
 - 本文件对应源码快照日期：2026-12-30
-- 自有部分（根配置、安装/诊断脚本、文档、`dsh-dialogue-viewer` 的改名与修复、`dsh-cloudmusic-player` 中的新增与修改）按 **AGPL-3.0-or-later** 发布；完整文本见根 `LICENSE`。
+- 自有部分（根配置、安装/诊断脚本、文档、`dsh-dialogue-viewer` 的改名与修复、`dsh-cloudmusic-player` 中的新增与修改，以及源自 `dsh-dfy-voice` 的修改）按 **AGPL-3.0-or-later** 发布；完整文本见根 `LICENSE`。自研并内置的 `dsh-whale-memory`、`dsh-whale-town-viewer`、`dsh-daily-progress` 与静音闸门补丁脚本按 **MIT** 发布（各自 `LICENSE`）；源自 `dsh-dfy-voice`（MIT）的原声明保留。
 - 并入的 MIT 上游代码**不改变其原作者**。我们只是整合已有成果并附加自己的改动，不把别人的代码、模型、美术或文档写成原创。
 - 机器可读版本：`licenses/dependencies.json`（生产依赖及其许可证）；逐文件来源见 `docs/SOURCES.md`；模型与外部可选组件见 `docs/MODELS.md`。
 
@@ -39,12 +39,57 @@
 |---|---|
 | 包名/版本 | `@takboo/dsh-coopanion@0.4.27`（`dependencies` 精确锁定 `0.4.27`，不写 `^`） |
 | 作者/维护者 | npm scope 与仓库所有者 **`takboo`**；仓库 `https://github.com/takboo/dsh-coopanion`；npm 包无单独 `author` 字段，publisher 为 `@takboo` |
-| 许可证 | **AGPL-3.0-or-later**（见 `licenses/deps/@takboo/dsh-coopanion@0.4.27/` 与其 `THIRD_PARTY_NOTICES.md`） |
+| 许可证 | **AGPL-3.0-or-later**（见 `licenses/deps/takboo__dsh-coopanion@0.4.27/` 与其 `THIRD_PARTY_NOTICES.md`） |
 | 我们是否复制 | **不复制**它的源码、美术、鲸鱼纹理、缩略图、托盘图标到本 tarball；只作为 npm 依赖安装。桌宠功能为本套件**可选/由使用者自备** |
 | 美术限制 | coopanion 的第三方美术（含鲸鱼纹理/托盘图标等）不受其 AGPL 覆盖，权利归原作者/原画师；文档见 `licenses/takboo-dsh-coopanion-THIRD_PARTY_NOTICES.md`。本套件不包含任何受限美术，不暗示原作者背书 |
-| 我们的改动 | 无（只调用它的 `coopanion` 服务做“桌宠是否可见”检测） |
+| 我们的改动 | 不改其上游源码；仅随包提供 opt-in 静音闸门补丁脚本（见 §1.8），另在陪听投递前调用它的 `coopanion` 服务做“桌宠是否可见”检测 |
 
-### 1.4 仅参考、未并入的 DSH 本体与官方插件
+### 1.4 `dsh-dfy-voice`（源自 changjiang91 的 MIT 扩展）→ 套件内 `plugins/dfy-voice`
+
+| 项目 | 内容 |
+|---|---|
+| 来源 | 原作者 **changjiang91** 的 MIT 扩展 `dsh-dfy-voice`（原为个人可选扩展）；原版权与许可见 `plugins/dfy-voice/LICENSE` |
+| 许可证 | 原 **MIT** 原文保留在 `plugins/dfy-voice/LICENSE`；本套件的修改部分按 AGPL-3.0-or-later 发布 |
+| 我们改了什么 | 去掉个人绝对路径/账号/配置硬编码，配置通用化（`serviceUrl/model/outDir/rootDir/autoStart/send/autoSpeak/muteProbeUrl` 等可配）；保留 `dfy_voice_status`、`dfy_voice_convert`、`dfy_voice_send_qq`、`dfy_pet_walk` 工具与可选自动朗读能力；并入套件宿主行 `companion-suite-dfy-voice`（默认 `autoSpeak.enabled:false`） |
+| 对应文件 | `plugins/dfy-voice/index.js`、`plugins/dfy-voice/autospeak.js`、`plugins/dfy-voice/package.json`、`plugins/dfy-voice/LICENSE`、`plugins/dfy-voice/README.md`、`test/dfy-voice.test.mjs` |
+
+### 1.5 `dsh-whale-memory`（套件自研 MIT 宿主桥）→ 套件内 `plugins/whale-memory`
+
+| 项目 | 内容 |
+|---|---|
+| 来源 | 本套件作者自研的 DSH 宿主桥（MIT）；对接的外部记忆框架 **little-whale-memory V2.0.2** 由 **LiuFeng2026** 维护，是独立外部工程，不随包、不复制其代码 |
+| 许可证 | **MIT**（`plugins/whale-memory/LICENSE`）；外部框架遵循其自身许可 |
+| 能力 | 提供 `whale_memory_recall`、`whale_memory_remember`、`whale_memory_diary`、`whale_memory_status` 工具；每轮按用户消息召回少量旧事注入（`inject:true`），写入上限 remember ≤8/日、diary ≤3/日；外部框架/Python/状态目录可配置，缺失或超时的错误如实返回 |
+| 对应文件 | `plugins/whale-memory/index.js`、`plugins/whale-memory/package.json`、`plugins/whale-memory/LICENSE`、`plugins/whale-memory/README.md`、`test/whale-memory.test.mjs` |
+
+### 1.6 `dsh-whale-town-viewer`（套件自研 MIT 观景台）→ 套件内 `plugins/whale-town-viewer`
+
+| 项目 | 内容 |
+|---|---|
+| 来源 | 本套件作者自研的观景台前端与宿主桥（MIT）；不含外部鲸镇服务、账号凭据或状态目录 |
+| 许可证 | **MIT**（`plugins/whale-town-viewer/LICENSE`）；`icon.svg` 为自研图标 |
+| 能力 | 观景台 Web 页面、只读状态/聊天室、`/whale-town/api/agent/{status,start,stop}` 总开关（上线+自动跑腿 / 可休眠后主动休眠）；服务未运行/控制脚本缺失/进行中操作互斥时如实报错（如 `online:false`、`ctl_missing`、`409 busy`），外部服务地址/目录可配置 |
+| 对应文件 | `plugins/whale-town-viewer/lib/index.js`、`plugins/whale-town-viewer/lib/client.js`、`plugins/whale-town-viewer/icon.svg`、`plugins/whale-town-viewer/package.json`、`plugins/whale-town-viewer/LICENSE`、`plugins/whale-town-viewer/README.md`、`test/whale-town-viewer.test.mjs` |
+
+### 1.7 `dsh-daily-progress`（套件自研 MIT 只读注入）→ 套件内 `plugins/daily-progress`
+
+| 项目 | 内容 |
+|---|---|
+| 来源 | 本套件作者自研（MIT）；不写共享进度卡、不改任何个人配置 |
+| 许可证 | **MIT**（`plugins/daily-progress/LICENSE`） |
+| 能力 | 按 `targetWorkspace` 匹配会话工作区，将 `cardPath` 指向的 Markdown 进度卡按 `maxChars` 截断后只读注入系统提示；`targetWorkspace` 或 `cardPath` 为空时不注入 |
+| 对应文件 | `plugins/daily-progress/index.js`、`plugins/daily-progress/package.json`、`plugins/daily-progress/LICENSE`、`plugins/daily-progress/README.md`、`test/daily-progress.test.mjs` |
+
+### 1.8 桌宠静音闸门补丁脚本（套件自研 MIT，opt-in）→ `scripts/coopanion-mute-gate.mjs`
+
+| 项目 | 内容 |
+|---|---|
+| 来源 | 本套件作者自研（MIT）；只服务带定制 `desktop/voice` 语音层的 `@takboo/dsh-coopanion` 副本 |
+| 许可证 | **MIT**（脚本头部声明）；被修改的外部桌宠包仍遵循其原许可（`@takboo/dsh-coopanion` 为 AGPL-3.0-or-later） |
+| 行为 | 默认只检查不写；`--package <目录> --apply` 才在目标目录写入静音闸门并保留 `.dfy-mute-gate.bak`；`--revert` 回滚；官方 npm 版 `@takboo/dsh-coopanion@0.4.27` 无定制语音层，报告 `unsupported` 且不写文件；不自动运行、不改 DSH profile |
+| 对应文件 | `scripts/coopanion-mute-gate.mjs`、`docs/COMPANION_MUTE_GATE.md`、`test/coopanion-mute-gate.test.mjs` |
+
+### 1.9 仅参考、未并入的 DSH 本体与官方插件
 
 - **DeepSeek Harness（DSH）**：宿主程序，由 DeepSeek 提供；本套件不复制 DSH 源码，只按其插件/工具/服务接口编写扩展。DSH 自身语音、Queen3-ASR 集成、记忆、观景台等**不随包**，见 `docs/MODELS.md` 与 `docs/OPTIONAL_ADDONS.md`。
 - DSH 官方 `@deepseek-ai/schemastery@3.20.1`、`@deepseek-ai/cosmokit@1.10.1`：以 npm 开源依赖形式进入生产依赖树（MIT），见第 2 节；未复制其源码。
@@ -98,13 +143,15 @@
 |---|---|---|---|---|
 | Qwen3-ASR 1.7B（本地 ONNX int8） | Qwen Team, Alibaba Cloud（上游 `Qwen/Qwen3-ASR-1.7B`）；ONNX/sherpa-onnx 部署格式由 k2-fsa/sherpa-onnx 生态提供 | 上游模型卡标注 **Apache-2.0**；sherpa-onnx 代码 Apache-2.0；**本地 int8 转换产物具体发布页未能离线逐字节核验** | 否 | 本地语音转录可选；DSH 自带语音或自备模型，不假装内置 |
 | SenseVoiceSmall（ONNX int8） | FunAudioLLM / 阿里通义（现 QwenAudio/SenseVoice） | 仓库代码 **MIT**；模型权重按上游模型卡/模型开源许可协议（含署名等要求；本次未能重新逐字核验许可证版本） | 否 | DSH 自带语音回退模型/可选用，本套件不打包 |
-| GPT-SoVITS（软件） | RVC-Boss 等贡献者 | **MIT**（本地安装目录 LICENSE 已核对） | 否 | 外部可选 TTS 运行时；只被外部语音桥接 |
+| GPT-SoVITS（软件） | RVC-Boss 等贡献者 | **MIT**（本地安装目录 LICENSE 已核对） | 否 | 外部可选 TTS 运行时；套件内置的 `dfy-voice` 自动朗读仅在配置开启后经本机地址调用它，软件本身不随包 |
 | coo123（GPT-SoVITS 权重） | 伙伴使用本地素材**自训**，非公开开源模型 | 软件 MIT；**自备权重许可取决于训练素材与作者安排，未单独核实**，不作为开源模型再分发 | 否 | 个人音色权重与参考音频，本套件不附带、不公开下载 |
 | yu01 RVC 模型与索引 | @铭言sir（B站 386992101）/ YuVoice；模型来源 modelscope `seed200/MYSIR_DFY_YU1` | **CC BY-NC-SA 4.0**：署名、**禁止商用**、相同方式共享；**禁止冒充他人**；模型与引擎索引校验值见 MODELS | 否 | 需用户自行合法取得并同意许可；本套件不含权重/索引 |
-| YuVoice Studio 1.3.0（变声引擎/API） | @铭言sir（B站 386992101） | **CC BY-NC-SA 4.0**（本地 LICENSE/MODEL_README 已核对）；原创代码/界面/文档与 yu1 模型同一许可 | 否 | 外部可选 HTTP 服务（默认 `127.0.0.1:7801`）；与桌宠语音互斥检测靠外部 `/voice-mute`，不是内置 |
+| YuVoice Studio 1.3.0（变声引擎/API） | @铭言sir（B站 386992101） | **CC BY-NC-SA 4.0**（本地 LICENSE/MODEL_README 已核对）；原创代码/界面/文档与 yu1 模型同一许可 | 否 | 外部 HTTP 服务（本机默认 `127.0.0.1:7801`）；套件内置的 `dfy-voice` 工具/自动朗读会调用外部 YuVoice 服务做变声，引擎与模型不随包；陪听语音互斥检测另靠外部 `/voice-mute`，不是内置 |
+| little-whale-memory V2.0.2 | **LiuFeng2026**（独立外部工程） | 外部工程自身许可（未随包，以原仓库为准） | 否 | 四层记忆的后端；套件只随包提供 MIT 宿主桥 `whale-memory`，不复制其代码/数据；未装或不可用时如实报错 |
+| 鲸镇服务与总开关控制脚本 | 使用者自备的本地服务/脚本 | 由使用者自备 | 否 | 观景台 `whale-town-viewer` 的内置前端/宿主路由依赖它读取状态与执行上线/休眠；服务/凭据/状态目录不随包 |
 | FFmpeg / UVR5 / PyTorch / fairseq / faiss / RMVPE / librosa / soundfile / FastAPI / Uvicorn / Pydantic 等推理组件 | 各自社区 | 分别 MIT / BSD / ISC / LGPL / Apache 等 | 否 | YuVoice 上游推理组件，本套件不调用也不打包；细节见 MODELS 与 YuVoice 本地 NOTICE |
 
-**没有随 tarball 分发任何模型权重、推理二进制、Electron 固化二进制或美术资源。** `@takboo/dsh-coopanion` 与 `electron` 由 npm 依赖在安装时获取，其自带/要求的资源由各自许可约束。
+**没有随 tarball 分发任何模型权重、推理二进制、Electron 固化二进制或受限美术资源。** tarball 内仅含 cloudmusic 上游 MIT 图标/截图与本套件自研的 `whale-town-viewer/icon.svg`。`@takboo/dsh-coopanion` 与 `electron` 由 npm 依赖在安装时获取，其自带/要求的资源由各自许可约束。
 
 ---
 
@@ -114,6 +161,8 @@
 |---|---|
 | `LICENSE` | 套件自有部分 AGPL-3.0-or-later 全文 |
 | `plugins/cloudmusic/LICENSE`、`licenses/dsh-cloudmusic-player-MIT.txt` | 上游网易云插件 MIT 原文 |
+| `plugins/dfy-voice/LICENSE` | 源自 changjiang91 的 `dsh-dfy-voice` MIT 原文（修改部分 AGPL-3.0-or-later） |
+| `plugins/whale-memory/LICENSE`、`plugins/whale-town-viewer/LICENSE`、`plugins/daily-progress/LICENSE` | 三个自研子插件的 MIT 原文 |
 | `licenses/takboo-dsh-coopanion-LICENSE-MIT.txt`、`licenses/takboo-dsh-coopanion-THIRD_PARTY_NOTICES.md` | 锁定依赖 coopanion 的 MIT 组件声明/通知副本 |
 | `licenses/deps/<name>@<version>/` | 22 个生产传递依赖的许可证文本（由 pnpm store 拷贝，脚本 `scripts/collect-licenses.mjs` 生成） |
 | `plugins/dialogue/package.upstream.json`、`plugins/cloudmusic/package.upstream.json` | 上游元数据快照（版本、作者、原许可） |

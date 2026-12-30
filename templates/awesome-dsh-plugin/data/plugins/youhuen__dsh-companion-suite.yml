@@ -2,5 +2,5 @@ url: https://github.com/youhuen/dsh-companion-suite
 name: youhuen/dsh-companion-suite
 category: fun
 description:
-  en: Adds a DSH sidebar dialogue panel and a single cloudmusic_player tool for NetEase Cloud Music controls, song search and lookup playback, read-only recommendations, and toggleable listen-along change events.
-  zh: 添加 DSH 侧边栏对话气泡面板，并以单一 cloudmusic_player 工具提供网易云音乐控制、搜歌与按名点歌、只读推荐以及可开关的陪听换歌事件。
+  en: Adds DSH companion tools for a sidebar dialogue panel, NetEase Cloud Music control with search, lookup playback, read-only recommendations and toggleable listen-along events, plus optional voice bridging, a whale-town viewer, four-layer memory host tools and a read-only progress card.
+  zh: 添加 DSH 陪伴工具箱：侧边栏对话气泡面板、网易云音乐控制与搜歌/按名点歌/只读推荐/可开关陪听换歌事件，以及可选的语音桥接、鲸镇观景台、四层记忆宿主工具与只读进度卡。

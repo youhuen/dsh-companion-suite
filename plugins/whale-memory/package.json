@@ -1,0 +1,42 @@
+{
+  "name": "dsh-whale-memory",
+  "version": "0.2.0",
+  "private": true,
+  "description": "DSH 宿主桥插件：把外部 little-whale-memory V2.0.2 四层记忆工程接入 DSH，提供每轮识海召回注入与 whale_memory_recall / remember / diary / status 工具；记忆引擎、数据与模型不随包分发。",
+  "license": "MIT",
+  "author": "dsh-companion-suite contributors",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "memory",
+    "little-whale-memory",
+    "long-term-memory",
+    "diary",
+    "记忆",
+    "识海"
+  ],
+  "dependencies": {},
+  "peerDependencies": {
+    "@deepseek-ai/dsh-tools": ">=0.3.0-rc.4",
+    "@deepseek-ai/dsh-system-prompt": ">=0.3.0-rc.4"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-tools": { "optional": true },
+    "@deepseek-ai/dsh-system-prompt": { "optional": true }
+  },
+  "engines": {
+    "node": ">=22.19"
+  }
+}

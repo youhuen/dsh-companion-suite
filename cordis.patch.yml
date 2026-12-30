@@ -1,13 +1,24 @@
-# dsh-companion-suite@0.1.0 — bundle patch (single package, two host rows)
+# dsh-companion-suite@0.2.0 — bundle patch（单包承载全部宿主行）
 #
-# 1) 先压制旧重名插件的宿主行，避免同时注册第二套 cloudmusic_player / 对话面板。
-#    旧包还在 profile 的 bundles/dependencies 里时，DSH 可能给出 "does not exist"
-#    的命名警告，这是预期的：说明该旧行当前本来就不存在。请随后用
-#    `dsh-companion-suite-doctor` 查看并手动移除旧包（本套件不会替你删）。
-# 2) 再插入本套件自己的两个宿主行，客户端由嵌套 package.json 的 dsh.client 加载。
+# 1) 先停用个人插件/旧重名插件的行，避免同时注册两套同名工具或路由：
+#    cloudmusic-player、dialogue-viewer、dfy-voice、whale-memory、
+#    whale-town-viewer、daily-progress。
+#    旧包不在 profile 里时，DSH 可能对不存在的旧 id 给出非阻断警告，属预期；
+#    本套件不会替使用者删除旧包。
+# 2) 再插入本套件自己的宿主行；客户端由嵌套 package.json 的 dsh.client 加载。
+#    所有默认配置均为通用值/空值，不含个人绝对路径、账号、密钥或模型；个人项
+#    请在 profile 中覆盖，不要改本文件。
 - id: cloudmusic-player
   disabled: true
 - id: dialogue-viewer
+  disabled: true
+- id: dfy-voice
+  disabled: true
+- id: whale-memory
+  disabled: true
+- id: whale-town-viewer
+  disabled: true
+- id: daily-progress
   disabled: true
 - insert:
     - id: companion-suite-cloudmusic
@@ -20,3 +31,65 @@
         listenVoicePort: 17897
     - id: companion-suite-dialogue
       name: ./plugins/dialogue/lib/index.js
+    - id: companion-suite-dfy-voice
+      name: ./plugins/dfy-voice/index.js
+      config:
+        enabled: true
+        # 外部引擎地址为可配置的本机默认值；模型、参考音频、QQ 号等由使用者自备。
+        serviceUrl: 'http://127.0.0.1:7801'
+        model: 'yu01'
+        outDir: ''
+        rootDir: ''
+        autoStart: true
+        send:
+          enabled: true
+          snowlumaConfig: ''
+          defaultUserId: ''
+        autoSpeak:
+          # 需要自行配置外部 GPT-SoVITS 与 YuVoice 后，再把 enabled 改为 true。
+          enabled: false
+          ttsUrl: 'http://127.0.0.1:9882'
+          maxChars: 1200
+          pythonExe: ''
+          apiDir: ''
+          ttsConfig: ''
+          refAudio: ''
+          promptText: ''
+          # 可选：桌宠按住本地语音输入时的静音探针；留空字符串可关闭轮询。
+          muteProbeUrl: 'http://127.0.0.1:17897/voice-mute'
+    - id: companion-suite-whale-memory
+      name: ./plugins/whale-memory/index.js
+      config:
+        enabled: true
+        pythonExe: 'python'
+        # 留空时使用 ~/.dsh/little-whale-memory/runtime 与其中的 state/；需另装外部工程。
+        frameworkDir: ''
+        stateDir: ''
+        inject: true
+        top: 5
+        maxChars: 400
+        timeoutMs: 8000
+        maxRememberPerDay: 8
+        maxDiaryPerDay: 3
+        prompt: true
+        timeZone: 'Asia/Shanghai'
+    - id: companion-suite-whale-town-viewer
+      name: ./plugins/whale-town-viewer/lib/index.js
+      config:
+        # 留空/省略即使用 ~/.dsh/whale-town 下的通用默认路径；以下为可选项：
+        viewerPort: 8799
+        blockId: '3,3'
+        credentialsFile: ''
+        viewerDir: ''
+        pythonPath: ''
+        agentCtlScript: ''
+    - id: companion-suite-daily-progress
+      name: ./plugins/daily-progress/index.js
+      config:
+        # 未填 targetWorkspace 与 cardPath 时不注入任何内容。
+        enabled: true
+        targetWorkspace: ''
+        cardPath: ''
+        maxChars: 1600
+        order: 946
+        statusFile: ''

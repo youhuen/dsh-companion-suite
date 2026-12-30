@@ -38,24 +38,51 @@ const REQUIRED = [
   'plugins/dialogue/package.json',
   'plugins/dialogue/lib/index.js',
   'plugins/dialogue/lib/client.js',
+  'plugins/daily-progress/package.json',
+  'plugins/daily-progress/index.js',
+  'plugins/daily-progress/LICENSE',
+  'plugins/daily-progress/README.md',
+  'plugins/dfy-voice/package.json',
+  'plugins/dfy-voice/index.js',
+  'plugins/dfy-voice/autospeak.js',
+  'plugins/dfy-voice/LICENSE',
+  'plugins/dfy-voice/README.md',
+  'plugins/whale-memory/package.json',
+  'plugins/whale-memory/index.js',
+  'plugins/whale-memory/LICENSE',
+  'plugins/whale-memory/README.md',
+  'plugins/whale-town-viewer/package.json',
+  'plugins/whale-town-viewer/lib/index.js',
+  'plugins/whale-town-viewer/lib/client.js',
+  'plugins/whale-town-viewer/icon.svg',
+  'plugins/whale-town-viewer/LICENSE',
+  'plugins/whale-town-viewer/README.md',
   'docs/SOURCES.md',
   'docs/MODELS.md',
   'docs/OPTIONAL_ADDONS.md',
   'docs/EXTENDING.md',
   'docs/PUBLISHING.md',
+  'docs/COMPANION_MUTE_GATE.md',
   'licenses/dependencies.json',
   'licenses/dsh-cloudmusic-player-MIT.txt',
   'licenses/takboo-dsh-coopanion-LICENSE-MIT.txt',
   'bin/doctor.mjs',
   'scripts/verify-licenses.mjs',
   'scripts/verify-pack.mjs',
+  'scripts/coopanion-mute-gate.mjs',
+  'test/coopanion-mute-gate.test.mjs',
+  'test/daily-progress.test.mjs',
+  'test/dfy-voice.test.mjs',
+  'test/whale-memory.test.mjs',
+  'test/whale-town-viewer.test.mjs',
 ]
 
-// 仅这些图片/图标属于上游 MIT 插件自带资源；其余美术（鲸鱼纹理、桌宠精灵、托盘图标等）一律不放行。
+// 仅这些图片/图标属于随包内的 MIT 资源或本套件自研图标；其余美术（鲸鱼纹理、桌宠精灵、托盘图标等）一律不放行。
 const ALLOWED_IMAGES = new Set([
   'package/plugins/cloudmusic/icon.svg',
   'package/plugins/cloudmusic/docs/subtitle-clean.png',
   'package/plugins/cloudmusic/docs/theme-compare.png',
+  'package/plugins/whale-town-viewer/icon.svg',
 ])
 const IMAGE_RE = /\.(png|jpe?g|webp|gif|ico|icns|bmp|svg|ase|aseprite|psd|tga|tiff?)$/i
 const FORBIDDEN_RE = /(^|\/)(\.git|\.github|\.env|\.env\..*|\.npmrc|node_modules|id_rsa|id_ed25519|cookies?\.json|.*\.(pem|key|p12|pfx|onnx|pth|pt|ckpt|safetensors|gguf|bin|index|wav|mp3|flac|m4a|ogg|zip|7z|rar|exe|dll|node|tgz|asar))(\/|$)/i
@@ -132,7 +159,7 @@ function main() {
     for (const { full, rel } of files) {
       total += fs.statSync(full).size
       if (FORBIDDEN_RE.test(`package/${rel}`)) fail(`禁止打包的文件：${rel}`)
-      if (IMAGE_RE.test(rel) && !ALLOWED_IMAGES.has(`package/${rel}`)) fail(`不在上游 MIT 资源白名单内的美术/图片：${rel}`)
+      if (IMAGE_RE.test(rel) && !ALLOWED_IMAGES.has(`package/${rel}`)) fail(`不在美术/图片白名单内的资源：${rel}`)
       if (TEXT_EXT.test(rel) || !path.extname(rel)) {
         const text = fs.readFileSync(full, 'utf8')
         for (const re of SECRET_RES) {
@@ -150,7 +177,7 @@ function main() {
 
     if (rels.has('package.json')) {
       const pkg = JSON.parse(fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8'))
-      if (pkg.name !== 'dsh-companion-suite' || pkg.version !== '0.1.2') fail(`package.json 名称/版本不符：${pkg.name}@${pkg.version}`)
+      if (pkg.name !== 'dsh-companion-suite' || pkg.version !== '0.2.0') fail(`package.json 名称/版本不符：${pkg.name}@${pkg.version}`)
       if (pkg.license !== 'AGPL-3.0-or-later') fail(`package.json license 应为 AGPL-3.0-or-later，实际 ${pkg.license}`)
       if (pkg.dependencies?.['@takboo/dsh-coopanion'] !== '0.4.27') fail('未以锁定版本依赖 @takboo/dsh-coopanion@0.4.27')
       if (pkg.dependencies && Object.keys(pkg.dependencies).some((k) => /cloudmusic|dialogue/.test(k))) fail('根依赖不应再单独依赖旧 cloudmusic/dialogue 插件（已内置）')
@@ -161,7 +188,13 @@ function main() {
       // 兼容旧数据目录/工具名可保留原插件 id；只需确认存在。
       warnings.push(`plugins/cloudmusic 包名：${cmPkg.name}`)
     }
-    if (cmPkg && cmPkg.version !== '0.1.2') fail(`plugins/cloudmusic/package.json 版本不符：${cmPkg.version}`)
+    if (cmPkg && cmPkg.version !== '0.2.0') fail(`plugins/cloudmusic/package.json 版本不符：${cmPkg.version}`)
+    for (const sub of ['daily-progress', 'dfy-voice', 'whale-memory', 'whale-town-viewer']) {
+      const rel = `plugins/${sub}/package.json`
+      const subPkg = rels.has(rel) ? JSON.parse(fs.readFileSync(path.join(pkgRoot, rel), 'utf8')) : null
+      if (subPkg && subPkg.version !== '0.2.0') fail(`${rel} 版本不符：${subPkg.version}`)
+      if (subPkg && subPkg.license !== 'MIT') fail(`${rel} license 应为 MIT，实际 ${subPkg.license}`)
+    }
     const maxFile = 5 * 1024 * 1024
     for (const { full, rel } of files) if (fs.statSync(full).size > maxFile) fail(`单文件过大（>5MB）：${rel}`)
     if (total > 20 * 1024 * 1024) fail(`解包总体积过大（>20MB）：${total} 字节`)
@@ -179,7 +212,7 @@ function main() {
     if (asJson) console.log(JSON.stringify(result, null, 2))
     else {
       console.log(`verify-pack: ${path.basename(tarball)} — ${files.length} 个文件，解包 ${(total / 1024).toFixed(1)} KiB`)
-      console.log(`  必需文件 ${REQUIRED.length} 项齐全；图片仅白名单内 ${result.images.length} 个（均为 cloudmusic 上游 MIT 资源）`)
+      console.log(`  必需文件 ${REQUIRED.length} 项齐全；图片仅白名单内 ${result.images.length} 个（cloudmusic 上游 MIT 资源 + 自研观景台图标）`)
       for (const w of warnings) console.log(`  [WARN] ${w}`)
       for (const e of errors) console.log(`  [FAIL] ${e}`)
       console.log(errors.length === 0 ? '  通过：未发现 .git/密钥/个人路径/模型/受限美术。' : `  失败：${errors.length} 项`)

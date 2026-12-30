@@ -1,6 +1,26 @@
 # 变更记录 · dsh-companion-suite
 
-本项目遵循语义化版本。**0.1.2（2026-12-30）已发布到公共 npm，`latest=0.1.2`。** 0.1.1 已于 2026-12-28 发布（公开 GitHub 仓库 https://github.com/youhuen/dsh-companion-suite 的发布提交 `00af5f1` 与 tag `v0.1.1` 已推送）；0.1.0 已于 2026-12-27 发布。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
+本项目遵循语义化版本。**0.2.0（2026-12-30）已准备好本地发布（待发布；实际 registry 发布/验收结果见 `docs/PUBLISHING.md` §4.5）。** 上一个已发布版本是 `0.1.2`（2026-12-30 发布到公共 npm，发布后 `latest=0.1.2`）；0.1.1 已于 2026-12-28 发布（公开 GitHub 仓库 https://github.com/youhuen/dsh-companion-suite 的发布提交 `00af5f1` 与 tag `v0.1.1` 已推送）；0.1.0 已于 2026-12-27 发布。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
+
+## [0.2.0] — 2026-12-30（待发布）
+
+### 新增 · 一个包内置 6 个宿主行插件
+- 新增内置 `plugins/dfy-voice`（源自 changjiang91 的 MIT 扩展 `dsh-dfy-voice`，通用化配置）：提供 `dfy_voice_status`、`dfy_voice_convert`、`dfy_voice_send_qq`、`dfy_pet_walk` 工具；可选自动朗读（默认 `autoSpeak.enabled:false`）在新回复后经外部 GPT-SoVITS TTS 与 YuVoice RVC 变声，再经 Windows `SoundPlayer` 在本机播放（非 Windows 仅保留音频文件并提示），配置项含 `serviceUrl/model/outDir/rootDir/autoStart/send/autoSpeak/muteProbeUrl`，去掉个人路径与账号硬编码。模型、YuVoice Studio、GPT-SoVITS、SnowLuma/OneBot 仍为外部自备，不随包。
+- 新增内置 `plugins/whale-memory`（自研 MIT 宿主桥）：提供 `whale_memory_recall`、`whale_memory_remember`、`whale_memory_diary`、`whale_memory_status` 工具，每轮按用户消息从外部 `little-whale-memory V2.0.2` 识海召回旧事注入，支持写入长期记忆（每日 ≤8 条）与日记（每日 ≤3 条）；外部工程/模型/Python 不随包，缺失或超时时如实报错并安全降级。
+- 新增内置 `plugins/whale-town-viewer`（自研 MIT 观景台）：提供观景台页面、只读状态/聊天室路由与「小镇上线」总开关（上线+自动跑腿 / 可休眠后主动休眠）宿主路由 `/whale-town/api/agent/{status,start,stop}` 及只读聊天路由；外部鲸镇服务、账号凭据、状态目录与控制脚本由使用者自备，服务离线/控制脚本缺失时如实报错不崩。新增自研 `icon.svg`。
+- 新增内置 `plugins/daily-progress`（自研 MIT 只读注入）：按 `targetWorkspace` 匹配工作区，把 `cardPath` 指向的共享进度卡按 `maxChars` 只读注入系统提示；不写卡、不改配置，未配置时不注入。
+- 新增可选独立脚本 `scripts/coopanion-mute-gate.mjs`（`bin: dsh-companion-mute-gate`、`pnpm patch:companion-mute-gate`，MIT，默认只检查不写）：给带定制语音层的 `@takboo/dsh-coopanion` 副本的 `desktop/voice/asr.cjs` 与 `desktop/main.cjs` 应用/回滚静音闸门补丁（`analyzeSpeech(pcm)` 20ms 帧 RMS + 10 百分位噪底、阈值 `max(0.003, 噪底×3)`、累计 ≥120ms；`transcribe()` 静音直接返回 `''` 不加载模型；`finalizeLocalVoice()` 静音直接失败 `code='silence'`）。不自动运行、不改 DSH profile；官方 npm 版无定制语音层时报告 `unsupported` 且不写文件；写前备份 `.dfy-mute-gate.bak`，可 `--dry-run`/`--revert`。
+- `cordis.patch.yml` 扩展为停用旧 id `cloudmusic-player`、`dialogue-viewer`、`dfy-voice`、`whale-memory`、`whale-town-viewer`、`daily-progress` 后插入 6 个 `companion-suite-*` 宿主行，全部使用通用默认值/空值，不含个人路径、账号、密钥或模型。
+
+### 变更 · 打包、版本与文档
+- 根包与 `plugins/cloudmusic`、`plugins/daily-progress`、`plugins/dfy-voice`、`plugins/whale-memory`、`plugins/whale-town-viewer` 版本升到 `0.2.0`；`plugins/dialogue` 保持 `0.1.0`（历史子包，本次未改功能与版本号）。`engines.dsh`、依赖锁定（含 `@takboo/dsh-coopanion@0.4.27`）保持不变；4 个新插件均为私有 MIT 子包、无新增 npm 依赖。
+- `scripts/verify-pack.mjs` 同步版本断言，并将新插件源码/许可证/README/图标、静音补丁脚本、文档与新测试加入必需文件清单；图片白名单新增 `package/plugins/whale-town-viewer/icon.svg`。
+- 新增 [`docs/COMPANION_MUTE_GATE.md`](./docs/COMPANION_MUTE_GATE.md)，更新 README、THIRD_PARTY_NOTICES、docs/OPTIONAL_ADDONS、docs/EXTENDING、docs/MODELS、docs/PUBLISHING 与 awesome 条目描述。
+- 新增 `scripts/coopanion-mute-gate.mjs` 源脚本及 5 套新测试（`test/coopanion-mute-gate.test.mjs`、`test/daily-progress.test.mjs`、`test/dfy-voice.test.mjs`、`test/whale-memory.test.mjs`、`test/whale-town-viewer.test.mjs`）。
+
+### 明确边界
+- 桌宠本体 `@takboo/dsh-coopanion@0.4.27` 仍只是锁定 npm 依赖，不复制其源码/受限美术；模型、音色、参考音频、外部服务、个人数据与账号凭据均不随包。静音闸门补丁只随包附带 opt-in 脚本，不在安装时自动运行。
+- 0.2.0 的真实发布元数据（发布时间、shasum、integrity、tag、公共 npm 干净安装验收）待发布后回写 `docs/PUBLISHING.md` §4.5 与本节。
 
 ## [0.1.2] — 2026-12-30（已发布）
 

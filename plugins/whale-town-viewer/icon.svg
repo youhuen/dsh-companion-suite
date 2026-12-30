@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="18" height="18" shape-rendering="crispEdges" role="img" aria-label="观景台">
+  <!-- 原创像素小鲸鱼：喷水、翘尾、圆眼睛 -->
+  <g fill="currentColor">
+    <rect x="6" y="1" width="1" height="2"/>
+    <rect x="9" y="1" width="1" height="2"/>
+    <rect x="7" y="3" width="2" height="2"/>
+    <rect x="5" y="5" width="6" height="1"/>
+    <rect x="4" y="6" width="9" height="1"/>
+    <rect x="3" y="7" width="11" height="1"/>
+    <rect x="2" y="8" width="13" height="2"/>
+    <rect x="3" y="10" width="10" height="1"/>
+    <rect x="4" y="11" width="7" height="1"/>
+    <rect x="6" y="12" width="4" height="1"/>
+    <rect x="0" y="3" width="2" height="2"/>
+    <rect x="1" y="8" width="3" height="2"/>
+    <rect x="2" y="4" width="2" height="2"/>
+    <rect x="3" y="6" width="2" height="2"/>
+    <rect x="3" y="5" width="2" height="2"/>
+  </g>
+  <g fill="var(--dsw-alias-bg-base, #131314)">
+    <rect x="11" y="7" width="1" height="1"/>
+    <rect x="11" y="9" width="3" height="1"/>
+  </g>
+  <rect x="4" y="8" width="3" height="1" fill="var(--dsw-alias-bg-base, #131314)" opacity="0.35"/>
+</svg>

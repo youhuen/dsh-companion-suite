@@ -2,7 +2,7 @@
 
 本文件回答：**包里的每一块东西是谁做的、从哪来、什么版本/提交、什么许可、我们改了什么。** 机器可读依赖表在 `licenses/dependencies.json`；许可证全文在 `licenses/`；模型与外部可选组件在 [`MODELS.md`](./MODELS.md) 与 [`OPTIONAL_ADDONS.md`](./OPTIONAL_ADDONS.md)；总声明见根 `THIRD_PARTY_NOTICES.md`。
 
-> 口径：**我们的贡献** = 把现有成果组装成可发布套件、配置化去个人化、对话面板的会话重绑/失败草稿重发修复、网易云插件的 `discover`/`listen`/`listen-route` 新模块、悬浮播放器的陪听开关入口与测试。上游原作者保留其署名；本套件不把任何上游成果写成原创。
+> 口径：**我们的贡献** = 把现有成果组装成可发布套件、配置化去个人化、对话面板的会话重绑/失败草稿重发修复、网易云插件的 `discover`/`listen`/`listen-route` 新模块、悬浮播放器的陪听开关入口与测试；0.2.0 新增 `whale-memory` 宿主桥、`whale-town-viewer` 观景台、`daily-progress` 只读进度卡注入与 `coopanion-mute-gate` 静音闸门补丁脚本，并将 changjiang91 的 MIT `dsh-dfy-voice` 通用化并入（工具与自动朗读配置化、自动朗读默认关）。上游原作者保留其署名；本套件不把任何上游成果写成原创。
 
 ## 1. 上游来源总表
 
@@ -13,11 +13,16 @@
 | S3 | `@takboo/dsh-coopanion` | **takboo**（npm publisher `@takboo`） | **0.4.27**，`pnpm-lock.yaml` 精确锁定 | **AGPL-3.0-or-later**（其内第三方美术不受 AGPL 覆盖） | npm `@takboo/dsh-coopanion@0.4.27`；`https://github.com/takboo/dsh-coopanion` | **仅 npm 依赖**，不复制源码/美术/纹理/托盘图标 | 无代码改动；只调用其服务 |
 | S4 | DSH 宿主与开源库 | DeepSeek Harness 及各自作者 | 见 `licenses/dependencies.json` 与 lockfile | MIT / ISC / Apache-2.0 / MPL-2.0 OR Apache-2.0 / BlueOak-1.0.0 / AGPL-3.0-or-later | npm 包名；见 `THIRD_PARTY_NOTICES.md` §2 | npm 生产传递依赖（22 包） | 无改动；仅使用 |
 | S5 | 开源模型/外部可选组件 | Qwen Team、FunAudioLLM、RVC-Boss、@铭言sir 等 | 见 `MODELS.md` | Apache-2.0 / MIT / 上游模型协议 / CC BY-NC-SA 4.0 等 | 见 `MODELS.md` | **均不随包** | 套件不打包、不分发；仅文档说明与可选接入 |
+| S6 | `dsh-dfy-voice` | **changjiang91** | 本地插件快照（原工作区本地插件的通用化副本；上游仓库 `https://github.com/changjiang91/dsh-dfy-voice`，未记录 git commit） | **MIT**（Copyright (c) 2026 changjiang91，原文见 `plugins/dfy-voice/LICENSE`；保留原声明） | 上游仓库；本地原插件快照 | `plugins/dfy-voice/`（`index.js`、`autospeak.js`、`README.md`、`LICENSE`；版本 0.2.0） | 通用化去个人化配置（`serviceUrl`/`rootDir`/`outDir`/`send.*`/`autoSpeak.*` 等）；自动朗读默认关；工具接口与行为保留；不打包引擎/模型/参考音频；详见 §4.1 |
+| S7 | `dsh-whale-memory` | 套件作者自研（原工作区本地插件） | 本地快照 → 套件内 0.2.0 | 套件版 **MIT**（`plugins/whale-memory/LICENSE`） | 无公开上游仓库；后端为独立外部工程 little-whale-memory V2.0.2（LiuFeng2026） | `plugins/whale-memory/` 宿主桥源码 | 改写为通用 MIT 宿主桥：可配置 Python/框架目录/状态目录/注入参数/每日上限；不复制 little-whale-memory 源码，不内嵌个人记忆数据；详见 §4.2 |
+| S8 | `dsh-whale-town-viewer` | 套件作者自研（原工作区本地插件） | 本地快照 → 套件内 0.2.0 | 套件版 **MIT**（`plugins/whale-town-viewer/LICENSE`）；`icon.svg` 自研 | 无公开上游仓库；外部鲸镇服务/控制脚本由使用者自备 | `plugins/whale-town-viewer/`（`lib/index.js`、`lib/client.js`、`icon.svg`、`README.md`、`LICENSE`） | 通用化配置（`viewerPort`/`blockId`/`credentialsFile`/`viewerDir`/`pythonPath`/`agentCtlScript`）；不打包外部服务、凭据或状态数据；只保留自研图标；详见 §4.3 |
+| S9 | `dsh-daily-progress` | 套件作者自研（原工作区本地插件） | 本地快照 → 套件内 0.2.0 | 套件版 **MIT**（`plugins/daily-progress/LICENSE`） | 无公开上游仓库 | `plugins/daily-progress/index.js`、`README.md`、`LICENSE` | 通用化配置（`enabled`/`targetWorkspace`/`cardPath`/`maxChars`/`order`/`statusFile`）；只读注入，不写卡、不内嵌个人路径/卡片内容；详见 §4.4 |
+| S10 | `coopanion-mute-gate.mjs`（静音闸门补丁） | 套件作者自研 | 0.2.0 新增 | **MIT**（随包脚本） | 无公开上游；目标 `@takboo/dsh-coopanion` 为第三方，不随包复制 | `scripts/coopanion-mute-gate.mjs` + `docs/COMPANION_MUTE_GATE.md` | 默认只检查不写；`--apply` 仅对带定制 `desktop/voice` 的 coopanion 副本写 `asr.cjs`/`main.cjs` 补丁并备份 `.dfy-mute-gate.bak`；`--revert` 回滚；官方 npm 版报告 `unsupported` 不写；详见 §4.5 |
 
 ### 关于 jx70 与 changjiang91
 
 - 本套件网易云部分的上游是 **jx70** 的 `dsh-cloudmusic-player@0.6.2`（MIT）。
-- 据任务背景，`changjiang91` 也是相关原插件生态的作者之一；本包**未**从 changjiang91 账号发布，**未**使用其包名/账号，也不宣称代表其观点或获得其背书。若后续核对发现某个被引用插件属于 changjiang91，请在 `THIRD_PARTY_NOTICES.md` 补充并在仓库 issue 说明；当前 tarball 内没有署名 changjiang91 的代码。
+- 0.2.0 起，`plugins/dfy-voice/` 合并自 **changjiang91** 的 `dsh-dfy-voice`（MIT，原文 LICENSE 与署名保留在 `plugins/dfy-voice/LICENSE`、`README.md`）；我们的修改（配置通用化、默认关闭自动朗读、补齐测试等）在修改文件上声明，原 MIT 声明保留。本包仍**未**从 changjiang91 账号发布、未使用其包名/账号，也不宣称代表其观点或获得其背书。
 - 套件自有仓库已发布在伙伴本人账号 `youhuen` 下：公开仓库 https://github.com/youhuen/dsh-companion-suite （`main` 与 `v0.1.0`、`v0.1.1`、`v0.1.2` 已推送，发布后文档提交只追加到 `main`）；npm 正式包名 `dsh-companion-suite`，`0.1.0` 已于 2026-12-27 发布、`0.1.1` 已于 2026-12-28 发布、`0.1.2` 已于 2026-12-30 发布到公共 registry（当前 `latest=0.1.2`）。不会发到 jx70、changjiang91、takboo 的账号或原包名下。
 
 ## 2. `plugins/dialogue` 逐项
@@ -57,7 +62,7 @@
 | `lib/listen-route.mjs` | **新增** | 套件自有，AGPL-3.0-or-later | 0.1.1 新增 `handleListenRequest(request, { listen, jsonResponse })`：`GET /listen` 只吐 `{ ok, enabled, listening, defaultEnabled }`；`POST /listen` 要求 body `{ enabled: boolean }`（true→enable、false→disable，返回同形载荷）；坏 body/非布尔 400 `bad-body` 且不动开关；未知方法 405 `method-not-allowed`；异常上抛由 `index.js` guard 统一处理；不 import 任何第三方包 |
 | `test/listen.test.mjs` | **新增** | 套件自有，AGPL-3.0-or-later | 覆盖搜歌/点歌/歧义/推荐只读、陪听开关/去重/不补发/自触发、会话过滤/重绑/pin 失效、桌宠不可见/语音占用/目标会话不可用等安全降级；0.1.1 起默认行为用例改为默认开启（构造即 enable、定时器、基线不冒泡、enable 幂等、stop 清理），并新增 `defaultEnabled:false` 兼容用例；测试夹具只使用通用 `C:\Workspace\ChatRoom` 等示例路径 |
 | `test/listen-route.test.mjs` | **新增** | 套件自有，AGPL-3.0-or-later | 0.1.1 新增 9 项离线用例：GET 载荷、POST true/false、缺 body/坏 JSON/非对象/非布尔 400、未知方法 405、status 抛错向上传播、不改其他状态 |
-| `package.json` | 修改自上游 | 包元数据；上游 MIT 声明保留于 `LICENSE` | 名称改 `dsh-companion-suite-cloudmusic`、版本 0.1.2（0.1.0 为首次发布版本，0.1.1、0.1.2 均已发布；0.1.2 仅版本号同步、功能代码不变）、`private: true`、许可证 `AGPL-3.0-or-later`（上游 MIT 原文保留）；author 注明 jx70 底座与套件修改者；main/exports 指向 `index.js` |
+| `package.json` | 修改自上游 | 包元数据；上游 MIT 声明保留于 `LICENSE` | 名称改 `dsh-companion-suite-cloudmusic`、版本 0.2.0（0.1.0/0.1.1/0.1.2 已发布；0.2.0 为套件新版本）、`private: true`、许可证 `AGPL-3.0-or-later`（上游 MIT 原文保留）；author 注明 jx70 底座与套件修改者；main/exports 指向 `index.js` |
 | `README.md` | **重写**（取代上游 README） | 套件自有，AGPL-3.0-or-later | 只写套件版配置、工具 action、知情限制；不再重复上游个人化安装说明 |
 | `CHANGELOG.md` | **新增** | 套件自有 | 记录套件版 0.1.0、0.1.1、0.1.2 变更；原上游历史移至 `CHANGELOG.upstream.md` |
 
@@ -78,10 +83,12 @@
 | 路径 | 说明 | 许可 |
 |---|---|---|
 | `package.json`、`pnpm-lock.yaml`、`pnpm-workspace.yaml`、`.npmrc` | 套件元数据、工作区与锁文件（pnpm 生成，锁定 S2 fork 与 S3） | 配置/自有 AGPL-3.0-or-later；lockfile 为工具生成 |
-| `cordis.patch.yml` | DSH 套件清单：禁用旧插件 id 的安全兜底 + 注册 `companion-suite-cloudmusic`、`companion-suite-dialogue` | AGPL-3.0-or-later |
+| `cordis.patch.yml` | DSH 套件清单：禁用 6 个旧插件 id 的安全兜底 + 注册 `companion-suite-{cloudmusic,dialogue,dfy-voice,whale-memory,whale-town-viewer,daily-progress}`（0.2.0） | AGPL-3.0-or-later |
 | `bin/doctor.mjs` | 安装后/安装前体检：旧插件残留提示、冲突检测、配置/依赖提示；只读诊断不删数据 | AGPL-3.0-or-later |
-| `scripts/verify-licenses.mjs`、`scripts/verify-pack.mjs` | 校验 lockfile 依赖许可证账本与原文目录、解包核对 tarball 卫生与白名单（仅开发用，不随运行时加载） | AGPL-3.0-or-later |
+| `scripts/verify-licenses.mjs`、`scripts/verify-pack.mjs` | 校验 lockfile 依赖许可证账本与原文目录、解包核对 tarball 卫生与白名单/版本断言（仅开发用，不随运行时加载） | AGPL-3.0-or-later |
+| `scripts/coopanion-mute-gate.mjs` | opt-in 桌宠语音静音补丁脚本（`dsh-companion-mute-gate`），默认只检查，详见 §4.5 | MIT |
 | `test/dialogue.test.mjs`、`test/discover.test.mjs`、`test/listen.test.mjs`、`test/doctor.test.mjs` | 套件根测试：对话重绑/草稿重发等、搜歌/点歌/推荐纯逻辑、陪听与配置降级、doctor 冲突检测与坏 profile 降级（`plugins/cloudmusic/test/` 另有云音乐测试） | AGPL-3.0-or-later |
+| `test/coopanion-mute-gate.test.mjs`、`test/daily-progress.test.mjs`、`test/dfy-voice.test.mjs`、`test/whale-memory.test.mjs`、`test/whale-town-viewer.test.mjs` | 0.2.0 新增根测试：静音补丁、只读进度卡注入、语音桥接、记忆宿主桥、观景台路由与客户端（离线 fake） | AGPL-3.0-or-later（其中静音补丁测试对应脚本为 MIT） |
 | `README.md`、`CHANGELOG.md`、`THIRD_PARTY_NOTICES.md`、`LICENSE` | 文档与许可 | 文档 AGPL-3.0-or-later；`LICENSE` 为 AGPL 全文 |
 | `docs/SOURCES.md`、`docs/MODELS.md`、`docs/OPTIONAL_ADDONS.md`、`docs/EXTENDING.md`、`docs/PUBLISHING.md` | 来源、模型、可选附件、扩展开发、发布步骤 | AGPL-3.0-or-later |
 | `licenses/*` | 依赖许可证副本与元数据 | 各原许可证 |
@@ -92,3 +99,28 @@
 2. 不得把 `@takboo/dsh-coopanion` 的源码、受限于其 NOTICE 的美术（鲸鱼纹理、缩略图、托盘图标等）拷入仓库或 tarball；美术由使用者合规自备。
 3. 模型权重、推理二进制、个人音色/参考音频、个人聊天记录、密钥、`.env` 一律不得进入仓库或 tarball。
 4. 修改上游 MIT 代码时保留原 `LICENSE` 与版权声明；自有新增按 AGPL-3.0-or-later。
+5. 0.2.0 新并入的 `plugins/dfy-voice/` 保留 MIT；`plugins/whale-memory`、`plugins/whale-town-viewer`、`plugins/daily-progress` 与静音补丁脚本为 MIT；不复制外部 little-whale-memory / 鲸镇服务源码或数据。
+
+## 4.1 `plugins/dfy-voice` 逐项（fork 自 S6 `dsh-dfy-voice`）
+
+| 文件 | 来源 | 归属/许可 | 我们做了什么 |
+|---|---|---|---|
+| `index.js` | 修改自 changjiang91 原插件 | 上游 MIT；修改部分按套件 AGPL-3.0-or-later 声明 | 通用化配置（`serviceUrl`/`rootDir`/`outDir`/`autoStart`/`send.*`/`autoSpeak.*`），去除个人目录/账号/引擎路径硬编码；工具 `dfy_voice_status`、`dfy_voice_convert`、`dfy_voice_send_qq`、`dfy_pet_walk` 保留；外部引擎/模型/QQ 发送端由使用者自备并配置 |
+| `autospeak.js` | 修改自 changjiang91 原插件 | 上游 MIT；修改部分按套件 AGPL-3.0-or-later 声明 | 会话事件驱动的自动朗读；只在根对话正常完成时触发、清洗文本、串行播放，外部引擎缺失只记日志不影响回复；套件根配置行默认 `autoSpeak.enabled:false`，配好外部 GPT-SoVITS/YuVoice 后由使用者显式开启 |
+| `README.md`、`LICENSE` | 上游文档/许可 + 套件修改 | MIT（LICENSE 原文保留） | 写清配置、外部前提、音色许可（CC BY-NC-SA 4.0，禁商用/冒充）与不随包边界 |
+
+## 4.2 `plugins/whale-memory`（自研宿主桥，S7）
+
+`index.js` 作为 DSH 宿主工具桥，向外部 `little-whale-memory V2.0.2`（**LiuFeng2026** 的独立外部工程，不随包）调用四层记忆能力：召回（每轮按用户消息注入少量旧事）、写入长期记忆（每日 ≤8 条）、写日记（每日 ≤3 条）、状态查询。可配置 `pythonExe`/`frameworkDir`/`stateDir`/`inject`/`top`/`maxChars`/`timeoutMs`/`maxRememberPerDay`/`maxDiaryPerDay`/`prompt`/`timeZone`。套件不复制外部工程代码、不内嵌任何记忆数据；外部工程缺失/报错/超时按 `OPTIONAL_ADDONS.md` §4 如实降级。许可 MIT。
+
+## 4.3 `plugins/whale-town-viewer`（自研观景台，S8）
+
+`lib/index.js` 为宿主入口，注册 `/whale-town/api/...` 路由（只读状态/聊天室、总开关 `/agent/{status,start,stop}`，操作互斥、缺失控制脚本返回 `ctl_missing` 等）；`lib/client.js` 为 DSH Web 客户端观景台与总开关界面；`icon.svg` 自研。外部鲸镇服务、状态目录、控制脚本、凭据由使用者自备并通过 `viewerPort`/`blockId`/`credentialsFile`/`viewerDir`/`pythonPath`/`agentCtlScript` 配置；不打包外部服务/凭据/数据。许可 MIT。
+
+## 4.4 `plugins/daily-progress`（自研只读进度卡注入，S9）
+
+`index.js` 按 `targetWorkspace` 规范化匹配当前工作区，在 `enabled` 且该工作区匹配时把 `cardPath` 指向的 Markdown 进度卡按 `maxChars` 截断后只读注入系统提示；`order` 控制排序，`statusFile` 可选只读。不写卡、不改配置、不内嵌个人路径或卡片内容；未配置不注入。许可 MIT。
+
+## 4.5 `scripts/coopanion-mute-gate.mjs`（自研 opt-in 静音补丁，S10）
+
+默认只检查不写；`--package <目录> --apply` 才给带定制语音层（`desktop/voice/asr.cjs`、`desktop/main.cjs`）的 `@takboo/dsh-coopanion` 副本写静音闸门补丁，写前备份 `.dfy-mute-gate.bak`，`--revert` 回滚；官方 npm 版（无定制语音层）报告 `unsupported` 不写文件。不自动运行、不改 DSH profile、不随包复制上游源码。脚本及测试许可 MIT；目标 coopanion 仍为其 AGPL-3.0-or-later（不因本脚本改变）。详见 `docs/COMPANION_MUTE_GATE.md`。

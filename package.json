@@ -1,7 +1,7 @@
 {
   "name": "dsh-companion-suite",
-  "version": "0.1.2",
-  "description": "桌边陪伴套件：把 DSH 对话气泡面板、网易云音乐陪听/搜歌点歌/推荐与可选桌宠整合成一个可发布的 DSH 套件。自有改动 AGPL-3.0-or-later；并入的 MIT 上游代码保留原声明与许可。",
+  "version": "0.2.0",
+  "description": "桌边陪伴套件（DSH 整合包）：一体承载桌宠与桌面互动（上游可选 @takboo/dsh-coopanion）、语音输入桥接与回复自动朗读（需外部 YuVoice Studio/yu01 RVC 与 GPT-SoVITS 引擎）、yu01 变声与 QQ 语音、对话气泡面板回看与发送、网易云音乐播放控制/歌词/搜歌/按名点歌/只读推荐/陪听换歌事件、四层记忆识海召回/写入/日记/状态（需另装 little-whale-memory V2.0.2）、鲸镇观景台只读聊天与小镇上线/休眠总开关（需本机鲸镇服务）、工作区共享进度卡只读注入，以及可选启用的桌宠语音静音闸门补丁。模型、引擎、桌宠美术与个人数据不随包分发。",
   "license": "AGPL-3.0-or-later",
   "type": "module",
   "keywords": [
@@ -10,10 +10,40 @@
     "dsh-bundle",
     "deepseek-harness",
     "companion",
+    "desktop-pet",
+    "coopanion",
+    "voice-input",
+    "voice-bridge",
+    "speech-to-text",
+    "tts",
+    "autospeak",
+    "rvc",
+    "yuvoice",
+    "yu01",
+    "voice-conversion",
+    "qq-voice",
+    "onebot",
+    "snowluma",
+    "memory",
+    "little-whale-memory",
+    "diary",
     "dialogue",
+    "chat-bubble",
     "cloudmusic",
     "netease",
-    "desktop-pet"
+    "music",
+    "lyrics",
+    "playlist",
+    "whale-town",
+    "viewer",
+    "progress-card",
+    "shared-progress",
+    "变声",
+    "自动朗读",
+    "四层记忆",
+    "网易云音乐",
+    "鲸镇观景台",
+    "共享进度卡"
   ],
   "author": "dsh-companion-suite contributors",
   "repository": {
@@ -25,7 +55,8 @@
     "url": "https://github.com/youhuen/dsh-companion-suite/issues"
   },
   "bin": {
-    "dsh-companion-suite-doctor": "./bin/doctor.mjs"
+    "dsh-companion-suite-doctor": "./bin/doctor.mjs",
+    "dsh-companion-mute-gate": "./scripts/coopanion-mute-gate.mjs"
   },
   "exports": {
     "./package.json": "./package.json",
@@ -49,6 +80,7 @@
     "test:upstream": "node --test plugins/cloudmusic/test/*.test.mjs",
     "verify:licenses": "node scripts/verify-licenses.mjs",
     "verify:pack": "node scripts/verify-pack.mjs",
+    "patch:companion-mute-gate": "node scripts/coopanion-mute-gate.mjs",
     "doctor": "node bin/doctor.mjs"
   },
   "engines": {
