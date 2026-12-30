@@ -1,12 +1,16 @@
 # 变更记录 · dsh-companion-suite
 
-本项目遵循语义化版本。**0.1.2（2026-12-30）已完成版本与文档更新，等待伙伴授权 npm 发布；发布前 npm `latest` 仍是 0.1.1。** 0.1.1 已于 2026-12-28 发布（公开 GitHub 仓库 https://github.com/youhuen/dsh-companion-suite 的发布提交 `00af5f1` 与 tag `v0.1.1` 已推送，npm 包 `latest` 在 0.1.2 发布前仍为 `0.1.1`）；0.1.0 已于 2026-12-27 发布。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
+本项目遵循语义化版本。**0.1.2（2026-12-30）已发布到公共 npm，`latest=0.1.2`。** 0.1.1 已于 2026-12-28 发布（公开 GitHub 仓库 https://github.com/youhuen/dsh-companion-suite 的发布提交 `00af5f1` 与 tag `v0.1.1` 已推送）；0.1.0 已于 2026-12-27 发布。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
 
-## [0.1.2] — 2026-12-30（待发布）
+## [0.1.2] — 2026-12-30（已发布）
 
 ### 发布状态
-- 2026-12-30 完成版本号与文档刷新：根包与 `plugins/cloudmusic` 升到 `0.1.2`，`plugins/dialogue` 保持 `0.1.0`；更新 `README.md`、`CHANGELOG.md`、`plugins/cloudmusic/CHANGELOG.md`、`docs/PUBLISHING.md`、`docs/OPTIONAL_ADDONS.md`、`docs/SOURCES.md`、`docs/MODELS.md`、`docs/EXTENDING.md`、`THIRD_PARTY_NOTICES.md` 与 `templates/awesome-dsh-plugin/PR_BODY.md` 的当前版本/发布状态。npm 发布、tag 与公共 registry 验收结果在发布后回写；本条目写作时尚未发布，不代表已上 npm。
-- 兼容性验收：在 DSH `0.4.0-rc.2` 的独立干净 profile（独立 `DSH_HOME`、全新 web 模板、空 npm 配置）对套件 `0.1.1` tarball 完成 `plugin add`、`dsh-companion-suite-doctor`、`--dump-config`、真实启动、两个客户端模块加载与云音乐只读 `state`/`health` 路由验收，全部通过（见 `docs/PUBLISHING.md` §4.4）。因此 0.1.2 只做版本号/文档更新，不改变功能代码或行为。
+- 2026-12-30 完成版本号与文档刷新：根包与 `plugins/cloudmusic` 升到 `0.1.2`，`plugins/dialogue` 保持 `0.1.0`；当时更新了 `README.md`、`CHANGELOG.md`、`plugins/cloudmusic/CHANGELOG.md`、`docs/PUBLISHING.md`、`docs/OPTIONAL_ADDONS.md`、`docs/SOURCES.md`、`docs/MODELS.md`、`docs/EXTENDING.md`、`THIRD_PARTY_NOTICES.md` 与 `templates/awesome-dsh-plugin/PR_BODY.md` 的版本/发布状态。发布前的状态文字随 tarball 冻结；真实发布结果只追加在发布后的文档提交里。
+- 发布：registry 记录 `0.1.2` 发布时间 `2026-12-30T12:24:03.604Z`（北京时间 20:24:03），`dist-tags.latest=0.1.2`；dist shasum `26a32ad8ecf045d024a9592348448a44168bf32c`，integrity `sha512-Thnv2ujYVf63NmpEYph6Plij2AvEa3oonsCuzAdUNuSsiD+7AnOyLfH+nPWnuFfwgkmkYKtm/bJR4GqmdvTVKQ==`。tarball `https://registry.npmjs.org/dsh-companion-suite/-/dsh-companion-suite-0.1.2.tgz` 可下载（HTTP 200，663932 字节，85 个文件，unpacked 1474284 字节）。
+- GitHub：0.1.2 发布提交 `f7746aad8f02e4a06997673a9dd72e23d9e5d7cf`（`chore: prepare dsh-companion-suite 0.1.2 release`）与 annotated tag `v0.1.2`（tag 对象 `9e7b363f9a1e0017975457dd65ba0b71cf888ba4`）已推送到 `main` / tags；发布后文档状态更新只追加提交到 `main`，不改写 npm 快照或已发布 tag。
+- 兼容性验收：在 DSH `0.4.0-rc.2` 的独立干净 profile（独立 `DSH_HOME`、全新 web 模板、空 npm 配置）对套件 `0.1.1` tarball 完成 `plugin add`、`dsh-companion-suite-doctor`、`--dump-config`、真实启动、两个客户端模块加载与云音乐只读 `state`/`health` 路由验收，全部通过（见 `docs/PUBLISHING.md` §4.4.1）。因此 0.1.2 只做版本号/文档更新，不改变功能代码或行为。
+- 公共 npm 验收：在全新独立 `DSH_HOME` 的干净 profile `suite-public-web-1230` 用 `plugin add dsh-companion-suite@0.1.2` 从公共 registry 实装，锁文件 integrity 与 registry 一致；doctor 退出码 0，`--dump-config` 含两个宿主行，隔离实例真实启动后页面列出两个客户端模块，只读 `state`/`health` 路由均返回 200（见 `docs/PUBLISHING.md` §4.4.2）。
+- 发布凭据：经伙伴明确授权临时创建 1 个 7 天有效、绕过 2FA、仅限 `dsh-companion-suite` 包读写的 granular token；发布后已在 npm 设置页删除，复用返回 `401 Unauthorized`，本机临时凭据文件已删除，无遗留 npm 发布 token。GitHub Release 尚未创建。
 
 ### 兼容性与文档
 - DSH `0.4.0-rc.2` 隔离验收：`--dump-config` 退出码 0，组合树含 `companion-suite-cloudmusic` 与 `companion-suite-dialogue`；doctor 退出码 0；隔离实例真实启动后页面加载两个客户端模块，`GET /api/cloudmusic-player/state` 与 `/health` 返回 200；测完停止隔离实例，未触碰正在用的 `desktop` profile。

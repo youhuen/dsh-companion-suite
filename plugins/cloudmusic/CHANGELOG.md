@@ -2,10 +2,10 @@
 
 > 底座：`dsh-cloudmusic-player@0.6.2`（jx70，MIT）。上游历史见 `CHANGELOG.upstream.md`；原 MIT 许可见 `LICENSE`。以下是套件 0.1.0 起相对该上游底座的差异。
 
-## [0.1.2] — 2026-12-30（待发布，随 dsh-companion-suite 0.1.2）
+## [0.1.2] — 2026-12-30（已发布，随 dsh-companion-suite 0.1.2；npm registry 发布时间 `2026-12-30T12:24:03.604Z`）
 
 - 仅同步版本号：`package.json` 版本 `0.1.1` → `0.1.2`；本模块功能代码、行为、测试与依赖不变（与 0.1.1 相同）。
-- 套件 0.1.2 已针对 DSH `0.4.0-rc.2` 完成隔离安装、doctor、真实启动、客户端模块与只读路由验收；详见套件根 `CHANGELOG.md` 与 `docs/PUBLISHING.md` §4.4。npm 发布状态以套件根文档为准。
+- 套件 0.1.2 已在 DSH `0.4.0-rc.2` 完成隔离兼容验收，并从公共 npm 在全新独立 `DSH_HOME` 的干净 profile 实装、doctor、真实启动、客户端模块与只读路由验收通过；详见套件根 `CHANGELOG.md` 与 `docs/PUBLISHING.md` §4.4。发布用临时 token 已删除并失效。
 
 ## [0.1.1] — 2026-12-28（已发布，随 dsh-companion-suite 0.1.1 发布；npm registry 发布时间 `2026-12-28T11:45:07.835Z`）
 

@@ -18,7 +18,7 @@
 
 - 本套件网易云部分的上游是 **jx70** 的 `dsh-cloudmusic-player@0.6.2`（MIT）。
 - 据任务背景，`changjiang91` 也是相关原插件生态的作者之一；本包**未**从 changjiang91 账号发布，**未**使用其包名/账号，也不宣称代表其观点或获得其背书。若后续核对发现某个被引用插件属于 changjiang91，请在 `THIRD_PARTY_NOTICES.md` 补充并在仓库 issue 说明；当前 tarball 内没有署名 changjiang91 的代码。
-- 套件自有仓库已发布在伙伴本人账号 `youhuen` 下：公开仓库 https://github.com/youhuen/dsh-companion-suite （`main` 与 `v0.1.0`、`v0.1.1` 已推送，0.1.2 版本/文档提交已推、tag 待发布后推送）；npm 正式包名 `dsh-companion-suite`，`0.1.0` 已于 2026-12-27 发布、`0.1.1` 已于 2026-12-28 发布到公共 registry（当前 `latest=0.1.1`）；`0.1.2` 已更新版本与文档，等待伙伴授权发布。不会发到 jx70、changjiang91、takboo 的账号或原包名下。
+- 套件自有仓库已发布在伙伴本人账号 `youhuen` 下：公开仓库 https://github.com/youhuen/dsh-companion-suite （`main` 与 `v0.1.0`、`v0.1.1`、`v0.1.2` 已推送，发布后文档提交只追加到 `main`）；npm 正式包名 `dsh-companion-suite`，`0.1.0` 已于 2026-12-27 发布、`0.1.1` 已于 2026-12-28 发布、`0.1.2` 已于 2026-12-30 发布到公共 registry（当前 `latest=0.1.2`）。不会发到 jx70、changjiang91、takboo 的账号或原包名下。
 
 ## 2. `plugins/dialogue` 逐项
 
@@ -57,7 +57,7 @@
 | `lib/listen-route.mjs` | **新增** | 套件自有，AGPL-3.0-or-later | 0.1.1 新增 `handleListenRequest(request, { listen, jsonResponse })`：`GET /listen` 只吐 `{ ok, enabled, listening, defaultEnabled }`；`POST /listen` 要求 body `{ enabled: boolean }`（true→enable、false→disable，返回同形载荷）；坏 body/非布尔 400 `bad-body` 且不动开关；未知方法 405 `method-not-allowed`；异常上抛由 `index.js` guard 统一处理；不 import 任何第三方包 |
 | `test/listen.test.mjs` | **新增** | 套件自有，AGPL-3.0-or-later | 覆盖搜歌/点歌/歧义/推荐只读、陪听开关/去重/不补发/自触发、会话过滤/重绑/pin 失效、桌宠不可见/语音占用/目标会话不可用等安全降级；0.1.1 起默认行为用例改为默认开启（构造即 enable、定时器、基线不冒泡、enable 幂等、stop 清理），并新增 `defaultEnabled:false` 兼容用例；测试夹具只使用通用 `C:\Workspace\ChatRoom` 等示例路径 |
 | `test/listen-route.test.mjs` | **新增** | 套件自有，AGPL-3.0-or-later | 0.1.1 新增 9 项离线用例：GET 载荷、POST true/false、缺 body/坏 JSON/非对象/非布尔 400、未知方法 405、status 抛错向上传播、不改其他状态 |
-| `package.json` | 修改自上游 | 包元数据；上游 MIT 声明保留于 `LICENSE` | 名称改 `dsh-companion-suite-cloudmusic`、版本 0.1.2（0.1.0 为首次发布版本，0.1.1 已发布，0.1.2 待发布；0.1.2 仅版本号同步、功能代码不变）、`private: true`、许可证 `AGPL-3.0-or-later`（上游 MIT 原文保留）；author 注明 jx70 底座与套件修改者；main/exports 指向 `index.js` |
+| `package.json` | 修改自上游 | 包元数据；上游 MIT 声明保留于 `LICENSE` | 名称改 `dsh-companion-suite-cloudmusic`、版本 0.1.2（0.1.0 为首次发布版本，0.1.1、0.1.2 均已发布；0.1.2 仅版本号同步、功能代码不变）、`private: true`、许可证 `AGPL-3.0-or-later`（上游 MIT 原文保留）；author 注明 jx70 底座与套件修改者；main/exports 指向 `index.js` |
 | `README.md` | **重写**（取代上游 README） | 套件自有，AGPL-3.0-or-later | 只写套件版配置、工具 action、知情限制；不再重复上游个人化安装说明 |
 | `CHANGELOG.md` | **新增** | 套件自有 | 记录套件版 0.1.0、0.1.1、0.1.2 变更；原上游历史移至 `CHANGELOG.upstream.md` |
 
