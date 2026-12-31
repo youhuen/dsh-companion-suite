@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-town-viewer",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "private": true,
   "description": "DSH 鲸镇观景台插件：左侧栏只读像素观景台与只读房间聊天，顶栏「小镇上线」总开关调用本机受控脚本完成上线/开启自动跑腿与安全休眠；需要本机鲸镇服务与凭据。",
   "license": "MIT",

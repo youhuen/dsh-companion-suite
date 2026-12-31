@@ -49,7 +49,7 @@ function loadPlugin({ initialStorage = {}, listSnap = {}, wsSnap = {}, retainImp
   const anchor = '\t\t\t}, NAME + ": panel registration");\n\t\t}\n\t\t//#endregion\n\n\t\tmodule.exports = { apply, inject, name: NAME };'
   const injected = source.replace(
     anchor,
-    '\t\t\t}, NAME + ": panel registration");\n\t\t\tif (typeof window.__suiteTestHook === "function") window.__suiteTestHook({ getChat, setChat, isSessionMissing, recoverChatBinding, resolveChatTarget, collectChatCandidates, isChatSessionAlive });\n\t\t}\n\t\t//#endregion\n\n\t\tmodule.exports = { apply, inject, name: NAME };',
+    '\t\t\t}, NAME + ": panel registration");\n\t\t\tif (typeof window.__suiteTestHook === "function") window.__suiteTestHook({ getChat, setChat, isSessionMissing, recoverChatBinding, resolveChatTarget, collectChatCandidates, isChatSessionAlive, getPetBase, getWorkspacePref, ensureChatBinding, scheduleChatBindingCheck, startChat });\n\t\t}\n\t\t//#endregion\n\n\t\tmodule.exports = { apply, inject, name: NAME };',
   )
   assert.notEqual(injected, source, '测试注入点必须存在于 client.js')
   let captured = null
@@ -95,7 +95,11 @@ function makeHarness(opts = {}) {
     effect: (fn) => { fn() },
     get: () => undefined,
   }
-  const loaded = loadPlugin(opts)
+  // 既有用例默认显式配置「日常」；未配置回归用例传 noDefaultWorkspacePref: true 走旧默认行为（聊天记录）。
+  const initialStorage = opts.noDefaultWorkspacePref
+    ? (opts.initialStorage || {})
+    : { 'dsh.companion-suite.chatWorkspace': JSON.stringify({ title: '日常' }), ...(opts.initialStorage || {}) }
+  const loaded = loadPlugin({ ...opts, initialStorage })
   loaded.mod.apply(ctx)
   loaded.mod.__test = loaded.captured()
   assert.ok(loaded.mod.__test && typeof loaded.mod.__test.recoverChatBinding === 'function', '测试 hook 应已捕获闭包内部函数')
@@ -215,5 +219,64 @@ test('源码回归断言：失败草稿保留、只在新会话成功发送后�
   assert.match(failureTail, /setNotice\("发送失败：" \+ errorText\(e\)\)/)
   assert.match(failureTail, /setNotice\("发送失败：" \+ message\)/)
   // 默认不向任何个人桌宠地址发 pin；只有配置了 petBase 才启用。
-  assert.match(source, /function getPetBase\(\) \{\s*try \{\s*return String\(window\.localStorage\.getItem\("dsh\.companion-suite\.petBase"\) \|\| ""\)/)
+  assert.match(source, /function getPetBase\(\) \{\s*try \{\s*const fallback = "http:\/\/127\.0\.0\.1:17897";/)
+})
+
+test('回归：未配置 localStorage 时使用聊天记录工作区与桌宠 17897 默认地址，显式配置仍优先', () => {
+  const h = makeHarness({ noDefaultWorkspacePref: true })
+  const t = h.mod.__test
+  assert.deepEqual(JSON.parse(JSON.stringify(t.getWorkspacePref())), { title: '聊天记录', path: '', raw: '' })
+  assert.equal(t.getPetBase(), 'http://127.0.0.1:17897')
+  const configured = makeHarness({
+    noDefaultWorkspacePref: true,
+    initialStorage: {
+      'dsh.companion-suite.chatWorkspace': JSON.stringify({ title: '我的聊天', path: 'C:\\tmp\\chat' }),
+      'dsh.companion-suite.petBase': 'http://pet.invalid/',
+    },
+  })
+  assert.deepEqual(JSON.parse(JSON.stringify(configured.mod.__test.getWorkspacePref())), { title: '我的聊天', path: 'C:\\tmp\\chat', raw: '' })
+  assert.equal(configured.mod.__test.getPetBase(), 'http://pet.invalid')
+})
+
+test('回归：无会话空状态启动后自动在聊天记录工作区新建会话并写 chat-pin', async () => {
+  const h = makeHarness({
+    noDefaultWorkspacePref: true,
+    wsSnap: {
+      items: [
+        { workspaceId: 'ws-daily', title: '日常', path: 'C:\\Workspace\\Daily', sessionIds: ['s-daily'] },
+        { workspaceId: 'ws-chat', title: '聊天记录', path: 'D:\\Workspace\\Chat', sessionIds: [] },
+      ],
+      archivedSessionIds: [],
+    },
+    listSnap: { byId: { 's-daily': { id: 's-daily', origin: 'user', updatedAt: 5 } } },
+  })
+  await new Promise((r) => setTimeout(r, 350))
+  const t = h.mod.__test
+  assert.equal(t.getChat().phase, 'ready')
+  assert.equal(t.getChat().id, 's-new')
+  assert.equal(h.state.createCalls.length, 1)
+  assert.equal(h.state.createCalls[0].workspaceId, 'ws-chat', '空会话时只能在聊天记录工作区新建，不能落到第一个工作区')
+  assert.equal(h.storage.get('dsh.companion-suite.chatSessionId'), 's-new')
+  const pin = h.fetchCalls.find((c) => c.url === 'http://127.0.0.1:17897/chat-pin' && c.opts && c.opts.method === 'POST')
+  assert.ok(pin, '默认应把新会话写回桌宠 chat-pin')
+  assert.deepEqual(JSON.parse(pin.opts.body), { sessionId: 's-new' })
+})
+
+test('回归：聊天记录里已有会话时自动绑定且不重复新建', async () => {
+  const h = makeHarness({
+    noDefaultWorkspacePref: true,
+    wsSnap: {
+      items: [
+        { workspaceId: 'ws-daily', title: '日常', path: 'C:\\Workspace\\Daily', sessionIds: ['s-daily'] },
+        { workspaceId: 'ws-chat', title: '聊天记录', path: 'D:\\Workspace\\Chat', sessionIds: ['s-chat'] },
+      ],
+      archivedSessionIds: [],
+    },
+    listSnap: { byId: { 's-daily': { id: 's-daily', origin: 'user', updatedAt: 5 }, 's-chat': { id: 's-chat', origin: 'user', updatedAt: 3 } } },
+  })
+  await new Promise((r) => setTimeout(r, 350))
+  const t = h.mod.__test
+  assert.equal(t.getChat().phase, 'ready')
+  assert.equal(t.getChat().id, 's-chat')
+  assert.equal(h.state.createCalls.length, 0, '已有可用聊天时不得新建')
 })

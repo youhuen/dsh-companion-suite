@@ -1509,12 +1509,14 @@ function clearStoredChatId() {
 }
 function errorText(e) { return e && e.message ? e.message : String(e); }
 
-// Opt-in pet/voice host. Any compatible local host exposing GET/POST
-// /chat-pin can be configured in localStorage as dsh.companion-suite.petBase.
-// When it is not configured (default), pinning is a silent no-op.
+// Local pet/voice host. Any compatible host exposing GET/POST /chat-pin can
+// be configured in localStorage as dsh.companion-suite.petBase; without an
+// explicit override, fall back to the companion-suite local bridge.
 function getPetBase() {
 	try {
-		return String(window.localStorage.getItem("dsh.companion-suite.petBase") || "").trim().replace(/\/+$/, "");
+		const fallback = "http://127.0.0.1:17897";
+		const configured = String(window.localStorage.getItem("dsh.companion-suite.petBase") || "").trim().replace(/\/+$/, "");
+		return configured || fallback;
 	} catch (e) { return ""; }
 }
 function pinPetChat(sessionId) {
@@ -1546,7 +1548,7 @@ function normPath(p) {
 function getWorkspacePref() {
 	try {
 		const raw = String(window.localStorage.getItem("dsh.companion-suite.chatWorkspace") || "").trim();
-		if (!raw) return null;
+		if (!raw) return { title: "聊天记录", path: "", raw: "" };
 		try {
 			const parsed = JSON.parse(raw);
 			if (parsed && typeof parsed === "object") {
@@ -1698,6 +1700,7 @@ async function ensureChatBinding() {
 	if (chatStarting) return;
 	if (chat.phase !== "ready" || !chat.id) {
 		if (chat.phase === "idle") startChat();
+		else if (chat.phase === "error" && Date.now() - lastChatCheckAt >= 1500) { lastChatCheckAt = Date.now(); startChat(); }
 		return;
 	}
 	if (chatChecking) return;
@@ -1863,6 +1866,7 @@ async function recoverChatBinding(failedId) {
 					if (current && typeof current.subscribe === "function") offCurrent = current.subscribe(pickActive) || noopSubscribe;
 				} catch (e) { /* optional service */ }
 				pickActive();
+				scheduleChatBindingCheck();
 				return () => {
 					try { offList(); } catch (e) { /* ignore */ }
 					try { offWorkspaces(); } catch (e) { /* ignore */ }
