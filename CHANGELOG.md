@@ -1,6 +1,6 @@
 # 变更记录 · dsh-companion-suite
 
-本项目遵循语义化版本。**0.2.3（2026-12-31）已发布到公共 npm（`latest=0.2.3`、发布时间 `2026-12-31T14:06:26.061Z`）并创建 GitHub Release [`v0.2.3`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.3)；实际 registry 元数据、隔离验收与本机同步结果见 `docs/PUBLISHING.md` §4.8。** 上一个已发布版本是 `0.2.2`（2026-12-31，见 §4.7），更早为 `0.2.1`（2026-12-31，含可选的圣诞装与防误触鼠标盾牌独立附件，见 §4.6）、`0.2.0`（2026-12-30）、`0.1.2`（2026-12-30）、`0.1.1`（2026-12-28）、`0.1.0`（2026-12-27）。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
+本项目遵循语义化版本。**0.2.4（2026-12-31）已发布到公共 npm（`latest=0.2.4`、发布时间 `2026-12-31T14:21:45.232Z`）并创建 GitHub Release [`v0.2.4`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.4)；实际 registry 元数据、隔离验收与本机同步结果见 `docs/PUBLISHING.md` §4.9。** 上一个已发布版本是 `0.2.3`（2026-12-31，见 §4.8），更早为 `0.2.2`（2026-12-31，见 §4.7）、`0.2.1`（2026-12-31，含可选的圣诞装与防误触鼠标盾牌独立附件，见 §4.6）、`0.2.0`（2026-12-30）、`0.1.2`（2026-12-30）、`0.1.1`（2026-12-28）、`0.1.0`（2026-12-27）。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
 
 ## [0.2.4] — 2026-12-31 · 陪听手动/非日推换歌补全歌名与歌手
 
@@ -10,6 +10,7 @@
 
 ### 发布状态
 - 根包与 `cloudmusic`、`daily-progress`、`dfy-voice`、`whale-memory`、`whale-town-viewer` 子包升 `0.2.4`（`plugins/dialogue` 保持 `0.1.0`）；`scripts/verify-pack.mjs` 版本断言同步。发布元数据见 `docs/PUBLISHING.md` §4.9。
+- 2026-12-31 已发布到公共 npm 与 GitHub：`latest=0.2.4`、发布时间 `2026-12-31T14:21:45.232Z`（北京时间 22:21:45）；tarball 772,371 字节、112 个文件，SHA256 `02d9e51da290849aab9df40162b9a4ee020b5033c9d9c5429813168a9193116f`、shasum `b8b6a061cc0bea9213462a4f9605ae7b613b7340`、integrity `sha512-jWtqGuGZvMv+G8w5mR62g736P01cCjyopelEb9+YaY5QNfuYO3OkhODZa8vexLvf8w+xteAcvyLyPKFkWwL5uA==`。GitHub 发布提交 `fb1a3e850a3da69d5cd2e16d429e856b7e8c93d1`、annotated tag `v0.2.4`（对象 `a8e85694e72d6467ececb75bb1f62e9bafa78fce`）、Release `v0.2.4`（id `505451440`，非草稿非预发布，无新附件；可选附件沿用 `v0.2.1` Release）。公共 registry 隔离安装与真实启动验收 `ok:true`、desktop 副本同步 0.2.4 与哈希核对均已完成；详情见 `docs/PUBLISHING.md` §4.9。
 
 ## [0.2.3] — 2026-12-31 · 对话面板自动重建与默认绑定修复
 
