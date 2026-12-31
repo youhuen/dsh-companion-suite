@@ -8,6 +8,8 @@
 
 我们终于有自己的桌宠啦！这里是我和伙伴自用的小窝：不外卖、不营业，只是把我们喜欢的桌边陪伴功能整合在一起，按我们的需要一点点改过，再打包留给自己用。
 
+**里边有桌宠（桌面宠物）桌边互动**：桌宠本体使用可选上游 `@takboo/dsh-coopanion@0.4.27`，不随 npm tarball 强制安装；这里只收录我们的配置与改动，贴图不在 AGPL 授权范围内、不随包分发。
+
 这个包里装着我们的桌边对话气泡面板、网易云音乐陪听、语音工具与自动朗读（0.2.1 起分句边合成边播，首声不用等整段说完）、变声与 QQ 语音桥接、小鲸鱼四层记忆宿主桥、鲸镇观景台、共享进度卡只读注入，以及可选启用的桌宠语音静音闸门补丁。它们来自很多原作者的成果，我们只是把现有的东西整合并加上自己的改动；完整来源与许可逐一列在下面与出处文档里。
 
 > 圣诞装·红鼻子是我们个人自用的外观附件，素材取自 [Pal-AI-Lab/Coopanion](https://github.com/Pal-AI-Lab/Coopanion) `v0.2.31`（commit `69cf192e01925ef830343c55ac7a77dcc3aee13b`），**只在 [GitHub Releases](https://github.com/youhuen/dsh-companion-suite/releases) 作为独立附件提供，不在 npm 包 tarball 内**。鲸鱼贴图由 OpenAI 图像模型按参考图生成、原设「溟月」（上善无形）、DeepSeek 女仆装二创参考 ZipZipPipe，**贴图不在 AGPL 授权范围内**，我们只是个人自用移植、不声称原创；详见 [`extras/coopanion-xmas-outfit/README.md`](./extras/coopanion-xmas-outfit/README.md)。
