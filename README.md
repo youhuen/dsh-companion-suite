@@ -1,8 +1,8 @@
 # 桌边陪伴套件 · dsh-companion-suite
 
-`dsh-companion-suite@0.2.4` 是一个面向 **DeepSeek Harness（DSH）** 的整合套件：把桌边对话、网易云音乐陪听、语音桥接与自动朗读、四层记忆宿主桥、鲸镇观景台、工作区共享进度卡，以及可选的桌宠语音静音闸门补丁，整理成**一个可安装、可卸载、可复现的包**。
+`dsh-companion-suite@0.2.5` 是一个面向 **DeepSeek Harness（DSH）** 的整合套件：把桌边对话、网易云音乐陪听、语音桥接与自动朗读、四层记忆宿主桥、鲸镇观景台、工作区共享进度卡，以及可选的桌宠语音静音闸门补丁，整理成**一个可安装、可卸载、可复现的包**。
 
-> **当前状态：`dsh-companion-suite@0.2.4`（2026-12-31）修复陪听在手动/非日推换歌时日志缺歌名歌手的问题：仍缺元数据时向 `PlayerService` 取合并后的最新状态，只在 `songId` 一致时补全，不借错名字；同时包含 0.2.3 的对话面板默认绑定与自动重建修复、0.2.2 的陪听换歌稳定、进度卡摘要注入与气泡去重。GitHub Release `v0.2.4` 不带新附件；可选圣诞装与防误触鼠标盾牌独立附件（均不在 npm tarball 内）沿用 `v0.2.1` Release。** 本 README 顶部说明以 `0.2.4` 为准，实际发布元数据与隔离验收记录见 [`docs/PUBLISHING.md`](./docs/PUBLISHING.md) §4.9。已发布过的历史版本为 `0.1.0`（2026-12-27）、`0.1.1`（2026-12-28）、`0.1.2`（2026-12-30）、`0.2.0`（2026-12-30）、`0.2.1`（2026-12-31）、`0.2.2`（2026-12-31）、`0.2.3`（2026-12-31）；npm 上每个已发布版本的 tarball 都是不可变快照；发布后的状态说明只追加到 GitHub `main` 的文档提交，不改写已发布 tag 或 npm 快照。本包发在 [youhuen/dsh-companion-suite](https://github.com/youhuen/dsh-companion-suite)，**不会**发到 jx70、changjiang91、takboo 等原作者账号或原包名下。
+> **当前状态：`dsh-companion-suite@0.2.5`（2026-12-31）完善自动朗读：支持 `targetCwd` 只让目标工作区会话触发朗读（其他工作区的传话不再打断）、按住语音输入静音时暂存未开始播放的句子并在松开后补读、气泡与最终回复近似重复时默认按 0.5 阈值去重；TTS 请求改用 `cut5` 分句 + 并行推理 + `batch_size=8`，新增首块超时预缓存开场句兜底与可选 `bufferAllChunks` 合并播放；同时包含 0.2.4 的陪听歌名歌手补全、0.2.3 的对话面板默认绑定与自动重建修复。GitHub Release `v0.2.5` 不带新附件；可选圣诞装与防误触鼠标盾牌独立附件（均不在 npm tarball 内）沿用 `v0.2.1` Release。** 本 README 顶部说明以 `0.2.5` 为准，实际发布元数据与隔离验收记录见 [`docs/PUBLISHING.md`](./docs/PUBLISHING.md) §4.10。已发布过的历史版本为 `0.1.0`（2026-12-27）、`0.1.1`（2026-12-28）、`0.1.2`（2026-12-30）、`0.2.0`（2026-12-30）、`0.2.1`（2026-12-31）、`0.2.2`（2026-12-31）、`0.2.3`（2026-12-31）、`0.2.4`（2026-12-31）；npm 上每个已发布版本的 tarball 都是不可变快照；发布后的状态说明只追加到 GitHub `main` 的文档提交，不改写已发布 tag 或 npm 快照。本包发在 [youhuen/dsh-companion-suite](https://github.com/youhuen/dsh-companion-suite)，**不会**发到 jx70、changjiang91、takboo 等原作者账号或原包名下。
 
 ## 写在前面（个人自用）
 
@@ -10,7 +10,7 @@
 
 **里边有桌宠（桌面宠物）桌边互动**：桌宠本体使用可选上游 `@takboo/dsh-coopanion@0.4.27`，不随 npm tarball 强制安装；这里只收录我们的配置与改动，贴图不在 AGPL 授权范围内、不随包分发。
 
-这个包里装着我们的桌边对话气泡面板（0.2.3 起未配置时默认绑定聊天记录工作区与桌宠 17897，并自动重建聊天）、网易云音乐陪听（0.2.4 起手动/非日推换歌缺歌名歌手时从 `PlayerService` 合并状态补全，且只在 `songId` 一致时采用）、语音工具与自动朗读（0.2.1 起分句边合成边播，首声不用等整段说完；0.2.2 起气泡与最终回复同一句只念一次）、变声与 QQ 语音桥接、小鲸鱼四层记忆宿主桥、鲸镇观景台、共享进度卡只读注入（0.2.2 起支持只取摘要区），以及可选启用的桌宠语音静音闸门补丁。它们来自很多原作者的成果，我们只是把现有的东西整合并加上自己的改动；完整来源与许可逐一列在下面与出处文档里。
+这个包里装着我们的桌边对话气泡面板（0.2.3 起未配置时默认绑定聊天记录工作区与桌宠 17897，并自动重建聊天）、网易云音乐陪听（0.2.4 起手动/非日推换歌缺歌名歌手时从 `PlayerService` 合并状态补全，且只在 `songId` 一致时采用）、语音工具与自动朗读（0.2.1 起分句边合成边播，首声不用等整段说完；0.2.2 起气泡与最终回复同一句只念一次；0.2.5 起支持按工作区隔离、静音暂存恢复、并行 GPU 推理与首块超时开场句兜底）、变声与 QQ 语音桥接、小鲸鱼四层记忆宿主桥、鲸镇观景台、共享进度卡只读注入（0.2.2 起支持只取摘要区），以及可选启用的桌宠语音静音闸门补丁。它们来自很多原作者的成果，我们只是把现有的东西整合并加上自己的改动；完整来源与许可逐一列在下面与出处文档里。
 
 > 圣诞装·红鼻子是我们个人自用的外观附件，素材取自 [Pal-AI-Lab/Coopanion](https://github.com/Pal-AI-Lab/Coopanion) `v0.2.31`（commit `69cf192e01925ef830343c55ac7a77dcc3aee13b`），**只在 [GitHub Releases](https://github.com/youhuen/dsh-companion-suite/releases) 作为独立附件提供，不在 npm 包 tarball 内**。鲸鱼贴图由 OpenAI 图像模型按参考图生成、原设「溟月」（上善无形）、DeepSeek 女仆装二创参考 ZipZipPipe，**贴图不在 AGPL 授权范围内**，我们只是个人自用移植、不声称原创；详见 [`extras/coopanion-xmas-outfit/README.md`](./extras/coopanion-xmas-outfit/README.md)。
 
@@ -39,11 +39,11 @@
 要求：DSH `>=0.3.0-rc.4 <0.4.0`（`engines.dsh`；本次未改），Node.js `>=22.19`，pnpm 由 DSH 管理。套件已在 DSH `0.4.0-rc.2` 上做过隔离兼容验收。推荐从公共 npm 安装（显式写版本号）；也可用本地 tarball 离线安装：
 
 ```powershell
-# 从 npm 安装 0.2.4（刚发布 24 小时内请显式写版本号）
-dsh plugin --profile <你的profile> add dsh-companion-suite@0.2.4
+# 从 npm 安装 0.2.5（刚发布 24 小时内请显式写版本号）
+dsh plugin --profile <你的profile> add dsh-companion-suite@0.2.5
 
 # 或从仓库的本地 tarball 离线安装
-dsh plugin --profile <测试用新profile> add <套件目录>\dist\dsh-companion-suite-0.2.4.tgz
+dsh plugin --profile <测试用新profile> add <套件目录>\dist\dsh-companion-suite-0.2.5.tgz
 ```
 
 - **先在测试 profile 验证**，不要拿正在用的 `desktop` 当小白鼠；我们的预检也不动你的日常 profile。

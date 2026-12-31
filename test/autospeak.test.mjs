@@ -3,9 +3,26 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { createAutoSpeak, extractPetSaySpeech, splitForSpeech } from '../plugins/dfy-voice/autospeak.js'
+import http from 'node:http'
+import { buildTtsRequestBody, createAutoSpeak, extractPetSaySpeech, splitForSpeech } from '../plugins/dfy-voice/autospeak.js'
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+async function startMuteServer(getMuted) {
+  const server = http.createServer((req, res) => {
+    res.writeHead(200, { 'content-type': 'application/json' })
+    res.end(JSON.stringify({ muted: getMuted() }))
+  })
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve))
+  const { port } = server.address()
+  return {
+    url: `http://127.0.0.1:${port}/voice-mute`,
+    close: () => new Promise((resolve) => {
+      server.closeAllConnections?.()
+      server.close(resolve)
+    }),
+  }
+}
 
 async function waitFor(predicate, timeoutMs = 3000, hint = '') {
   const start = Date.now()
@@ -76,6 +93,18 @@ test('splitForSpeech：空文本、短回复单片、长回复首块短且内容
     assert.ok(Array.from(c).length <= 60, `块超长：${c}`)
   }
   assert.equal(chunks.join('').replace(/\s+/g, ''), long.replace(/\s+/g, ''))
+})
+
+test('TTS 请求默认走 GPU 并行推理（parallel_infer=true / batch_size=8 / cut5），可配置覆盖', () => {
+  const body = buildTtsRequestBody('你好呀。', { refAudio: 'r.wav', promptText: 'p' })
+  assert.equal(body.text_split_method, 'cut5')
+  assert.equal(body.batch_size, 8)
+  assert.equal(body.parallel_infer, true)
+  assert.equal(body.streaming_mode, 0)
+  const over = buildTtsRequestBody('你好呀。', { batchSize: 4, parallelInfer: false, textSplitMethod: 'cut2' })
+  assert.equal(over.batch_size, 4)
+  assert.equal(over.parallel_infer, false)
+  assert.equal(over.text_split_method, 'cut2')
 })
 
 test('splitForSpeech：不拆小数/版本号，超长英文按空格切且不丢词，过短句尾会与后句合并', () => {
@@ -406,5 +435,309 @@ test('pet_say 气泡也自动朗读：成功结果回来才入队，动作标记
     assert.equal(spoken.length, beforeFail, '被新消息打断的待发气泡不应朗读')
   } finally {
     rig.cleanup()
+  }
+})
+
+test('targetCwd：只朗读目标工作区的根会话，其他工作区的传话不会打断朗读', async () => {
+  const spoken = []
+  const plays = []
+  let releaseSynth = () => {}
+  const deps = {
+    synthesize: async (t, signal) => {
+      const n = spoken.length + 1
+      spoken.push(t)
+      if (n === 1) {
+        await new Promise((resolve, reject) => {
+          releaseSynth = resolve
+          const timer = setTimeout(resolve, 1000)
+          const onAbort = () => {
+            clearTimeout(timer)
+            reject(new Error('aborted'))
+          }
+          if (signal?.aborted) return onAbort()
+          signal?.addEventListener('abort', onAbort, { once: true })
+        })
+      }
+      if (signal?.aborted) throw new Error('aborted')
+      return { file: `C:\\fake\\cwd-${n}.wav`, ms: 1, rvcOk: true }
+    },
+    playFile: async (file) => {
+      plays.push(file)
+      return { ok: true }
+    },
+  }
+  const rig = makeRig({ acfg: { targetCwd: 'D:\\Workspace\\Chat' }, deps })
+  try {
+    const chat = { id: 'chat', header: { cwd: 'D:/Workspace/Chat' } }
+    const daily = { id: 'daily', header: { cwd: 'D:\\Workspace\\Daily' } }
+    rig.auto.onSessionEvent(daily, {
+      type: 'assistant/message',
+      data: { turn: 1, step: 1, message: { content: [{ type: 'text', text: '日常的事不该念。' }] } },
+    })
+    rig.auto.onSessionEvent(daily, { type: 'turn/end', data: { turn: 1, reason: { kind: 'completed' } } })
+    await sleep(30)
+    assert.equal(spoken.length, 0)
+
+    rig.auto.onSessionEvent(chat, {
+      type: 'assistant/message',
+      data: { turn: 2, step: 1, message: { content: [{ type: 'text', text: '聊天这句要念出来。' }] } },
+    })
+    rig.auto.onSessionEvent(chat, { type: 'turn/end', data: { turn: 2, reason: { kind: 'completed' } } })
+    await waitFor(() => spoken.length === 1, 2000, rig.log())
+
+    rig.auto.onSessionEvent(daily, { type: 'turn/start', data: { turn: 2 } })
+    rig.auto.onSessionEvent(daily, { type: 'user/message', data: {} })
+    await sleep(40)
+    releaseSynth()
+    await waitFor(() => plays.length === 1 && rig.log().includes('播放结束 exit=0'), 3000, rig.log())
+    assert.deepEqual(spoken, ['聊天这句要念出来。'])
+    assert.deepEqual(plays, ['C:\\fake\\cwd-1.wav'])
+    assert.doesNotMatch(rig.log(), /打断当前播放|合成已取消/)
+  } finally {
+    releaseSynth()
+    rig.cleanup()
+  }
+})
+
+test('静音暂存恢复：按住语音输入取消未出声的合成，松开后重新合成并只播放一次', async () => {
+  let probeMuted = false
+  const server = await startMuteServer(() => probeMuted)
+  const spoken = []
+  const plays = []
+  const deps = {
+    synthesize: async (t, signal) => {
+      const n = spoken.length + 1
+      spoken.push(t)
+      if (n === 1) {
+        await new Promise((resolve, reject) => {
+          const timer = setTimeout(resolve, 1000)
+          const onAbort = () => {
+            clearTimeout(timer)
+            reject(new Error('aborted'))
+          }
+          if (signal?.aborted) return onAbort()
+          signal?.addEventListener('abort', onAbort, { once: true })
+        })
+      }
+      if (signal?.aborted) throw new Error('aborted')
+      return { file: `C:\\fake\\mute-${n}.wav`, ms: 1, rvcOk: true }
+    },
+    playFile: async (file) => {
+      plays.push(file)
+      return { ok: true }
+    },
+  }
+  const rig = makeRig({ acfg: { muteProbeUrl: server.url }, deps })
+  try {
+    emitTurn(rig.auto, '这句话先憋着，松开再读。', 1)
+    await waitFor(() => spoken.length === 1, 2000, rig.log())
+    probeMuted = true
+    await waitFor(() => rig.log().includes('暂存被静音中断的朗读 条数=1'), 2000, rig.log())
+    assert.equal(plays.length, 0)
+    probeMuted = false
+    await waitFor(() => plays.length === 1 && rig.log().includes('播放结束 exit=0'), 3000, rig.log())
+    assert.deepEqual(spoken, ['这句话先憋着，松开再读。', '这句话先憋着，松开再读。'])
+    assert.deepEqual(plays, ['C:\\fake\\mute-2.wav'])
+    assert.match(rig.log(), /恢复被静音中断的朗读 队列长度=1/)
+  } finally {
+    rig.cleanup()
+    await server.close()
+  }
+})
+
+test('静音暂存期间目标会话来了新消息：松开后也不补读旧句', async () => {
+  let probeMuted = false
+  const server = await startMuteServer(() => probeMuted)
+  const spoken = []
+  const plays = []
+  const deps = {
+    synthesize: async (t, signal) => {
+      spoken.push(t)
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(resolve, 1000)
+        const onAbort = () => {
+          clearTimeout(timer)
+          reject(new Error('aborted'))
+        }
+        if (signal?.aborted) return onAbort()
+        signal?.addEventListener('abort', onAbort, { once: true })
+      })
+      if (signal?.aborted) throw new Error('aborted')
+      return { file: `C:\\fake\\stale-${spoken.length}.wav`, ms: 1, rvcOk: true }
+    },
+    playFile: async (file) => {
+      plays.push(file)
+      return { ok: true }
+    },
+  }
+  const rig = makeRig({ acfg: { muteProbeUrl: server.url }, deps })
+  const session = { id: 's1', header: {} }
+  try {
+    emitTurn(rig.auto, '旧句先憋着，等会儿说。', 1)
+    await waitFor(() => spoken.length === 1, 2000, rig.log())
+    probeMuted = true
+    await waitFor(() => rig.log().includes('暂存被静音中断的朗读 条数=1'), 2000, rig.log())
+    rig.auto.onSessionEvent(session, { type: 'user/message', data: {} })
+    probeMuted = false
+    await sleep(350)
+    assert.equal(plays.length, 0)
+  } finally {
+    rig.cleanup()
+    await server.close()
+  }
+})
+
+test('气泡与最终回复近似但非同字：相似度达到 0.5 也跳过最终回复，同一轮只念一遍', async () => {
+  const spoken = []
+  const plays = []
+  const deps = {
+    synthesize: async (t) => {
+      spoken.push(t)
+      return { file: `C:\\fake\\dup-${spoken.length}.wav`, ms: 1, rvcOk: true }
+    },
+    playFile: async (file) => {
+      plays.push(file)
+      return { ok: true }
+    },
+  }
+  const rig = makeRig({ deps })
+  const session = { id: 's1', header: {} }
+  const bubble = '查清楚啦！是两处卡住：按住语音键会把没合成完的朗读取消后没补读，别的会话传话又会全局打断朗读。日常已经修好重载了，你现在别按语音键，发句话测试，首块大概七到十八秒出声，库...'
+  const final = '查清楚啦！原因有两处：第一，按住语音键会取消还没合成完的朗读，松开后也不会补读；第二，别的会话发来消息，会打断正在进行的整个朗读。日常已经修好并重新加载了。你现在别按语音键，发句话测试，第一段声音大概七到十八秒后出来，库...'
+  try {
+    rig.auto.onSessionEvent(session, {
+      type: 'tool/call',
+      data: { turn: 22, step: 1, callId: 'pet-22', name: 'pet_say', arguments: JSON.stringify({ script: bubble }) },
+    })
+    rig.auto.onSessionEvent(session, {
+      type: 'tool/result',
+      data: { message: { role: 'tool', toolCallId: 'pet-22', isError: false, content: [{ type: 'text', text: '桌宠气泡已安排（1 段）：…' }] } },
+    })
+    await waitFor(() => plays.length >= 1 && rig.log().includes('播放结束 exit=0'), 2000, rig.log())
+    const bubbleSynthCount = spoken.length
+    rig.auto.onSessionEvent(session, {
+      type: 'assistant/message',
+      data: { turn: 22, step: 3, message: { content: [{ type: 'text', text: final }] } },
+    })
+    rig.auto.onSessionEvent(session, { type: 'turn/end', data: { turn: 22, reason: { kind: 'completed' } } })
+    await sleep(60)
+    assert.ok(bubbleSynthCount >= 1)
+    assert.equal(spoken.length, bubbleSynthCount, '最终回复近似气泡时不应第二次合成朗读')
+    assert.equal(plays.length, bubbleSynthCount)
+    assert.match(rig.log(), /跳过最终回复朗读（与气泡重复） session=s1 turn=22 sim=0\.\d+ threshold=0\.5/)
+  } finally {
+    rig.cleanup()
+  }
+})
+
+function writeTestWav(file, samples = 800) {
+  const dataLen = samples * 2
+  const buf = Buffer.alloc(44 + dataLen)
+  buf.write('RIFF', 0)
+  buf.writeUInt32LE(36 + dataLen, 4)
+  buf.write('WAVE', 8)
+  buf.write('fmt ', 12)
+  buf.writeUInt32LE(16, 16)
+  buf.writeUInt16LE(1, 20)
+  buf.writeUInt16LE(1, 22)
+  buf.writeUInt32LE(40000, 24)
+  buf.writeUInt32LE(80000, 28)
+  buf.writeUInt16LE(2, 32)
+  buf.writeUInt16LE(16, 34)
+  buf.write('data', 36)
+  buf.writeUInt32LE(dataLen, 40)
+  for (let i = 0; i < samples; i++) buf.writeInt16LE((i % 100) * 20, 44 + i * 2)
+  fs.writeFileSync(file, buf)
+}
+
+test('首块超时兜底：先播预缓存开场句，首块合成完再接上正文不丢句', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'autospeak-opener-'))
+  const opener = path.join(dir, 'opener.wav')
+  fs.writeFileSync(opener, 'RIFF')
+  const events = []
+  const deps = {
+    synthesize: async () => {
+      events.push('synth-start')
+      await sleep(90)
+      events.push('synth-done')
+      return { file: 'C:\\fake\\chunk-0.wav', ms: 1, rvcOk: true }
+    },
+    playFile: async (file) => {
+      if (file === opener) {
+        events.push('opener-start')
+        await sleep(12)
+        events.push('opener-end')
+        return { ok: true }
+      }
+      events.push('chunk-start')
+      await sleep(12)
+      events.push('chunk-end')
+      return { ok: true }
+    },
+  }
+  const rig = makeRig({ acfg: { firstChunkFallbackMs: 20, fallbackOpeners: [opener], firstChunkChars: 24, chunkChars: 60 }, deps })
+  try {
+    emitTurn(rig.auto, '只有一块的回复。', 1)
+    await waitFor(() => events.includes('chunk-end'), 3000, events.join(','))
+    await waitFor(() => rig.log().includes('播放结束 exit=0'), 2000, rig.log())
+    assert.ok(events.indexOf('opener-start') >= 0, events.join(','))
+    assert.ok(events.indexOf('opener-start') < events.indexOf('synth-done'), events.join(','))
+    assert.ok(events.indexOf('chunk-start') > events.indexOf('synth-done'), events.join(','))
+    const log = rig.log()
+    assert.match(log, /首块超时兜底/)
+    assert.match(log, /播放兜底开场句/)
+    assert.match(log, /兜底开场句播放结束 .* exit=0/)
+    assert.match(log, /播放结束 exit=0 .* chunks=1/)
+  } finally {
+    rig.cleanup()
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('bufferAllChunks：等所有分块合成完，合并成一个 WAV 一次播完，中间不断档', async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'autospeak-merge-'))
+  const events = []
+  const playFiles = []
+  let seq = 0
+  const deps = {
+    synthesize: async (text, signal, meta) => {
+      events.push(`synth-start-${meta.index}`)
+      await sleep(15 + meta.index * 10)
+      const file = path.join(tmp, `chunk-${meta.index}.wav`)
+      writeTestWav(file, 800 + meta.index * 100)
+      seq += 1
+      events.push(`synth-done-${meta.index}`)
+      return { file, ms: 1, rvcOk: true }
+    },
+    playFile: async (file) => {
+      events.push('play')
+      playFiles.push(file)
+      await sleep(10)
+      return { ok: true }
+    },
+  }
+  const rig = makeRig({ acfg: { bufferAllChunks: true, firstChunkChars: 8, chunkChars: 8 }, deps })
+  try {
+    emitTurn(rig.auto, '第一块内容。第二块内容。第三块内容。', 9)
+    await waitFor(() => rig.log().includes('播放结束 exit=0'), 2000, rig.log())
+    assert.equal(seq, 3, '分块应逐块合成而不是同时并发打到单线程服务')
+    assert.equal(playFiles.length, 1, '合并后只调用一次播放')
+    const lastSynth = Math.max(...events.map((e, i) => (e.startsWith('synth-done') ? i : -1)))
+    const playAt = events.indexOf('play')
+    assert.ok(playAt > lastSynth, `开播必须晚于全部块合成完成：${events.join(',')}`)
+    assert.match(rig.log(), /缓冲全部句块 .*chunks=3/)
+    assert.match(rig.log(), /缓冲完成 .*chunks=3/)
+    assert.match(rig.log(), /合并音频 .*chunks=3/)
+    assert.match(rig.log(), /合并播放开始 .*file=.*turn9\.wav/)
+    assert.match(rig.log(), /播放结束 exit=0 .*chunks=3/)
+    const merged = fs.readFileSync(playFiles[0])
+    assert.equal(merged.toString('ascii', 0, 4), 'RIFF')
+    const expectedData = (900 + 1000 + 1100) * 2
+    assert.equal(merged.readUInt32LE(4), 36 + expectedData)
+    assert.equal(merged.readUInt32LE(40), expectedData)
+    assert.equal(merged.length, 44 + expectedData)
+  } finally {
+    rig.cleanup()
+    fs.rmSync(tmp, { recursive: true, force: true })
   }
 })

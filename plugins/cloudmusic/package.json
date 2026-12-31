@@ -1,6 +1,6 @@
 {
   "name": "dsh-companion-suite-cloudmusic",
-  "version": "0.2.4",
+  "version": "0.2.5",
   "private": true,
   "description": "桌边陪伴套件·网易云音乐播放器（基于 jx70 的 dsh-cloudmusic-player@0.6.2 MIT 底座，含本套件新增 lib/discover.mjs、lib/listen.mjs）",
   "license": "AGPL-3.0-or-later",

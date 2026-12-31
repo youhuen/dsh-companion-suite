@@ -65,6 +65,13 @@ const DEFAULTS = {
     streamChunks: true,
     firstChunkChars: 24,
     chunkChars: 60,
+    // GPT-SoVITS GPU 并行推理：cut5 细切标点 + 多句并行解码；可用配置覆盖
+    textSplitMethod: 'cut5',
+    batchSize: 8,
+    parallelInfer: true,
+    // 首块合成超时兜底：预缓存的短开场句列表与等待上限（毫秒）；留空即关闭
+    firstChunkFallbackMs: 0,
+    fallbackOpeners: [],
     // 插件加载后提前拉起/预热 GPT-SoVITS；通用默认关闭，本机配置里再开启
     prewarm: false,
     prewarmDelayMs: 1000,

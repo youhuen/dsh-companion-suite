@@ -1,6 +1,20 @@
 # 变更记录 · dsh-companion-suite
 
-本项目遵循语义化版本。**0.2.4（2026-12-31）已发布到公共 npm（`latest=0.2.4`、发布时间 `2026-12-31T14:21:45.232Z`）并创建 GitHub Release [`v0.2.4`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.4)；实际 registry 元数据、隔离验收与本机同步结果见 `docs/PUBLISHING.md` §4.9。** 上一个已发布版本是 `0.2.3`（2026-12-31，见 §4.8），更早为 `0.2.2`（2026-12-31，见 §4.7）、`0.2.1`（2026-12-31，含可选的圣诞装与防误触鼠标盾牌独立附件，见 §4.6）、`0.2.0`（2026-12-30）、`0.1.2`（2026-12-30）、`0.1.1`（2026-12-28）、`0.1.0`（2026-12-27）。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
+本项目遵循语义化版本。**0.2.5（2026-12-31）已发布到公共 npm（`latest=0.2.5`）并创建 GitHub Release [`v0.2.5`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.5)；实际 registry 元数据、隔离验收与本机同步结果见 `docs/PUBLISHING.md` §4.10。** 上一个已发布版本是 `0.2.4`（2026-12-31，见 §4.9）、更早为 `0.2.3`（2026-12-31，见 §4.8）、`0.2.2`（2026-12-31，见 §4.7）、`0.2.1`（2026-12-31，含可选的圣诞装与防误触鼠标盾牌独立附件，见 §4.6）、`0.2.0`（2026-12-30）、`0.1.2`（2026-12-30）、`0.1.1`（2026-12-28）、`0.1.0`（2026-12-27）。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
+
+## [0.2.5] — 2026-12-31 · 自动朗读可靠性与 GPU 并行推理修复
+
+### 修复 · `plugins/dfy-voice` 自动朗读
+- `targetCwd` 配置：只朗读目标工作区根会话的事件，其他工作区传话触发的新消息/回合不再打断当前朗读；未配置时保持原行为。
+- 按住语音输入静音时暂存尚未开始播放的朗读队列，松开后重新合成并补读一次；若暂存期间目标会话来了新消息则丢弃旧句，避免过期朗读。
+- 气泡与最终回复近似重复时默认按 0.5 阈值去重（此前 0.6 会漏判换说法后的同内容）；新增 `buildTtsRequestBody()` 与 `parallel_infer` 测试、首块超时兜底测试，`test/autospeak.test.mjs` 17/17 通过。
+- TTS 请求体改用 `cut5` 分句、`parallel_infer: true`、`batch_size: 8`（配置项 `textSplitMethod`/`batchSize`/`parallelInfer`），并记录块间空档；新增 `firstChunkFallbackMs` 与 `fallbackOpeners` 预缓存开场句兜底，首块未按时完成时先播开场句再接正文；新增可选 `bufferAllChunks` 合并 PCM WAV 单次播放。
+
+### 已知限制
+- 当 GPU 被游戏等高负载占用时，长回复后续分块合成可能慢于播放速度，仍可能出现句间空档；短回复与常规负载下首声可达秒级。开场句为可选外部音频文件，不随 npm 包分发。
+
+### 发布状态
+- 根包与 `cloudmusic`、`daily-progress`、`dfy-voice`、`whale-memory`、`whale-town-viewer` 子包升 `0.2.5`（`plugins/dialogue` 保持 `0.1.0`）；`scripts/verify-pack.mjs` 版本断言同步。发布元数据见 `docs/PUBLISHING.md` §4.10。
 
 ## [0.2.4] — 2026-12-31 · 陪听手动/非日推换歌补全歌名与歌手
 
