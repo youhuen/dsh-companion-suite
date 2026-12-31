@@ -1,6 +1,6 @@
 {
   "name": "dsh-whale-memory",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "private": true,
   "description": "DSH 宿主桥插件：把外部 little-whale-memory V2.0.2 四层记忆工程接入 DSH，提供每轮识海召回注入与 whale_memory_recall / remember / diary / status 工具；记忆引擎、数据与模型不随包分发。",
   "license": "MIT",

@@ -615,6 +615,21 @@ export class ListenService {
         if (!snapshot.artist) snapshot.artist = cleanText(known.artist, 120)
       }
     }
+    // elog 的 started 事件常常只有 songId/时长，没有歌名歌手；窗口标题车道
+    // 稍后才认出曲目。这里只在仍缺元数据时向 PlayerService 要一次合并后的
+    // 最新状态，并核对 songId 必须是同一首，避免把上一首/别的歌的名字带进来。
+    if ((!snapshot.title || !snapshot.artist) && typeof this.player?.state === 'function') {
+      try {
+        const liveState = await this.player.state({ fresh: true })
+        const cur = liveState && liveState.now
+        if (cur && String(cur.songId) === String(snapshot.id)) {
+          if (!snapshot.title && cur.title) snapshot.title = cleanText(cur.title, 120)
+          if (!snapshot.artist && cur.artist) snapshot.artist = cleanText(cur.artist, 120)
+        }
+      } catch (err) {
+        this.log(`补全歌名失败：${cleanText(err?.message ?? err, 120)}`)
+      }
+    }
     if (Number(live.durationMs) > 0) snapshot.durationMs = Number(live.durationMs)
 
     const text = this.#eventText(snapshot, now)

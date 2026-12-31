@@ -2,6 +2,15 @@
 
 本项目遵循语义化版本。**0.2.3（2026-12-31）已发布到公共 npm（`latest=0.2.3`、发布时间 `2026-12-31T14:06:26.061Z`）并创建 GitHub Release [`v0.2.3`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.3)；实际 registry 元数据、隔离验收与本机同步结果见 `docs/PUBLISHING.md` §4.8。** 上一个已发布版本是 `0.2.2`（2026-12-31，见 §4.7），更早为 `0.2.1`（2026-12-31，含可选的圣诞装与防误触鼠标盾牌独立附件，见 §4.6）、`0.2.0`（2026-12-30）、`0.1.2`（2026-12-30）、`0.1.1`（2026-12-28）、`0.1.0`（2026-12-27）。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
 
+## [0.2.4] — 2026-12-31 · 陪听手动/非日推换歌补全歌名与歌手
+
+### 修复 · `plugins/cloudmusic` 陪听
+- `ListenService` 在 elog 的 started 事件缺歌名/歌手时，向 `PlayerService.state({ fresh: true })` 取一次合并后的最新状态（含窗口标题车道），仅当返回的 `now.songId` 与当前快照 id 一致时补全，避免把上一首/别的歌名带进来；异常只记日志、不阻断投递。
+- 新增用例：日志无歌名时从 `PlayerService` 合并状态补全；`songId` 对不上宁可“暂未识别”也不采用；陪听单测 21/21、cloudmusic 套件 166/166 通过。
+
+### 发布状态
+- 根包与 `cloudmusic`、`daily-progress`、`dfy-voice`、`whale-memory`、`whale-town-viewer` 子包升 `0.2.4`（`plugins/dialogue` 保持 `0.1.0`）；`scripts/verify-pack.mjs` 版本断言同步。发布元数据见 `docs/PUBLISHING.md` §4.9。
+
 ## [0.2.3] — 2026-12-31 · 对话面板自动重建与默认绑定修复
 
 ### 修复 · `plugins/dialogue` 对话面板

@@ -485,6 +485,26 @@ test('日志歌名/歌手暂时为空：先用 dailyNames 里真实歌名补全�
   assert.match(h.sent[1].payload.content[0].text, /歌手暂未识别/)
 })
 
+test('非日推手动换歌：日志没有歌名时从 PlayerService 合并状态补全，但 songId 对不上不采用', async () => {
+  const h = harness()
+  h.service.enable()
+  await h.service.tick()
+  h.player.state = async () => ({ ok: true, now: { songId: '4004', title: '窗口认出的歌名', artist: '窗口认出的歌手' } })
+  h.setState(song('4004', '', ''))
+  await h.service.tick()
+  h.advance(1800)
+  assert.equal(await h.service.tick(), true)
+  assert.match(h.sent[0].payload.content[0].text, /《窗口认出的歌名》 - 窗口认出的歌手/)
+  // 下一首 PlayerService 还没跟上车（或返回别的歌）：宁可暂未识别，也不借错名字
+  h.advance(20000)
+  h.setState(song('5005', '', ''))
+  await h.service.tick()
+  h.advance(1800)
+  assert.equal(await h.service.tick(), true)
+  assert.match(h.sent[1].payload.content[0].text, /歌名暂未识别/)
+  assert.doesNotMatch(h.sent[1].payload.content[0].text, /窗口认出的歌名/)
+})
+
 test('新曲在最长等待内短暂暂停：恢复后重新稳定再投递一次；超时或一直没起播：放弃不通知；等待语音检查时歌被切走：投递前复核跳过', async () => {
   const h = harness()
   h.service.enable()
