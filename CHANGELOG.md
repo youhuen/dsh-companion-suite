@@ -1,6 +1,6 @@
 # 变更记录 · dsh-companion-suite
 
-本项目遵循语义化版本。**0.2.1（2026-12-31）已发布到公共 npm（`latest=0.2.1`）并在 GitHub Release 附带可选的圣诞装与防误触鼠标盾牌独立附件；实际 registry 元数据、附件与验收结果见 `docs/PUBLISHING.md` §4.6。** 上一个已发布版本是 `0.2.0`（2026-12-30，GitHub Release [`v0.2.0`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.0)）；更早为 `0.1.2`（2026-12-30）、`0.1.1`（2026-12-28）、`0.1.0`（2026-12-27）。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
+本项目遵循语义化版本。**0.2.2（2026-12-31）已发布到公共 npm（`latest=0.2.2`、发布时间 `2026-12-31T13:08:23.361Z`）并创建 GitHub Release [`v0.2.2`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.2)；实际 registry 元数据、隔离验收与本机同步结果见 `docs/PUBLISHING.md` §4.7。** 上一个已发布版本是 `0.2.1`（2026-12-31，含可选的圣诞装与防误触鼠标盾牌独立附件，见 §4.6），更早为 `0.2.0`（2026-12-30）、`0.1.2`（2026-12-30）、`0.1.1`（2026-12-28）、`0.1.0`（2026-12-27）。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
 
 ## [0.2.2] — 2026-12-31 · 陪听换歌更稳、进度卡摘要注入、气泡与最终回复去重
 
@@ -18,6 +18,7 @@
 
 ### 发布状态
 - 版本号：根包与 `plugins/cloudmusic`、`plugins/daily-progress`、`plugins/dfy-voice`、`plugins/whale-memory`、`plugins/whale-town-viewer` 均升为 `0.2.2`；`scripts/verify-pack.mjs` 版本断言同步；README 与各子插件 README 同步。发布元数据与隔离验收记录见 `docs/PUBLISHING.md` §4.7。
+- 2026-12-31 已发布到公共 npm 与 GitHub：`latest=0.2.2`、发布时间 `2026-12-31T13:08:23.361Z`、shasum `9602db9be1c8298102670266777ff2098274c00b`、integrity `sha512-lLFdY344+3S/ws/KKch8zkZOfdcxklodLkqBZ1gtg46foJyZWVqm9+NSHobseoQ5bLZhDqkoHKGZMUes/D3hjw==`；GitHub 发布提交 `8ece3f4fe28d69b15f689c6410488f31f48d528c`、annotated tag `v0.2.2`（`9482a42711c07fc5ae871ab737b2e6d649b9c467`）、Release `v0.2.2`（id `505376855`，非草稿非预发布）。公共 registry 隔离安装与真实启动验收、desktop 副本同步均已通过；详情见 `docs/PUBLISHING.md` §4.7。
 
 ## [0.2.1] — 2026-12-31 · 自动朗读提速（含气泡朗读）、个人自用简介、圣诞装与防误触附件
 
