@@ -2,7 +2,7 @@
 
 `dsh-companion-suite@0.2.1` 是一个面向 **DeepSeek Harness（DSH）** 的整合套件：把桌边对话、网易云音乐陪听、语音桥接与自动朗读、四层记忆宿主桥、鲸镇观景台、工作区共享进度卡，以及可选的桌宠语音静音闸门补丁，整理成**一个可安装、可卸载、可复现的包**。
 
-> **当前状态：`dsh-companion-suite@0.2.1`（2026-12-31）新增自动朗读分句流水线与可选 GPT-SoVITS 预热，并补充个人自用简介；GitHub Release 另附可选的 `@takboo/dsh-coopanion@0.4.27` 圣诞装独立附件（不在 npm tarball 内）。** 本 README 顶部说明以 `0.2.1` 为准，实际发布元数据与隔离验收记录见 [`docs/PUBLISHING.md`](./docs/PUBLISHING.md) §4.6。已发布过的历史版本为 `0.1.0`（2026-12-27）、`0.1.1`（2026-12-28）、`0.1.2`（2026-12-30）、`0.2.0`（2026-12-30）、`0.2.1`（2026-12-31）；npm 上每个已发布版本的 tarball 都是不可变快照；发布后的状态说明只追加到 GitHub `main` 的文档提交，不改写已发布 tag 或 npm 快照。本包发在 [youhuen/dsh-companion-suite](https://github.com/youhuen/dsh-companion-suite)，**不会**发到 jx70、changjiang91、takboo 等原作者账号或原包名下。
+> **当前状态：`dsh-companion-suite@0.2.1`（2026-12-31）新增自动朗读分句流水线与可选 GPT-SoVITS 预热，并补充个人自用简介；GitHub Release 另附可选的 `@takboo/dsh-coopanion@0.4.27` 圣诞装独立附件与防误触鼠标盾牌独立附件（均不在 npm tarball 内）。** 本 README 顶部说明以 `0.2.1` 为准，实际发布元数据与隔离验收记录见 [`docs/PUBLISHING.md`](./docs/PUBLISHING.md) §4.6。已发布过的历史版本为 `0.1.0`（2026-12-27）、`0.1.1`（2026-12-28）、`0.1.2`（2026-12-30）、`0.2.0`（2026-12-30）、`0.2.1`（2026-12-31）；npm 上每个已发布版本的 tarball 都是不可变快照；发布后的状态说明只追加到 GitHub `main` 的文档提交，不改写已发布 tag 或 npm 快照。本包发在 [youhuen/dsh-companion-suite](https://github.com/youhuen/dsh-companion-suite)，**不会**发到 jx70、changjiang91、takboo 等原作者账号或原包名下。
 
 ## 写在前面（个人自用）
 

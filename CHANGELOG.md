@@ -5,7 +5,7 @@
 ## [0.2.1] — 2026-12-31 · 自动朗读提速（含气泡朗读）、个人自用简介、圣诞装与防误触附件
 
 ### 发布状态
-- 版本号：根包与 `plugins/cloudmusic` 子包均升为 `0.2.1`；同步更新 `scripts/verify-pack.mjs` 版本断言、README 顶部「写在前面（个人自用）」与 package 描述。
+- 版本号：根包与 `plugins/cloudmusic`、`plugins/dfy-voice`、`plugins/daily-progress`、`plugins/whale-memory`、`plugins/whale-town-viewer` 子包均升为 `0.2.1`；同步更新 `scripts/verify-pack.mjs` 版本断言、README 顶部「写在前面（个人自用）」与 package 描述。
 - 自动朗读只影响说话/朗读，不改语音输入 ASR；其它行为与 0.2.0 相同。新增 `npm run test:extras`（圣诞装附件自己的测试，不随 npm tarball 分发）。
 - 圣诞装：素材原样取自 [Pal-AI-Lab/Coopanion](https://github.com/Pal-AI-Lab/Coopanion) tag `v0.2.31`（commit `69cf192e01925ef830343c55ac7a77dcc3aee13b`）的 `packages/cortico-world-desktop-pet/web/whale/`，**只是个人自用移植，不是我们原创**；鲸鱼贴图不在 AGPL 授权范围内。附件以 `dsh-coopanion-xmas-outfit-0.2.31.zip` 放在 GitHub Release，**不在 npm tarball 内**；`extras/coopanion-xmas-outfit/apply.mjs` 负责核对 `@takboo/dsh-coopanion@0.4.27` 基线、备份、应用与回滚，测试 3 项通过，并已在本机真实 desktop 包上应用与重启验证女仆/冬装/店员/圣诞装/圣诞装·红鼻子五套显示正常。
 - 防误触附件：`extras/coopanion-mouse-guard/`（独立 zip 放 GitHub Release，**不进 npm tarball**）是仅适用于本机带语音定制层 `@takboo/dsh-coopanion@0.4.27` 副本的可选 AGPL 补丁，给桌宠快捷栏加盾牌按钮；开启后只保留蓝色盾牌可点、其余界面鼠标穿透，状态写入 userData/mouse-guard.json（默认关），支持 `--check/--apply/--revert` 并备份到包内 `.dsh-coopanion-mouse-guard-backup`。已实机核对应用态哈希、持久化开启后只显示盾牌、恢复关闭；完整双向鼠标点击受同时使用鼠标影响未独立闭环，边界见附件 README。
