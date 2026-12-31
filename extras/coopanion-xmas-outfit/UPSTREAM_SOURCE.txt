@@ -1,0 +1,4 @@
+﻿tag=v0.2.31
+commit=69cf192e01925ef830343c55ac7a77dcc3aee13b
+repo=https://github.com/Pal-AI-Lab/Coopanion
+path=packages/cortico-world-desktop-pet/web/whale

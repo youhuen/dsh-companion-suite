@@ -61,6 +61,13 @@ const DEFAULTS = {
     promptText: '',
     // 桌宠按住本地语音输入时提供的静音状态接口；留空关闭轮询
     muteProbeUrl: 'http://127.0.0.1:17897/voice-mute',
+    // 分句流水线：第一块就绪即开播，同时合成下一块；短句可设 streamChunks:false 回退整段
+    streamChunks: true,
+    firstChunkChars: 24,
+    chunkChars: 60,
+    // 插件加载后提前拉起/预热 GPT-SoVITS；通用默认关闭，本机配置里再开启
+    prewarm: false,
+    prewarmDelayMs: 1000,
   },
 }
 
@@ -183,7 +190,7 @@ export function apply(ctx, rawConfig) {
     ctx.effect(() => {
       const auto = createAutoSpeak({ cfg, ensureRvc: ensureService })
       const off = ctx.on('session/event', auto.onSessionEvent)
-      log(`自动朗读已启用（maxChars=${cfg.autoSpeak.maxChars}）`)
+      log(`自动朗读已启用（maxChars=${cfg.autoSpeak.maxChars} streamChunks=${cfg.autoSpeak.streamChunks !== false} prewarm=${cfg.autoSpeak.prewarm === true}）`)
       return () => {
         try {
           off?.()

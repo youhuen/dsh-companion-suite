@@ -36,6 +36,18 @@ export function extractAssistantText(message) {
     .join('\n')
 }
 
+/**
+ * 把桌宠 pet_say 的 script 转成可朗读文本：`【动作】` 是分段+动作标记，
+ * `<动作>` 是行内动作标记；动作本身不发音，只念气泡里的字。
+ * 分段处换成换行，交给分句器在句首断开。
+ */
+export function extractPetSaySpeech(script, maxChars = 1200) {
+  let s = String(script ?? '')
+  if (!s) return ''
+  s = s.replace(/【[^】]*】/g, '\n').replace(/<[^<>]*>/g, '')
+  return cleanForSpeech(s, maxChars)
+}
+
 /** 清洗 Markdown/代码/表情等不适合朗读的内容；超长时保留前段并补一句提示。 */
 export function cleanForSpeech(raw, maxChars = 1200) {
   let t = String(raw ?? '')
@@ -104,6 +116,124 @@ export function cleanForSpeech(raw, maxChars = 1200) {
   return `${cut} 文字太长了，后面的你看屏幕吧，库...`
 }
 
+const SENTENCE_END = new Set(Array.from('。！？!?；;…\n'))
+const CLAUSE_END = new Set(Array.from('，,、：:'))
+const CLOSERS = new Set(Array.from("”’」』）)】》\"'"))
+
+/**
+ * 把清洗后的文本切成朗读句块：先按句子/分句标点切成 clause，再把短句拼到
+ * 上限附近；首批目标短（默认 ≤24 字）以便尽快出声，后续每块 ≤60 字。
+ * 不拆小数/版本号里的 ASCII 点号；超长无标点文本优先在空格处切，最后才硬切。
+ */
+export function splitForSpeech(text, opts = {}) {
+  const t = String(text ?? '').trim()
+  if (!t) return []
+  const firstMax = Math.max(8, Math.floor(Number(opts.firstChunkChars ?? opts.firstMax ?? 24) || 24))
+  const chunkMax = Math.max(firstMax, Math.floor(Number(opts.chunkChars ?? opts.chunkMax ?? 60) || 60))
+
+  // 1) 切成带标点的 clause
+  const chars = Array.from(t)
+  const clauses = []
+  let raw = ''
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i]
+    const prev = chars[i - 1]
+    const next = chars[i + 1]
+    raw += ch
+    let boundary = SENTENCE_END.has(ch) || CLAUSE_END.has(ch)
+    if (ch === '.') boundary = !(prev && /[0-9]/.test(prev)) && (next === undefined || /\s/.test(next))
+    if (boundary) {
+      while (i + 1 < chars.length) {
+        const n = chars[i + 1]
+        if (!(SENTENCE_END.has(n) || CLAUSE_END.has(n) || n === '.' || CLOSERS.has(n))) break
+        i += 1
+        raw += chars[i]
+      }
+      const s = raw.trim()
+      if (s) clauses.push(s)
+      raw = ''
+    }
+  }
+  const tail = raw.trim()
+  if (tail) clauses.push(tail)
+
+  // 2) 按首次/后续上限装箱
+  const chunks = []
+  let buf = ''
+  let bufLen = 0
+  const limit = () => (chunks.length === 0 ? firstMax : chunkMax)
+  const flush = () => {
+    const s = buf.trim()
+    if (s) chunks.push(s)
+    buf = ''
+    bufLen = 0
+  }
+  const append = (s) => {
+    if (!s) return
+    const needSpace = buf && /[A-Za-z0-9.,!?;:)'"”’]$/.test(buf) && /^[A-Za-z0-9("'“‘]/.test(s)
+    if (needSpace) {
+      buf += ' '
+      bufLen += 1
+    }
+    buf += s
+    bufLen += Array.from(s).length
+  }
+  for (const clause of clauses) {
+    let rest = clause
+    while (rest) {
+      const restCps = Array.from(rest)
+      const restLen = restCps.length
+      const lim = limit()
+      if (bufLen === 0 && restLen > lim) {
+        let cut = lim
+        if (/[A-Za-z0-9]$/.test(restCps[lim - 1] || '') && /^[A-Za-z0-9]/.test(restCps[lim] || '')) {
+          for (let k = lim - 1; k >= Math.floor(lim * 0.5); k--) {
+            if (/\s/.test(restCps[k])) {
+              cut = k
+              break
+            }
+          }
+        }
+        let head = restCps.slice(0, cut).join('').trimEnd()
+        if (!head) {
+          cut = lim
+          head = restCps.slice(0, cut).join('')
+        }
+        rest = restCps.slice(cut).join('').trimStart()
+        buf = head
+        bufLen = Array.from(head).length
+        flush()
+        continue
+      }
+      if (bufLen + restLen <= lim) {
+        append(rest)
+        rest = ''
+        break
+      }
+      if (bufLen > 0) {
+        const minChunk = Math.min(8, Math.floor(lim / 2))
+        if (bufLen < minChunk) {
+          // 过短的句尾（如只有“好。”）与下一句开头合并，避免碎片块
+          const need = lim - bufLen
+          const take = Math.min(need, restLen)
+          append(restCps.slice(0, take).join(''))
+          rest = restCps.slice(take).join('').trimStart()
+          flush()
+          continue
+        }
+        flush()
+        continue
+      }
+      // 理论上走不到：bufLen===0 且 restLen>lim 已在上面处理
+      buf = rest
+      bufLen = restLen
+      rest = ''
+    }
+  }
+  flush()
+  return chunks
+}
+
 function isRootSessionHeader(header) {
   if (!header) return false
   if (header.origin) return false
@@ -120,8 +250,9 @@ function preview(text, n = 60) {
  * @param {object} opts
  * @param {object} opts.cfg 完整插件配置（已合并默认值）
  * @param {() => Promise<any>} opts.ensureRvc 复用主插件里 YuVoice 的自动拉起
+ * @param {object} [opts.deps] 仅测试用的依赖注入：synthesize / playFile / ensureTts
  */
-export function createAutoSpeak({ cfg, ensureRvc }) {
+export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
   const acfg = cfg.autoSpeak || {}
   const baseOut = acfg.outDir || path.join(cfg.outDir, 'auto-voice')
   const outDir = baseOut
@@ -130,6 +261,9 @@ export function createAutoSpeak({ cfg, ensureRvc }) {
   const rvcBase = String(cfg.serviceUrl || 'http://127.0.0.1:7801').replace(/\/+$/, '')
   const maxChars = Number(acfg.maxChars || 1200)
   const ttsLogDir = acfg.ttsLogDir || path.join(cfg.outDir, 'tts-logs')
+  const streamChunks = acfg.streamChunks !== false
+  const firstChunkChars = Math.max(8, Math.floor(Number(acfg.firstChunkChars || 24)))
+  const chunkChars = Math.max(firstChunkChars, Math.floor(Number(acfg.chunkChars || 60)))
 
   try {
     fs.mkdirSync(outDir, { recursive: true })
@@ -161,8 +295,15 @@ export function createAutoSpeak({ cfg, ensureRvc }) {
   let ttsStarting = null
   let activePlay = null
   let activeSynthAbort = null
+  let prewarmTimer = null
   const queue = []
   const pendingBySession = new Map()
+  // 桌宠气泡（pet_say）也自动朗读：工具调用时只记下脚本，等对应成功结果回来才入队，
+  // 防止桌宠窗口没开/调用失败时凭空念出没弹出的气泡。
+  const pendingPetSay = new Map()
+  const doEnsureTts = (signal) => (deps.ensureTts ? deps.ensureTts(signal) : ensureTts(signal))
+  const doSynthesize = (text, signal, meta) => (deps.synthesize ? deps.synthesize(text, signal, meta) : synthesize(text, signal, meta))
+  const doPlayFile = (file) => (deps.playFile ? deps.playFile(file) : playFile(file))
 
   // ------------------------------------------------------------ GPT-SoVITS 自启
   const ttsHealthy = async (signal) => {
@@ -232,7 +373,7 @@ export function createAutoSpeak({ cfg, ensureRvc }) {
   }
 
   // ------------------------------------------------------------ 合成
-  const synthesize = async (text, signal) => {
+  const synthesize = async (text, signal, meta = {}) => {
     await ensureTts(signal)
     if (signal?.aborted) throw new Error('aborted')
     let rvcReady = true
@@ -270,7 +411,10 @@ export function createAutoSpeak({ cfg, ensureRvc }) {
     const raw = Buffer.from(await r.arrayBuffer())
     if (raw.length < 1000 || raw.subarray(0, 4).toString('ascii') !== 'RIFF') throw new Error(`TTS 返回异常（${raw.length} bytes）`)
     const t1 = Date.now()
-    const name = `auto-${stamp()}-${Math.random().toString(36).slice(2, 6)}`
+    const chunkIndex = Math.max(1, Number(meta.index) || 1)
+    const chunkTotal = Math.max(1, Number(meta.total) || 1)
+    const chunkTag = `p${String(chunkIndex).padStart(2, '0')}`
+    const name = `auto-${stamp()}-${Math.random().toString(36).slice(2, 6)}-${chunkTag}`
     const rawPath = path.join(outDir, `${name}-raw.wav`)
     const outPath = path.join(outDir, `${name}-yu01.wav`)
     await fsp.writeFile(rawPath, raw)
@@ -303,7 +447,7 @@ export function createAutoSpeak({ cfg, ensureRvc }) {
       }
     }
     await fsp.writeFile(outPath, finalBuf)
-    alog(`合成完成 tts=${t1 - t0}ms rvc=${Date.now() - t1}ms rvcOk=${rvcOk} bytes=${finalBuf.length} file=${path.basename(outPath)}`)
+    alog(`合成完成 tts=${t1 - t0}ms rvc=${Date.now() - t1}ms rvcOk=${rvcOk} bytes=${finalBuf.length} file=${path.basename(outPath)} chunk=${chunkIndex}/${chunkTotal}`)
     return { file: outPath, ms: Date.now() - t0, rvcOk }
   }
 
@@ -361,29 +505,130 @@ export function createAutoSpeak({ cfg, ensureRvc }) {
       }
     })
 
+  // 测试注入的 playFile 也接入 activePlay 取消机制（interrupt/dispose 能立即打断）
+  const playOne = async (file) => {
+    if (!deps.playFile) return playFile(file)
+    let cancel = null
+    const cancelled = new Promise((resolve) => {
+      cancel = () => resolve({ ok: false, cancelled: true })
+    })
+    const entry = { child: null, cancelled: false, cancel }
+    activePlay = entry
+    try {
+      return await Promise.race([Promise.resolve().then(() => doPlayFile(file)), cancelled])
+    } finally {
+      if (activePlay === entry) activePlay = null
+    }
+  }
+
   const speakItem = async (item) => {
     const abortCtrl = new AbortController()
     activeSynthAbort = abortCtrl
+    const label = `session=${item.sessionId} turn=${item.turn}`
+    const sig = abortCtrl.signal
+    const isCancelled = () => disposed || muted || sig.aborted || item.generation !== generation
+    const parts = streamChunks ? splitForSpeech(item.text, { firstChunkChars, chunkChars }) : [item.text]
+    const chunks = parts.length ? parts : [item.text]
+    const total = chunks.length
+
+    alog(`开始合成 ${label} chars=${Array.from(item.text).length}`)
+
+    // 每块一个 gate：合成生产者按顺序逐块合成，播放消费者按顺序立刻播放；
+    // 上一块播放期间下一块已在后台合成，第一块就绪即开播（边说边合成）。
+    const gates = chunks.map(() => {
+      let resolve
+      const promise = new Promise((r) => { resolve = r })
+      return { promise, resolve }
+    })
+    let cancelLogged = false
+    const logCancelled = () => {
+      if (cancelLogged) return
+      cancelLogged = true
+      alog(`合成已取消 ${label}`)
+    }
+    let lastError = ''
+    const synthTask = (async () => {
+      for (let i = 0; i < total; i++) {
+        if (isCancelled()) {
+          for (let j = i; j < total; j++) gates[j].resolve({ cancelled: true })
+          logCancelled()
+          break
+        }
+        alog(`分句开始合成 ${label} chunk=${i + 1}/${total} chars=${Array.from(chunks[i]).length}`)
+        try {
+          const res = await doSynthesize(chunks[i], sig, { index: i + 1, total })
+          if (isCancelled()) {
+            gates[i].resolve({ cancelled: true })
+            for (let j = i + 1; j < total; j++) gates[j].resolve({ cancelled: true })
+            logCancelled()
+            break
+          }
+          gates[i].resolve({ res })
+        } catch (e) {
+          if (sig.aborted || disposed || item.generation !== generation) {
+            alog(`分句合成已取消 ${label} chunk=${i + 1}/${total}`)
+            gates[i].resolve({ cancelled: true })
+            for (let j = i + 1; j < total; j++) gates[j].resolve({ cancelled: true })
+            logCancelled()
+            break
+          }
+          alog(`分句合成失败 ${label} chunk=${i + 1}/${total}：${e?.message ?? e}`)
+          lastError = e?.message ?? String(e)
+          gates[i].resolve({ failed: true })
+        }
+      }
+    })()
+
+    let firstPlayStarted = false
+    let playedAny = false
+    let interrupted = false
     try {
-      alog(`开始合成 session=${item.sessionId} turn=${item.turn} chars=${Array.from(item.text).length}`)
-      let res
-      try {
-        res = await synthesize(item.text, abortCtrl.signal)
-      } catch (e) {
-        if (abortCtrl.signal.aborted || item.generation !== generation) alog(`合成已取消 session=${item.sessionId} turn=${item.turn}`)
-        else alog(`合成失败 session=${item.sessionId} turn=${item.turn}：${e?.message ?? e}`)
-        return
+      for (let i = 0; i < total; i++) {
+        const gate = await gates[i].promise
+        if (isCancelled() || gate.cancelled) {
+          logCancelled()
+          interrupted = true
+          break
+        }
+        if (gate.failed || !gate.res) continue
+        if (disposed || muted || sig.aborted || item.generation !== generation) {
+          alog(`旧回复不播放 ${label}`)
+          logCancelled()
+          interrupted = true
+          break
+        }
+        const res = gate.res
+        if (!firstPlayStarted) {
+          alog(`播放开始 ${label} file=${path.basename(res.file)}`)
+          firstPlayStarted = true
+          const firstMs = item.capturedAt ? Date.now() - item.capturedAt : 0
+          alog(`分句播放开始 ${label} chunk=${i + 1}/${total} file=${path.basename(res.file)}`)
+          alog(`首声延迟 ${label} ms=${firstMs} chunk=${i + 1}/${total}`)
+        } else {
+          alog(`分句播放开始 ${label} chunk=${i + 1}/${total} file=${path.basename(res.file)}`)
+        }
+        let p
+        try {
+          p = await playOne(res.file)
+        } catch (e) {
+          p = { ok: false, cancelled: false, error: e?.message ?? String(e) }
+        }
+        if (p.cancelled) {
+          alog(`播放被打断 ${label}`)
+          interrupted = true
+          break
+        }
+        if (p.ok) {
+          playedAny = true
+          alog(`分句播放结束 ${label} chunk=${i + 1}/${total} exit=0`)
+        } else {
+          alog(`分句播放失败 ${label} chunk=${i + 1}/${total}：exit=${p.code ?? '?'} ${p.error ?? p.signal ?? ''}`)
+        }
       }
-      if (disposed || muted || abortCtrl.signal.aborted || item.generation !== generation) {
-        alog(`旧回复不播放 session=${item.sessionId} turn=${item.turn}`)
-        return
-      }
-      alog(`播放开始 session=${item.sessionId} turn=${item.turn} file=${path.basename(res.file)}`)
-      const p = await playFile(res.file)
-      if (p.cancelled) alog(`播放被打断 session=${item.sessionId} turn=${item.turn}`)
-      else if (p.ok) alog(`播放结束 exit=0 session=${item.sessionId} turn=${item.turn}`)
-      else alog(`播放失败 session=${item.sessionId} turn=${item.turn}：exit=${p.code ?? '?'} ${p.error ?? p.signal ?? ''}`)
+      if (!interrupted && playedAny) alog(`播放结束 exit=0 ${label} chunks=${total}`)
+      if (!interrupted && !playedAny && lastError) alog(`合成失败 ${label}：${lastError}`)
     } finally {
+      await synthTask.catch(() => {})
       if (activeSynthAbort === abortCtrl) activeSynthAbort = null
     }
   }
@@ -459,6 +704,21 @@ export function createAutoSpeak({ cfg, ensureRvc }) {
   muteTimer?.unref?.()
   if (muteProbeUrl) void pollMute()
 
+  // 可选：插件加载后提前拉起/焐热 GPT-SoVITS，避免第一条（或重启后首条）回复等冷启动。
+  if (acfg.prewarm && !disposed) {
+    const delay = Math.max(0, Number(acfg.prewarmDelayMs ?? 1000))
+    prewarmTimer = setTimeout(() => {
+      prewarmTimer = null
+      if (disposed || acfg.enabled === false) return
+      alog('SYS 预热 GPT-SoVITS…')
+      Promise.resolve()
+        .then(() => doEnsureTts())
+        .then(() => alog('SYS 预热完成 GPT-SoVITS'))
+        .catch((e) => alog(`SYS 预热失败：${e?.message ?? e}`))
+    }, delay)
+    prewarmTimer.unref?.()
+  }
+
   const onSessionEvent = (session, event) => {
     if (disposed || !session || !event) return
     try {
@@ -466,11 +726,55 @@ export function createAutoSpeak({ cfg, ensureRvc }) {
       const sid = session.id
       if (event.type === 'user/message') {
         pendingBySession.delete(sid)
+        pendingPetSay.clear()
         interrupt('用户发了新消息')
         return
       }
       if (event.type === 'turn/start') {
         pendingBySession.delete(sid)
+        pendingPetSay.clear()
+        return
+      }
+      if (event.type === 'tool/call') {
+        if (event.data?.name !== 'pet_say') return
+        const callId = event.data?.callId
+        let args = event.data?.arguments
+        if (typeof args === 'string') {
+          try {
+            args = JSON.parse(args)
+          } catch {
+            args = null
+          }
+        }
+        const script = args && typeof args.script === 'string' ? args.script : ''
+        const text = extractPetSaySpeech(script, maxChars)
+        if (callId && text) {
+          pendingPetSay.set(callId, { sessionId: sid, turn: event.data?.turn, text })
+          alog(`捕获气泡说话请求 session=${sid} turn=${event.data?.turn} callId=${callId} preview=${preview(text)}`)
+        }
+        return
+      }
+      if (event.type === 'tool/result') {
+        const msg = event.data?.message
+        const callId = msg?.toolCallId || event.data?.callId
+        if (!callId || !pendingPetSay.has(callId)) return
+        const entry = pendingPetSay.get(callId)
+        pendingPetSay.delete(callId)
+        const resultText = extractAssistantText(msg)
+        const delivered = !!msg && msg.isError !== true && resultText.includes('桌宠气泡已安排')
+        if (!delivered || entry.sessionId !== sid || !entry.text) {
+          alog(`气泡没有成功发出，跳过朗读 session=${sid} callId=${callId}`)
+          return
+        }
+        if (muted) {
+          alog(`按住语音输入中，跳过气泡朗读 session=${sid} callId=${callId}`)
+          return
+        }
+        const capturedAt = Date.now()
+        alog(`捕获气泡朗读 session=${sid} turn=${entry.turn} callId=${callId} preview=${preview(entry.text)}`)
+        queue.push({ sessionId: sid, turn: entry.turn, text: entry.text, generation, capturedAt })
+        alog(`入队气泡朗读 session=${sid} callId=${callId} 队列长度=${queue.length}`)
+        pump()
         return
       }
       if (event.type === 'assistant/message') {
@@ -500,8 +804,9 @@ export function createAutoSpeak({ cfg, ensureRvc }) {
           alog(`按住语音输入中，跳过朗读 session=${sid} turn=${turn}`)
           return
         }
+        const capturedAt = Date.now()
         alog(`捕获最终回复 session=${sid} turn=${turn} preview=${preview(entry.text)}`)
-        queue.push({ sessionId: sid, turn, text: entry.text, generation })
+        queue.push({ sessionId: sid, turn, text: entry.text, generation, capturedAt })
         alog(`入队 session=${sid} turn=${turn} 队列长度=${queue.length}`)
         pump()
       }
@@ -515,8 +820,10 @@ export function createAutoSpeak({ cfg, ensureRvc }) {
     disposed = true
     generation += 1
     if (muteTimer) clearInterval(muteTimer)
-    queue.length = 0
-    pendingBySession.clear()
+    if (prewarmTimer) clearTimeout(prewarmTimer)
+        queue.length = 0
+        pendingBySession.clear()
+        pendingPetSay.clear()
     try {
       activeSynthAbort?.abort()
     } catch {

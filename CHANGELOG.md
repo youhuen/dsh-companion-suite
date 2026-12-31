@@ -1,6 +1,22 @@
 # 变更记录 · dsh-companion-suite
 
-本项目遵循语义化版本。**0.2.0（2026-12-30）已发布到公共 npm（`latest=0.2.0`），GitHub Release [`v0.2.0`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.0) 已创建；实际 registry 发布与验收结果见 `docs/PUBLISHING.md` §4.5。** 上一个已发布版本是 `0.1.2`（2026-12-30 发布到公共 npm）；0.1.1 已于 2026-12-28 发布（公开 GitHub 仓库 https://github.com/youhuen/dsh-companion-suite 的发布提交 `00af5f1` 与 tag `v0.1.1` 已推送）；0.1.0 已于 2026-12-27 发布。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
+本项目遵循语义化版本。**0.2.1（2026-12-31）已发布到公共 npm（`latest=0.2.1`）并在 GitHub Release 附带可选的圣诞装与防误触鼠标盾牌独立附件；实际 registry 元数据、附件与验收结果见 `docs/PUBLISHING.md` §4.6。** 上一个已发布版本是 `0.2.0`（2026-12-30，GitHub Release [`v0.2.0`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.0)）；更早为 `0.1.2`（2026-12-30）、`0.1.1`（2026-12-28）、`0.1.0`（2026-12-27）。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
+
+## [0.2.1] — 2026-12-31 · 自动朗读提速（含气泡朗读）、个人自用简介、圣诞装与防误触附件
+
+### 发布状态
+- 版本号：根包与 `plugins/cloudmusic` 子包均升为 `0.2.1`；同步更新 `scripts/verify-pack.mjs` 版本断言、README 顶部「写在前面（个人自用）」与 package 描述。
+- 自动朗读只影响说话/朗读，不改语音输入 ASR；其它行为与 0.2.0 相同。新增 `npm run test:extras`（圣诞装附件自己的测试，不随 npm tarball 分发）。
+- 圣诞装：素材原样取自 [Pal-AI-Lab/Coopanion](https://github.com/Pal-AI-Lab/Coopanion) tag `v0.2.31`（commit `69cf192e01925ef830343c55ac7a77dcc3aee13b`）的 `packages/cortico-world-desktop-pet/web/whale/`，**只是个人自用移植，不是我们原创**；鲸鱼贴图不在 AGPL 授权范围内。附件以 `dsh-coopanion-xmas-outfit-0.2.31.zip` 放在 GitHub Release，**不在 npm tarball 内**；`extras/coopanion-xmas-outfit/apply.mjs` 负责核对 `@takboo/dsh-coopanion@0.4.27` 基线、备份、应用与回滚，测试 3 项通过，并已在本机真实 desktop 包上应用与重启验证女仆/冬装/店员/圣诞装/圣诞装·红鼻子五套显示正常。
+- 防误触附件：`extras/coopanion-mouse-guard/`（独立 zip 放 GitHub Release，**不进 npm tarball**）是仅适用于本机带语音定制层 `@takboo/dsh-coopanion@0.4.27` 副本的可选 AGPL 补丁，给桌宠快捷栏加盾牌按钮；开启后只保留蓝色盾牌可点、其余界面鼠标穿透，状态写入 userData/mouse-guard.json（默认关），支持 `--check/--apply/--revert` 并备份到包内 `.dsh-coopanion-mouse-guard-backup`。已实机核对应用态哈希、持久化开启后只显示盾牌、恢复关闭；完整双向鼠标点击受同时使用鼠标影响未独立闭环，边界见附件 README。
+
+### 性能优化 · `plugins/dfy-voice`
+- 自动朗读（只影响“说话/朗读”，不改语音输入 ASR）新增分句流水线：`splitForSpeech()` 在 `cleanForSpeech()` 后按句子/分句标点切块（首批目标 ≤24 字、后续每块 ≤60 字，过短句尾与后句合并、不拆小数/版本号、超长英文按空格切），每块仍走 GPT-SoVITS 底声 + YuVoice RVC yu01 并生成带块序号的 WAV。第一块就绪立即用 `SoundPlayer` 开播，同时后台按顺序合成下一块，不再等整条回复全部合成完才出声。
+- 先前的首声等待来自整段一次合成（实测 400–1000 字回复需 13.8～26.7 秒）以及 GPT-SoVITS 懒启动冷启动（约 25.7 秒）；本次新增可选 `autoSpeak.prewarm`（套件通用默认 `false`，本机 desktop 配置显式开启）：插件加载约 1 秒后在后台预热/拉起 GPT-SoVITS，把冷启动移到对话之前。
+- 新增 `autoSpeak.streamChunks`（默认 `true`，设 `false` 可回退整段模式）、`firstChunkChars`（24）、`chunkChars`（60）、`prewarm`（false）、`prewarmDelayMs`（1000）配置；日志保留既有行并新增 `分句开始合成 / 分句播放开始 / 分句播放结束 / 首声延迟` 便于对比实测。
+- 桌宠气泡也自动朗读：插件监听 `tool/call` 的 `pet_say`，等对应 `tool/result` 确认“桌宠气泡已安排”后才把 `script` 去掉 `【动作】` 分段/`<动作>` 行内标记，按同一清洗、分句流水线与打断规则入队；工具失败、桌宠窗口不可见或调用已被新消息打断时不朗读，避免凭空念出没弹出的气泡。新增导出 `extractPetSaySpeech()`。
+- 打断/静音语义保持：用户新消息、桌宠按住语音（`muteProbeUrl` 返回 `muted:true`）或插件卸载会中止当前 TTS/RVC 请求、取消当前播放、丢弃剩余未合成块且不再启动后续块；单块合成失败只跳过该块，其余块继续；短回复（如 `收到啦。`）仍是单块单次合成与播放。
+- 新增 `test/autospeak.test.mjs`：覆盖分句（空文本/短回复/长文本首块与上限/小数/英文/过短句合并）、流水线并行（第一块开播早于第二块合成完成、顺序播完、日志含首声延迟）、单块回退、打断正在播放并中止后续、卸载中止合成、单块失败跳过、预热开关与提前卸载，以及 `extractPetSaySpeech()` 动作标记清洗与 `pet_say` 成功/失败/被新消息打断三种气泡朗读路径；根测试 67/67（autospeak 10 项）与 `extras` 圣诞装测试 3/3 全部通过，`verify:pack` 与 `verify:licenses` 通过。
 
 ## [0.2.0] — 2026-12-30（已发布）
 

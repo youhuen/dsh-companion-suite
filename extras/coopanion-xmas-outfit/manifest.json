@@ -1,0 +1,662 @@
+[
+    {
+        "path":  "figure.js",
+        "bytes":  57393,
+        "sha256":  "5da37dedae40e22b0e823dff3f09b340f044d3908c0d8309bdba957b3e5c480e"
+    },
+    {
+        "path":  "figure.json",
+        "bytes":  23061,
+        "sha256":  "12ea37bdf3d14426995559f9129e1988285f94f85c22d59153bf3a453a44cfb7"
+    },
+    {
+        "path":  "model.json",
+        "bytes":  31761,
+        "sha256":  "b5ef7ab02d2268ec03ba186e73831cfbd31f1d4d2032038310c59c146ec01a66"
+    },
+    {
+        "path":  "outfits/xmas/candy/antler_far.png",
+        "bytes":  53388,
+        "sha256":  "67fb2fa4b57bd82da30f8fa7bbd9fe66740ee52e07e0dad6185febc2aabd2bb0"
+    },
+    {
+        "path":  "outfits/xmas/candy/antler_near.png",
+        "bytes":  53311,
+        "sha256":  "a7f1df47fc1bcefe9f4fe9cc2e136c7eee0a90cb1657be01c10c09b2db35cd5a"
+    },
+    {
+        "path":  "outfits/xmas/candy/arm_far.png",
+        "bytes":  30341,
+        "sha256":  "b4c36e35dabb9f04c9f95351626c85eb75a9607b560447a5e64e3fff9a0769dc"
+    },
+    {
+        "path":  "outfits/xmas/candy/arm_far_end_front.png",
+        "bytes":  17208,
+        "sha256":  "e5aaa03d7b5632dd0b4dab261f53fc8886351cfe266bd91c5a72fb530a187d1c"
+    },
+    {
+        "path":  "outfits/xmas/candy/arm_near.png",
+        "bytes":  38008,
+        "sha256":  "3da2dded9669de8ef68e7c4e3fbfddbab39a7ce946fcdabb0d0ddc8680b80bb6"
+    },
+    {
+        "path":  "outfits/xmas/candy/cloak.png",
+        "bytes":  163581,
+        "sha256":  "17cadf39c400de898e5977b594a880d96ef27874a9c001c02cb5e376f71b25fb"
+    },
+    {
+        "path":  "outfits/xmas/candy/cloak_shoulder_cover.png",
+        "bytes":  17034,
+        "sha256":  "d03ed41226f72d6676612d25e0095aab94f8e0a38bf35923d0dc546753b17f80"
+    },
+    {
+        "path":  "outfits/xmas/candy/hood_back.png",
+        "bytes":  67228,
+        "sha256":  "3828a912b163b74959efe2c16432f289cef47606ce678263309a85f46042a135"
+    },
+    {
+        "path":  "outfits/xmas/candy/hood_fin_far.png",
+        "bytes":  10839,
+        "sha256":  "4d1df26bce603fd8f18a0168b1a92527e08cce81ff77783a493f4f2ccc17cdf9"
+    },
+    {
+        "path":  "outfits/xmas/candy/hood_fin_near.png",
+        "bytes":  16677,
+        "sha256":  "c90aaded31a4f648ec845ce91e07ff3ab35392ee4a6091a7f117964770f3cb57"
+    },
+    {
+        "path":  "outfits/xmas/candy/hood_front.png",
+        "bytes":  97277,
+        "sha256":  "42e3e3a41f79d3824bb5d55d5fb81661ea43f5e14a7b8ab24b1c5fa1d907cecb"
+    },
+    {
+        "path":  "outfits/xmas/candy/hood_lining.png",
+        "bytes":  33221,
+        "sha256":  "8f8c10f727d2e110452b09c57b41fb90c19c25a67e559de017198838d50125e1"
+    },
+    {
+        "path":  "outfits/xmas/candy/hood_tie_far.png",
+        "bytes":  14504,
+        "sha256":  "544ee9db480097aa530d746da0b4458d04e1d04f7745fc4e9c4367ea79e37db0"
+    },
+    {
+        "path":  "outfits/xmas/candy/hood_tie_near.png",
+        "bytes":  15141,
+        "sha256":  "84d1e886e8818469e0489a0e4e1703f24ca727d46fa95ab19638fd3717391e20"
+    },
+    {
+        "path":  "outfits/xmas/candy/leg_back.png",
+        "bytes":  50917,
+        "sha256":  "150ee362f5d92feebce4133e336131de10320b18f626e132345e77b1ec1bb244"
+    },
+    {
+        "path":  "outfits/xmas/candy/leg_front.png",
+        "bytes":  49258,
+        "sha256":  "607069e06f6f51940938c3b53ccab9b7a54ac4a2d6a8b41ad0944276972d6bcf"
+    },
+    {
+        "path":  "outfits/xmas/candy/scarf_neck.png",
+        "bytes":  46325,
+        "sha256":  "ea3e7d25410f477d795124c8290b6bf3d09d3ce1f45fc96a76a90f5160e173f9"
+    },
+    {
+        "path":  "outfits/xmas/candy/scarf_tail_back.png",
+        "bytes":  17365,
+        "sha256":  "7c0d4c0806a16a0dbe69c86d19acd25d805868fe822feb5fc6c14a946949a74d"
+    },
+    {
+        "path":  "outfits/xmas/candy/scarf_tail_front.png",
+        "bytes":  34049,
+        "sha256":  "760e7413aabdd18b31c3a1c7257cc860023194eef54429fa89b959ae430b24e9"
+    },
+    {
+        "path":  "outfits/xmas/candy/skirt.png",
+        "bytes":  100370,
+        "sha256":  "188ebb922be8d610c923685ec8fee003e12a45f0919056420a14ae7809683a57"
+    },
+    {
+        "path":  "outfits/xmas/candy/skirt_sit.png",
+        "bytes":  139715,
+        "sha256":  "400a1a12de32bd552517f8ed53770500b7bc91d6e09de0257093db805506150a"
+    },
+    {
+        "path":  "outfits/xmas/classic/antler_far.png",
+        "bytes":  53388,
+        "sha256":  "67fb2fa4b57bd82da30f8fa7bbd9fe66740ee52e07e0dad6185febc2aabd2bb0"
+    },
+    {
+        "path":  "outfits/xmas/classic/antler_near.png",
+        "bytes":  53311,
+        "sha256":  "a7f1df47fc1bcefe9f4fe9cc2e136c7eee0a90cb1657be01c10c09b2db35cd5a"
+    },
+    {
+        "path":  "outfits/xmas/classic/arm_far.png",
+        "bytes":  29643,
+        "sha256":  "2d22a743153b81d15a087f700fe4014a1233454891c73f5a940f3ce61bc8f5a6"
+    },
+    {
+        "path":  "outfits/xmas/classic/arm_far_end_front.png",
+        "bytes":  17321,
+        "sha256":  "8a8588ec47130d89e94799a6a7817b3a5e372daba3ba7d3684455282428543c2"
+    },
+    {
+        "path":  "outfits/xmas/classic/arm_near.png",
+        "bytes":  36903,
+        "sha256":  "b8e2d9ce8d7358af1ddc0df8dd50a3a6c9cc9702c8c8d8f5215e0d6a1f074814"
+    },
+    {
+        "path":  "outfits/xmas/classic/cloak.png",
+        "bytes":  166010,
+        "sha256":  "a95a8191b4456f5495177b0975543ab046ca91847eef74f0aa7c1ac3ba2a1f4a"
+    },
+    {
+        "path":  "outfits/xmas/classic/cloak_shoulder_cover.png",
+        "bytes":  17281,
+        "sha256":  "68c5c11709afb0611f884e5c4cbf551aee2222887d6b471008b9c862f6ae66f0"
+    },
+    {
+        "path":  "outfits/xmas/classic/hood_back.png",
+        "bytes":  65370,
+        "sha256":  "97a0619954aa7d5a3ba5aa873bba3b7b77b8e9b9a546b809b15c792b0c2db0ae"
+    },
+    {
+        "path":  "outfits/xmas/classic/hood_fin_far.png",
+        "bytes":  9912,
+        "sha256":  "f9e12a86c43255dbe99efe05699130bbb63498e255df666cadf43f10a0959f89"
+    },
+    {
+        "path":  "outfits/xmas/classic/hood_fin_near.png",
+        "bytes":  15306,
+        "sha256":  "a53dce153eb772d3e36dcf69e96b95a9dd1f3121867f4dfe4aa463bb591b4311"
+    },
+    {
+        "path":  "outfits/xmas/classic/hood_front.png",
+        "bytes":  90205,
+        "sha256":  "54f0c19f84be3410a2fc807da92a49a52eafdc8354cb72bdd3a82f068807bdbc"
+    },
+    {
+        "path":  "outfits/xmas/classic/hood_lining.png",
+        "bytes":  28009,
+        "sha256":  "9f75a08261536c4db9381eb72aee89660d431abc964bc822f6e397e9dde33773"
+    },
+    {
+        "path":  "outfits/xmas/classic/hood_tie_far.png",
+        "bytes":  13368,
+        "sha256":  "469bd926153754f587f0e6b524e2c8aea70301de360d4215cbce79fd7e84f252"
+    },
+    {
+        "path":  "outfits/xmas/classic/hood_tie_near.png",
+        "bytes":  13825,
+        "sha256":  "d9047957da5ee99ea00949a0d53747d1a26363c231382d1d8907d8c94ff07ef5"
+    },
+    {
+        "path":  "outfits/xmas/classic/leg_back.png",
+        "bytes":  48889,
+        "sha256":  "b51686120d3dca90411d90e707de90fdf6dc98f52b9a58161a0cbcd9b2cafd02"
+    },
+    {
+        "path":  "outfits/xmas/classic/leg_front.png",
+        "bytes":  47439,
+        "sha256":  "78b3405822377975f8954dbfc38ce630ff314123e68f17d780b1c654e615e27d"
+    },
+    {
+        "path":  "outfits/xmas/classic/scarf_neck.png",
+        "bytes":  49889,
+        "sha256":  "b5d255f5a55d93e55ff2fde4f12cdee04b67cb97635a7560fab7db29cab56b94"
+    },
+    {
+        "path":  "outfits/xmas/classic/scarf_tail_back.png",
+        "bytes":  21259,
+        "sha256":  "213a41ca2060091f833d0579fa76e313f7b563b2eee594daf19461d31d1526f8"
+    },
+    {
+        "path":  "outfits/xmas/classic/scarf_tail_front.png",
+        "bytes":  40720,
+        "sha256":  "d27ff41720d616f4c1d13288a5f74b0263a8b87f2a8c69629d59abbe1303d10c"
+    },
+    {
+        "path":  "outfits/xmas/classic/skirt.png",
+        "bytes":  101920,
+        "sha256":  "14c2e7a2fb1307467bb4b2864ee8a54f1ef7ff5db129318a00ef408a269194e6"
+    },
+    {
+        "path":  "outfits/xmas/classic/skirt_sit.png",
+        "bytes":  137448,
+        "sha256":  "72016561769ad888d03d0a067f60efcb879d89093e24bc86ef5992682fc2d062"
+    },
+    {
+        "path":  "outfits/xmas/eve/antler_far.png",
+        "bytes":  52332,
+        "sha256":  "e3b25cbc6bca32ec5b3e714a85866af59c1776b27325690545f8f588bf84d158"
+    },
+    {
+        "path":  "outfits/xmas/eve/antler_near.png",
+        "bytes":  52643,
+        "sha256":  "82f02606ca037faff402394508efae338128c030e7d62d08b49500ac3efcb972"
+    },
+    {
+        "path":  "outfits/xmas/eve/arm_far.png",
+        "bytes":  28909,
+        "sha256":  "61609eb5d28547db46fdf7e03238a3d52b32250eb4f43bda9f366c13148bcd71"
+    },
+    {
+        "path":  "outfits/xmas/eve/arm_far_end_front.png",
+        "bytes":  17075,
+        "sha256":  "e1b1695bb09af471eb40808d85ef6647d53de5d432fc136ea9f03b261c190334"
+    },
+    {
+        "path":  "outfits/xmas/eve/arm_near.png",
+        "bytes":  36395,
+        "sha256":  "a9646682691bec692b67bbb91d71e8f1f43ed96f8b6641dc96567e0ed8d0f1ce"
+    },
+    {
+        "path":  "outfits/xmas/eve/cloak.png",
+        "bytes":  158786,
+        "sha256":  "22a4d719a9f14a3fa0f9d2478bbdade012e2025f023a025831f0f0c3a303587f"
+    },
+    {
+        "path":  "outfits/xmas/eve/cloak_shoulder_cover.png",
+        "bytes":  17034,
+        "sha256":  "d03ed41226f72d6676612d25e0095aab94f8e0a38bf35923d0dc546753b17f80"
+    },
+    {
+        "path":  "outfits/xmas/eve/hood_back.png",
+        "bytes":  53522,
+        "sha256":  "0d1a11b94f4481c3f86d37ebdb28c2d95ef0ff4d327456bf56170df65b1b1c11"
+    },
+    {
+        "path":  "outfits/xmas/eve/hood_fin_far.png",
+        "bytes":  9548,
+        "sha256":  "56c0d1399affe4d311912f299f9fd7bcc188afd763e21af8b62c3f7790375551"
+    },
+    {
+        "path":  "outfits/xmas/eve/hood_fin_near.png",
+        "bytes":  14100,
+        "sha256":  "57500aa0fa189235744d4d5cecfaa31fb623704b3e52057c2b6f75718b3d1647"
+    },
+    {
+        "path":  "outfits/xmas/eve/hood_front.png",
+        "bytes":  86966,
+        "sha256":  "df7b49a50ec554ff92bac815aac4abfdec4498ad2194d53f8987352d0ffbd548"
+    },
+    {
+        "path":  "outfits/xmas/eve/hood_lining.png",
+        "bytes":  21911,
+        "sha256":  "694e7b967eaac22cc4ec7ba56767b4d204d7f5396a1c2f8644092cd5dbd51b9d"
+    },
+    {
+        "path":  "outfits/xmas/eve/hood_tie_far.png",
+        "bytes":  14627,
+        "sha256":  "5b153501d07cbfc583d8e515d8d4d15861e8512891fe713b46ef682ea7b5c2c0"
+    },
+    {
+        "path":  "outfits/xmas/eve/hood_tie_near.png",
+        "bytes":  15220,
+        "sha256":  "78180f5efa5bb9a059ff3dd82c9fc8c486bbabb7353b0dd3cea29fc775b42704"
+    },
+    {
+        "path":  "outfits/xmas/eve/leg_back.png",
+        "bytes":  46943,
+        "sha256":  "5ef8809e586a0467a9b2dad0970c5bf4dbeb48e3112668ea9a3058a565d9e564"
+    },
+    {
+        "path":  "outfits/xmas/eve/leg_front.png",
+        "bytes":  45442,
+        "sha256":  "c9432cc9debf0b4bc866e828be59aa40e7054d4c0aeda339cbf11e96339ac1bd"
+    },
+    {
+        "path":  "outfits/xmas/eve/scarf_neck.png",
+        "bytes":  46607,
+        "sha256":  "9ba4063dbe684a5f744dc1372f1e3e0d23678c256b52c69580577059c17d9427"
+    },
+    {
+        "path":  "outfits/xmas/eve/scarf_tail_back.png",
+        "bytes":  17570,
+        "sha256":  "17958067e6d2f2f3f0f97195bf7e64cf9b6be8feaa6dc55bc58a2b3bbe1748be"
+    },
+    {
+        "path":  "outfits/xmas/eve/scarf_tail_front.png",
+        "bytes":  30767,
+        "sha256":  "3e77a6211f8218913583ff042db5c558cbcdaa7f3cd31d927348ecac929012bf"
+    },
+    {
+        "path":  "outfits/xmas/eve/skirt.png",
+        "bytes":  100503,
+        "sha256":  "13222dbb1fec4657bb2111a827081d984908aa39fdef9a18c1952e6173772224"
+    },
+    {
+        "path":  "outfits/xmas/eve/skirt_sit.png",
+        "bytes":  132277,
+        "sha256":  "4820e3ba6ed4b82c371241fc7d1a8db5033c5e5e359bf90bbfed033ff7201c8b"
+    },
+    {
+        "path":  "outfits/xmas/frost/antler_far.png",
+        "bytes":  51089,
+        "sha256":  "635e42c515d279efa5e04131e4bd27016be36497f345ae8d31de0a0389c6bfd0"
+    },
+    {
+        "path":  "outfits/xmas/frost/antler_near.png",
+        "bytes":  51613,
+        "sha256":  "562ba12966fc27f62838846c574f2eadf377a68e30e9717569148836418b285c"
+    },
+    {
+        "path":  "outfits/xmas/frost/arm_far.png",
+        "bytes":  30310,
+        "sha256":  "ea8966eb5ac84ef89b2a357c9178ae064c605be994a9e7dad1bb4ad11a484403"
+    },
+    {
+        "path":  "outfits/xmas/frost/arm_far_end_front.png",
+        "bytes":  17120,
+        "sha256":  "3d6b8131acba15212b89213aafdf6d4d370df4b222f0103093caad1d990e7ba1"
+    },
+    {
+        "path":  "outfits/xmas/frost/arm_near.png",
+        "bytes":  38224,
+        "sha256":  "2bfde63e6ab6ad08f7b87044759c931d0902207fee8a9fe968c74422385ace41"
+    },
+    {
+        "path":  "outfits/xmas/frost/cloak.png",
+        "bytes":  171556,
+        "sha256":  "5064319161ebb480447425bd5643be0fb5e54f47390327990e033a1fa3bf07cf"
+    },
+    {
+        "path":  "outfits/xmas/frost/cloak_shoulder_cover.png",
+        "bytes":  17034,
+        "sha256":  "d03ed41226f72d6676612d25e0095aab94f8e0a38bf35923d0dc546753b17f80"
+    },
+    {
+        "path":  "outfits/xmas/frost/hood_back.png",
+        "bytes":  65305,
+        "sha256":  "6b4129bbe1b8667098dff6c9c5623965e117fc357c3f322cae21055c2654a392"
+    },
+    {
+        "path":  "outfits/xmas/frost/hood_fin_far.png",
+        "bytes":  10055,
+        "sha256":  "58c86dd31fd69a34ac184a6894cd78933185246dd9a3ad1733fa6dabd98079a1"
+    },
+    {
+        "path":  "outfits/xmas/frost/hood_fin_near.png",
+        "bytes":  15964,
+        "sha256":  "73626513ebf4a98004d4a41e086b8e71951de036fec54bb1c0fc6c93ae341aae"
+    },
+    {
+        "path":  "outfits/xmas/frost/hood_front.png",
+        "bytes":  94877,
+        "sha256":  "35b40dce7cde3f3186f6c2856662d560c3365a7ce95a4fbb4b1f0f131ae1e07d"
+    },
+    {
+        "path":  "outfits/xmas/frost/hood_lining.png",
+        "bytes":  32150,
+        "sha256":  "054cadedc2b782b49a8d25d418b70095071d0d74ea646ebedfc378f60d6157eb"
+    },
+    {
+        "path":  "outfits/xmas/frost/hood_tie_far.png",
+        "bytes":  14375,
+        "sha256":  "0d44649f786a4f31df9d9cc6c20102cc437a25417ff2b1540d06225f5dbe3b74"
+    },
+    {
+        "path":  "outfits/xmas/frost/hood_tie_near.png",
+        "bytes":  14965,
+        "sha256":  "368741a23bd3b444085e3c1d9ba656eff40046995ffe89edae67308e02450e09"
+    },
+    {
+        "path":  "outfits/xmas/frost/leg_back.png",
+        "bytes":  49686,
+        "sha256":  "614a2c91956db8be23024af56bf7554f2da7c1b483cd99945e5e006d5869654e"
+    },
+    {
+        "path":  "outfits/xmas/frost/leg_front.png",
+        "bytes":  48358,
+        "sha256":  "f7a5ad35b85b7d9e67543cad19503baa303a0b829daf7cbf408caa97ec45c543"
+    },
+    {
+        "path":  "outfits/xmas/frost/scarf_neck.png",
+        "bytes":  48522,
+        "sha256":  "fc36be1c7e9510ecaed77c9f11900e59430d696ce7b479545a26cef94bc752de"
+    },
+    {
+        "path":  "outfits/xmas/frost/scarf_tail_back.png",
+        "bytes":  20731,
+        "sha256":  "de6486379e23a3124a6eb8d1165d19a2f0564d4663d74012eb7a08c5e0c35d31"
+    },
+    {
+        "path":  "outfits/xmas/frost/scarf_tail_front.png",
+        "bytes":  40393,
+        "sha256":  "c7aebfe8ec01f504dbb0dee824c21eaaf16b215ec9871e2d9c458287bad9372e"
+    },
+    {
+        "path":  "outfits/xmas/frost/skirt.png",
+        "bytes":  99766,
+        "sha256":  "01341264d64aec54017a089ccc5dd38b997b043ef7dc8102d8b46235e9ec256f"
+    },
+    {
+        "path":  "outfits/xmas/frost/skirt_sit.png",
+        "bytes":  136911,
+        "sha256":  "546e81c60739fb225fe3c197d60ff81ca883e20344d4621f94ca5755ef13d078"
+    },
+    {
+        "path":  "outfits/xmas/ginger/antler_far.png",
+        "bytes":  53388,
+        "sha256":  "67fb2fa4b57bd82da30f8fa7bbd9fe66740ee52e07e0dad6185febc2aabd2bb0"
+    },
+    {
+        "path":  "outfits/xmas/ginger/antler_near.png",
+        "bytes":  53311,
+        "sha256":  "a7f1df47fc1bcefe9f4fe9cc2e136c7eee0a90cb1657be01c10c09b2db35cd5a"
+    },
+    {
+        "path":  "outfits/xmas/ginger/arm_far.png",
+        "bytes":  30364,
+        "sha256":  "f2e3e51deff2ce3a203436359f8c96062fdbcc91d794e76c97afd99ad4abef70"
+    },
+    {
+        "path":  "outfits/xmas/ginger/arm_far_end_front.png",
+        "bytes":  17188,
+        "sha256":  "55e2f566fb4f3e1b96c704e0b35c9c047b188a10640fad2e793c19ab3f614375"
+    },
+    {
+        "path":  "outfits/xmas/ginger/arm_near.png",
+        "bytes":  37845,
+        "sha256":  "18932d41075c15af72600fc7306aecb4745c817bdbf71acfaadd8b9d403dc7fe"
+    },
+    {
+        "path":  "outfits/xmas/ginger/cloak.png",
+        "bytes":  169588,
+        "sha256":  "097d203be87eb60c44d3169b23dd1f020d8744442b2b1038ddaf2921d5d8bff0"
+    },
+    {
+        "path":  "outfits/xmas/ginger/cloak_shoulder_cover.png",
+        "bytes":  17224,
+        "sha256":  "ea817693e850fd71cb8c4833b87d18b04c702cebde127ae44eb79ec5f5d11c2b"
+    },
+    {
+        "path":  "outfits/xmas/ginger/hood_back.png",
+        "bytes":  63396,
+        "sha256":  "cb1d723e209ad190db734f94ef5625b57735a5404aba95549ebcda75056fb6ca"
+    },
+    {
+        "path":  "outfits/xmas/ginger/hood_fin_far.png",
+        "bytes":  10101,
+        "sha256":  "a2ab5242ab753381fe868f1eeee6e243b8b4a8e26e283ac89ff0f18bf365c33e"
+    },
+    {
+        "path":  "outfits/xmas/ginger/hood_fin_near.png",
+        "bytes":  15856,
+        "sha256":  "c7133666a15115b75fde7ea8ffe9a38c9a1fe0061c5cab83e109f814c365a032"
+    },
+    {
+        "path":  "outfits/xmas/ginger/hood_front.png",
+        "bytes":  96881,
+        "sha256":  "981f77fc640571802c6e052a8941e6d4cf0fecd606c34959c042a9045559d83d"
+    },
+    {
+        "path":  "outfits/xmas/ginger/hood_lining.png",
+        "bytes":  27601,
+        "sha256":  "b39043456aadc0cd0dccd42fae59be1873a1c277b8671c093c73c90553b7684c"
+    },
+    {
+        "path":  "outfits/xmas/ginger/hood_tie_far.png",
+        "bytes":  14510,
+        "sha256":  "3392c571ca96ad39c3df58700bdd041bd90b9b43dee47608193d3125286222fb"
+    },
+    {
+        "path":  "outfits/xmas/ginger/hood_tie_near.png",
+        "bytes":  15109,
+        "sha256":  "f2f7e315be9faad11953b41ef3c4ba2786929e795127714e23137b9aded6b1ea"
+    },
+    {
+        "path":  "outfits/xmas/ginger/leg_back.png",
+        "bytes":  46490,
+        "sha256":  "e33f7b07debf8c7c8f86f349885944901d8c904a35be25c45e5f9519202ee59f"
+    },
+    {
+        "path":  "outfits/xmas/ginger/leg_front.png",
+        "bytes":  45420,
+        "sha256":  "9945d7d5c2f06ac53a0f01160827ca1a9bbfe0dba402ecdf851e70ff98deb890"
+    },
+    {
+        "path":  "outfits/xmas/ginger/scarf_neck.png",
+        "bytes":  51375,
+        "sha256":  "3a982104013c5a775fd47c750616d1324cf7fb2ac4a8706c0bdf17af2bca06e7"
+    },
+    {
+        "path":  "outfits/xmas/ginger/scarf_tail_back.png",
+        "bytes":  21433,
+        "sha256":  "898029c2cb6b5c368698ea171c64e897d0176343e6135250c5e23669420005ef"
+    },
+    {
+        "path":  "outfits/xmas/ginger/scarf_tail_front.png",
+        "bytes":  41018,
+        "sha256":  "ae0376a803dfb01ed52ce2a16689244f3088fa6b9243e8a0f8caf14d5288ff82"
+    },
+    {
+        "path":  "outfits/xmas/ginger/skirt.png",
+        "bytes":  101038,
+        "sha256":  "b33ccbd5ea44395c503feb928c1d3b573066064b0bd4c101783b6fe6ae50d9e4"
+    },
+    {
+        "path":  "outfits/xmas/ginger/skirt_sit.png",
+        "bytes":  133022,
+        "sha256":  "e244cae9d364f86857f5ea4bac08254a357b0c16b6d40b9ba31c8e613ca6b417"
+    },
+    {
+        "path":  "outfits/xmas/nose.png",
+        "bytes":  7013,
+        "sha256":  "dbcc27774e69bc536061ef9907e19047694e9b2d6840c09946f15a0a4a25a09b"
+    },
+    {
+        "path":  "outfits/xmas/pine/antler_far.png",
+        "bytes":  53388,
+        "sha256":  "67fb2fa4b57bd82da30f8fa7bbd9fe66740ee52e07e0dad6185febc2aabd2bb0"
+    },
+    {
+        "path":  "outfits/xmas/pine/antler_near.png",
+        "bytes":  53311,
+        "sha256":  "a7f1df47fc1bcefe9f4fe9cc2e136c7eee0a90cb1657be01c10c09b2db35cd5a"
+    },
+    {
+        "path":  "outfits/xmas/pine/arm_far.png",
+        "bytes":  29148,
+        "sha256":  "622c1dbd160aa885648e9a36f3a6911b7c8c05a6f0c9c0f20c91c337a3dd59ba"
+    },
+    {
+        "path":  "outfits/xmas/pine/arm_far_end_front.png",
+        "bytes":  17189,
+        "sha256":  "1054138a5a10fce6affcd4ddd996e229b73524dfe1223dea061c039b9f52358e"
+    },
+    {
+        "path":  "outfits/xmas/pine/arm_near.png",
+        "bytes":  36827,
+        "sha256":  "6625651f352f753526be8a76a5fcf80aea5a8cfbe13544da9d6d6d48b38fd318"
+    },
+    {
+        "path":  "outfits/xmas/pine/cloak.png",
+        "bytes":  166738,
+        "sha256":  "8460fe4aa7762a3017e4a4f76d76006019f50cd2ce3aba8193a8a10ca1f52bf4"
+    },
+    {
+        "path":  "outfits/xmas/pine/cloak_shoulder_cover.png",
+        "bytes":  17034,
+        "sha256":  "d03ed41226f72d6676612d25e0095aab94f8e0a38bf35923d0dc546753b17f80"
+    },
+    {
+        "path":  "outfits/xmas/pine/hood_back.png",
+        "bytes":  55436,
+        "sha256":  "ae31ea15a6a60be85fe709d8eac0fe1bfe10d70576e4fb084c39ac46e7acce53"
+    },
+    {
+        "path":  "outfits/xmas/pine/hood_fin_far.png",
+        "bytes":  9577,
+        "sha256":  "e4b3ed9d2471b200eecd2f3951974cc61fa5308ea4833bc740d8366d23fc6797"
+    },
+    {
+        "path":  "outfits/xmas/pine/hood_fin_near.png",
+        "bytes":  14657,
+        "sha256":  "e73553a2e1596fcbfdb8772ff34a013ae11add703db2e0060856cf58a2c3d5c8"
+    },
+    {
+        "path":  "outfits/xmas/pine/hood_front.png",
+        "bytes":  90342,
+        "sha256":  "70aa7438dcb4d0c5940c104551556ff7734e4c9123c3a2e329806c373ab2ad87"
+    },
+    {
+        "path":  "outfits/xmas/pine/hood_lining.png",
+        "bytes":  24088,
+        "sha256":  "464eca965d4982ed80d4566dd63b9d117f04fa17e451a798a9d1fa617f2f9a01"
+    },
+    {
+        "path":  "outfits/xmas/pine/hood_tie_far.png",
+        "bytes":  14346,
+        "sha256":  "63714f80bd684f2d5400efebd0364309c387f2ed98d138c9d598336f75700c82"
+    },
+    {
+        "path":  "outfits/xmas/pine/hood_tie_near.png",
+        "bytes":  15011,
+        "sha256":  "48baf5883a2e4b1c6b1d42abf755d715c66b87d6ffd6f9aa88e7d669b1e4d298"
+    },
+    {
+        "path":  "outfits/xmas/pine/leg_back.png",
+        "bytes":  48923,
+        "sha256":  "4e17044b2ac1c3cb75ef064eeeacc27c97927085470753c2b7055d5b8a85f02a"
+    },
+    {
+        "path":  "outfits/xmas/pine/leg_front.png",
+        "bytes":  47408,
+        "sha256":  "9983affd743f5837d5d17a302c1901ea4565932609ac8174cbf64ac8192a3f37"
+    },
+    {
+        "path":  "outfits/xmas/pine/scarf_neck.png",
+        "bytes":  51520,
+        "sha256":  "4dc0566e9909682a4cdcca63ad032ca08abb99d4b9407087862f45656bb5b5fb"
+    },
+    {
+        "path":  "outfits/xmas/pine/scarf_tail_back.png",
+        "bytes":  21433,
+        "sha256":  "898029c2cb6b5c368698ea171c64e897d0176343e6135250c5e23669420005ef"
+    },
+    {
+        "path":  "outfits/xmas/pine/scarf_tail_front.png",
+        "bytes":  41338,
+        "sha256":  "1b1895b0cea9846769ade80f61b3f144962fde72bc5542984edade0eb4f4fbb9"
+    },
+    {
+        "path":  "outfits/xmas/pine/skirt.png",
+        "bytes":  101736,
+        "sha256":  "2c045f5a927f27649b206329303048caf9a0999d5e686bcc9451fe376845fffc"
+    },
+    {
+        "path":  "outfits/xmas/pine/skirt_sit.png",
+        "bytes":  137782,
+        "sha256":  "38bbf543d231cc864630fccb35aa9a37a5dfffc5d0b629f816a85ed057bdaa2e"
+    },
+    {
+        "path":  "thumbs/xmas.png",
+        "bytes":  29718,
+        "sha256":  "c1583c8911d0dcb7109945d528616d602a737fbbf626283f618eac6c37b4ae53"
+    },
+    {
+        "path":  "thumbs/xmasnose.png",
+        "bytes":  29525,
+        "sha256":  "e2f831e37282d9bbc11ee24a4845b2daed144b1cb9df153b2a71966a79dc194d"
+    }
+]

@@ -1,0 +1,32 @@
+{
+    "package":  "@takboo/dsh-coopanion",
+    "version":  "0.4.27",
+    "backupDir":  ".dsh-coopanion-mouse-guard-backup",
+    "files":  [
+                  {
+                      "path":  "desktop/main.cjs",
+                      "baseline":  "9e916c04e54ba17c471ba5e99fc5922f01f76b9ee85b4757c961639e015dc2d0",
+                      "patched":  "3601a666a4ba7e70d0e6897475cb24582de221eb87f91cd84453798c0cab3688"
+                  },
+                  {
+                      "path":  "desktop/preload.cjs",
+                      "baseline":  "aa8a8ceb41e87592d76d931b2ca3c1bb0f638ed3a575b318890740954586f139",
+                      "patched":  "34317f98c7778870add3a6e9675e0d8b73fa9650dfc2f5b2b7023c54e566f380"
+                  },
+                  {
+                      "path":  "web/pet.js",
+                      "baseline":  "1493ae03c7e7fca079e6dccbcadf9c40e017d97ceac1f2da322d30e18dfc8ccc",
+                      "patched":  "81925500aaf4552fe250dce257039a810a1eee1e25ca8967e1d91afedbff7171"
+                  },
+                  {
+                      "path":  "web/locale.js",
+                      "baseline":  "1403d988d17f1984016b2747980ef6c9e80ae199386acd5057c08bd567e0a496",
+                      "patched":  "274e7c9d8a007f685bf5bf79ac6fb793124841404fd5ac79189b34208e479948"
+                  },
+                  {
+                      "path":  "web/style.css",
+                      "baseline":  "67915ad9feae4a9ad28ef36e933fcc2c56b2d91c96b5f4ada22c81135d627318",
+                      "patched":  "224aac0a38adb9e6cb1afc3d996f977b33096fd513657aca457f7f9bf49d9eac"
+                  }
+              ]
+}
