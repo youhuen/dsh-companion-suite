@@ -2,6 +2,23 @@
 
 本项目遵循语义化版本。**0.2.1（2026-12-31）已发布到公共 npm（`latest=0.2.1`）并在 GitHub Release 附带可选的圣诞装与防误触鼠标盾牌独立附件；实际 registry 元数据、附件与验收结果见 `docs/PUBLISHING.md` §4.6。** 上一个已发布版本是 `0.2.0`（2026-12-30，GitHub Release [`v0.2.0`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.0)）；更早为 `0.1.2`（2026-12-30）、`0.1.1`（2026-12-28）、`0.1.0`（2026-12-27）。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
 
+## [0.2.2] — 2026-12-31 · 陪听换歌更稳、进度卡摘要注入、气泡与最终回复去重
+
+### 变更 · `plugins/cloudmusic` 陪听换歌稳定判定
+- 修复新歌在稳定播放前短暂出现非播放状态（如起播缓冲、切歌瞬间）就被永久放弃、导致这首歌再也不播报的问题：`pending` 在 `maxWaitMs`（默认 3500ms）窗口内不再因单次 `playing=false` 清空，窗口到期仍未起播才记一次 `skippedNotPlaying`；投递要求从恢复播放时刻重新连续播放满 `settleMs`（默认 1000ms）。同曲暂停恢复/拖进度/调音量/重复日志仍不触发，放弃后同曲恢复不补发；`lastSeenId` 语义不变。
+- `plugins/cloudmusic/test/listen.test.mjs` 增加短暂暂停后恢复、窗口内先播后暂停超时放弃且不补发、从未起播超时放弃等用例；陪听单测 20/20、cloudmusic 全量 165/165 通过。
+
+### 变更 · `plugins/daily-progress` 只注入摘要区
+- 卡片含 `<!-- dsh:digest:start -->` 与 `<!-- dsh:digest:end -->` 成对标记且中间非空时，只注入两标记之间的摘要，不再把前后越来越长的完整归档带进每轮上下文；没有标记时保持旧行为（取卡开头 `maxChars` 字）。`maxChars`（200–4000，默认 1600）继续生效，截断提示改为按摘要/卡开头如实说明。
+- 状态文件新增 `lastSourceChars`、`lastDigestChars`、`lastUsedDigest` 便于核对每轮实际注入量；测试新增摘要区提取（归档不进上下文）用例，旧截断断言同步为新文案。
+
+### 变更 · `plugins/dfy-voice` 自动朗读去重
+- `autospeak.js` 新增 `speechSimilarity()`：同一轮里成功入队的气泡文本会记录，重复气泡（相似度 ≥0.85）不再入队；轮末最终回复与已念气泡足够相似（阈值 `autoSpeak.duplicateThreshold`，默认 0.6，忽略动作标记/空白/标点）时写日志 `跳过最终回复朗读（与气泡重复）` 并不再入队，避免气泡说一遍、最终回复又念一遍；两者内容不同（如气泡只预告）仍按原逻辑都播。
+- `test/autospeak.test.mjs` 增加相似度与去重用例：完全相同与高度相似只念气泡一次、内容不同时最终回复仍播放。
+
+### 发布状态
+- 版本号：根包与 `plugins/cloudmusic`、`plugins/daily-progress`、`plugins/dfy-voice`、`plugins/whale-memory`、`plugins/whale-town-viewer` 均升为 `0.2.2`；`scripts/verify-pack.mjs` 版本断言同步；README 与各子插件 README 同步。发布元数据与隔离验收记录见 `docs/PUBLISHING.md` §4.7。
+
 ## [0.2.1] — 2026-12-31 · 自动朗读提速（含气泡朗读）、个人自用简介、圣诞装与防误触附件
 
 ### 发布状态

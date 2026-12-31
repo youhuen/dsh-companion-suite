@@ -7,7 +7,7 @@
 - 默认 `targetWorkspace` 与 `cardPath` 都为空：**未配置就不注入**，不产生任何提示文字。
 - 只有会话 `cwd` 与 `targetWorkspace` 命中（Windows 下大小写不敏感）、文件存在且非空时才注入；其他工作区（包括干活的工作区自己）看不到注入。
 - 每次组装系统提示时现读文件；进度卡更新后目标会话下一轮即可看到，无需重启。
-- 最多注入 `maxChars` 字（默认 1600，范围 200–4000），超长时截断并附提示。
+- 0.2.2 起支持摘要区：卡片里若有 `<!-- dsh:digest:start -->` 与 `<!-- dsh:digest:end -->` 成对标记且中间非空，只注入两标记之间的摘要，不把前后完整归档带进上下文；没有标记时仍按旧行为从卡开头取。最多注入 `maxChars` 字（默认 1600，范围 200–4000），超长时截断并附提示。
 - 只读：不改进度卡、不写会话记录、不触发任何动作；卡片只是资料，是否照卡片行动由目标会话自己的规则决定。
 
 ## 配置（套件根 `cordis.patch.yml` 的 `companion-suite-daily-progress` 行 config）
@@ -23,7 +23,7 @@
 
 ## 自检状态
 
-配置 `statusFile` 后，每次渲染/命中/未命中会写一份 JSON（内容变化才写盘）：`renders`（渲染总次数）、`hits`（目标工作区且读到卡）、`misses`（工作区不匹配）、`lastCwd`、`lastChars`、`lastCardMtime`、`lastError`、`lastAt`。`hits` 增长说明目标会话确实读到卡；卡文件缺失或为空不会抛错，只在状态里记 `lastError`。
+配置 `statusFile` 后，每次渲染/命中/未命中会写一份 JSON（内容变化才写盘）：`renders`（渲染总次数）、`hits`（目标工作区且读到卡）、`misses`（工作区不匹配）、`lastCwd`、`lastChars`、`lastCardMtime`、`lastSourceChars`（整张卡字数）、`lastDigestChars`（摘要区字数）、`lastUsedDigest`（本次是否只用了摘要区）、`lastError`、`lastAt`。`hits` 增长说明目标会话确实读到卡；卡文件缺失或为空不会抛错，只在状态里记 `lastError`。
 
 ## 安全与边界
 

@@ -1,6 +1,6 @@
 {
   "name": "dsh-companion-suite",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "桌边陪伴套件（DSH 整合包，个人自用）：我们终于有自己的桌宠小窝了——把桌宠与桌面互动（上游可选 @takboo/dsh-coopanion）、对话气泡面板、语音输入工具与回复自动朗读（需外部 YuVoice Studio/yu01 RVC 与 GPT-SoVITS；0.2.1 分句流水线边合成边播、可选预热）、yu01 变声与 QQ 语音、网易云音乐控制/歌词/搜歌/按名点歌/只读推荐/陪听换歌事件、四层记忆、鲸镇观景台、共享进度卡只读注入与可选静音闸门补丁，经过我们的修改整合在一起，只给自己用。模型、引擎、桌宠美术与个人数据不随包分发；圣诞装为单独的 GitHub Release 附件，鲸鱼贴图不在 AGPL 授权范围内。",
   "license": "AGPL-3.0-or-later",
   "type": "module",

@@ -27,7 +27,7 @@ export const LISTEN_DEFAULTS = Object.freeze({
   settleMs: 1000,
   /** songId 已稳定但歌名/歌手暂时为空时，最多再等这么久补元数据 */
   metaWaitMs: 1800,
-  /** 新曲一直没进入播放态时的最长等待，超时丢弃 */
+  /** 新曲从观察到起的最长等待窗口；窗口内短暂非播放保留观察，超时仍未稳定起播才丢弃 */
   maxWaitMs: 3500,
   /** 两次成功投递之间的冷却，避免狂切歌刷屏 */
   cooldownMs: 8000,
@@ -413,14 +413,16 @@ export class ListenService {
       if (title) this.pending.title = title
       if (artist) this.pending.artist = artist
       if (Number(es.durationMs) > 0) this.pending.durationMs = Number(es.durationMs)
-      if (!this.pending.playingAt && es.playing) this.pending.playingAt = now
     }
 
     const p = this.pending
     if (!p || p.id !== id) return false
 
     if (!es.playing) {
-      if (p.playingAt || now - p.observedAt >= this.cfg.maxWaitMs) {
+      // 切歌瞬间客户端日志可能出现短暂非播放态（缓冲/切轨）。最长等待窗口内
+      // 保留 pending；恢复播放后从恢复时刻重新计满 settleMs，超过窗口才放弃。
+      p.playingAt = 0
+      if (now - p.observedAt >= this.cfg.maxWaitMs) {
         this.pending = null
         this.#skip('skippedNotPlaying', { songId: id })
       }
@@ -429,7 +431,7 @@ export class ListenService {
     if (!p.playingAt) p.playingAt = now
 
     const age = now - p.observedAt
-    if (age < this.cfg.settleMs) return false
+    if (now - p.playingAt < this.cfg.settleMs) return false
     const hasMeta = !!p.title
     if (!hasMeta && age < this.cfg.metaWaitMs) return false
 

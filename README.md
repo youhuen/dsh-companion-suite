@@ -1,8 +1,8 @@
 # 桌边陪伴套件 · dsh-companion-suite
 
-`dsh-companion-suite@0.2.1` 是一个面向 **DeepSeek Harness（DSH）** 的整合套件：把桌边对话、网易云音乐陪听、语音桥接与自动朗读、四层记忆宿主桥、鲸镇观景台、工作区共享进度卡，以及可选的桌宠语音静音闸门补丁，整理成**一个可安装、可卸载、可复现的包**。
+`dsh-companion-suite@0.2.2` 是一个面向 **DeepSeek Harness（DSH）** 的整合套件：把桌边对话、网易云音乐陪听、语音桥接与自动朗读、四层记忆宿主桥、鲸镇观景台、工作区共享进度卡，以及可选的桌宠语音静音闸门补丁，整理成**一个可安装、可卸载、可复现的包**。
 
-> **当前状态：`dsh-companion-suite@0.2.1`（2026-12-31）新增自动朗读分句流水线与可选 GPT-SoVITS 预热，并补充个人自用简介；GitHub Release 另附可选的 `@takboo/dsh-coopanion@0.4.27` 圣诞装独立附件与防误触鼠标盾牌独立附件（均不在 npm tarball 内）。** 本 README 顶部说明以 `0.2.1` 为准，实际发布元数据与隔离验收记录见 [`docs/PUBLISHING.md`](./docs/PUBLISHING.md) §4.6。已发布过的历史版本为 `0.1.0`（2026-12-27）、`0.1.1`（2026-12-28）、`0.1.2`（2026-12-30）、`0.2.0`（2026-12-30）、`0.2.1`（2026-12-31）；npm 上每个已发布版本的 tarball 都是不可变快照；发布后的状态说明只追加到 GitHub `main` 的文档提交，不改写已发布 tag 或 npm 快照。本包发在 [youhuen/dsh-companion-suite](https://github.com/youhuen/dsh-companion-suite)，**不会**发到 jx70、changjiang91、takboo 等原作者账号或原包名下。
+> **当前状态：`dsh-companion-suite@0.2.2`（2026-12-31）修复陪听换歌在稳定播放前短暂暂停被永久吞掉的问题，共享进度卡支持只注入摘要区，自动朗读对气泡与最终回复去重（不会同一句话念两遍）；GitHub Release 另附可选的 `@takboo/dsh-coopanion@0.4.27` 圣诞装独立附件与防误触鼠标盾牌独立附件（均不在 npm tarball 内）。** 本 README 顶部说明以 `0.2.2` 为准，实际发布元数据与隔离验收记录见 [`docs/PUBLISHING.md`](./docs/PUBLISHING.md) §4.7。已发布过的历史版本为 `0.1.0`（2026-12-27）、`0.1.1`（2026-12-28）、`0.1.2`（2026-12-30）、`0.2.0`（2026-12-30）、`0.2.1`（2026-12-31）；npm 上每个已发布版本的 tarball 都是不可变快照；发布后的状态说明只追加到 GitHub `main` 的文档提交，不改写已发布 tag 或 npm 快照。本包发在 [youhuen/dsh-companion-suite](https://github.com/youhuen/dsh-companion-suite)，**不会**发到 jx70、changjiang91、takboo 等原作者账号或原包名下。
 
 ## 写在前面（个人自用）
 
@@ -10,7 +10,7 @@
 
 **里边有桌宠（桌面宠物）桌边互动**：桌宠本体使用可选上游 `@takboo/dsh-coopanion@0.4.27`，不随 npm tarball 强制安装；这里只收录我们的配置与改动，贴图不在 AGPL 授权范围内、不随包分发。
 
-这个包里装着我们的桌边对话气泡面板、网易云音乐陪听、语音工具与自动朗读（0.2.1 起分句边合成边播，首声不用等整段说完）、变声与 QQ 语音桥接、小鲸鱼四层记忆宿主桥、鲸镇观景台、共享进度卡只读注入，以及可选启用的桌宠语音静音闸门补丁。它们来自很多原作者的成果，我们只是把现有的东西整合并加上自己的改动；完整来源与许可逐一列在下面与出处文档里。
+这个包里装着我们的桌边对话气泡面板、网易云音乐陪听、语音工具与自动朗读（0.2.1 起分句边合成边播，首声不用等整段说完；0.2.2 起气泡与最终回复同一句只念一次）、变声与 QQ 语音桥接、小鲸鱼四层记忆宿主桥、鲸镇观景台、共享进度卡只读注入（0.2.2 起支持只取摘要区），以及可选启用的桌宠语音静音闸门补丁。它们来自很多原作者的成果，我们只是把现有的东西整合并加上自己的改动；完整来源与许可逐一列在下面与出处文档里。
 
 > 圣诞装·红鼻子是我们个人自用的外观附件，素材取自 [Pal-AI-Lab/Coopanion](https://github.com/Pal-AI-Lab/Coopanion) `v0.2.31`（commit `69cf192e01925ef830343c55ac7a77dcc3aee13b`），**只在 [GitHub Releases](https://github.com/youhuen/dsh-companion-suite/releases) 作为独立附件提供，不在 npm 包 tarball 内**。鲸鱼贴图由 OpenAI 图像模型按参考图生成、原设「溟月」（上善无形）、DeepSeek 女仆装二创参考 ZipZipPipe，**贴图不在 AGPL 授权范围内**，我们只是个人自用移植、不声称原创；详见 [`extras/coopanion-xmas-outfit/README.md`](./extras/coopanion-xmas-outfit/README.md)。
 
@@ -39,11 +39,11 @@
 要求：DSH `>=0.3.0-rc.4 <0.4.0`（`engines.dsh`；本次未改），Node.js `>=22.19`，pnpm 由 DSH 管理。套件已在 DSH `0.4.0-rc.2` 上做过隔离兼容验收。推荐从公共 npm 安装（显式写版本号）；也可用本地 tarball 离线安装：
 
 ```powershell
-# 从 npm 安装 0.2.1（刚发布 24 小时内请显式写版本号）
-dsh plugin --profile <你的profile> add dsh-companion-suite@0.2.1
+# 从 npm 安装 0.2.2（刚发布 24 小时内请显式写版本号）
+dsh plugin --profile <你的profile> add dsh-companion-suite@0.2.2
 
 # 或从仓库的本地 tarball 离线安装
-dsh plugin --profile <测试用新profile> add <套件目录>\dist\dsh-companion-suite-0.2.1.tgz
+dsh plugin --profile <测试用新profile> add <套件目录>\dist\dsh-companion-suite-0.2.2.tgz
 ```
 
 - **先在测试 profile 验证**，不要拿正在用的 `desktop` 当小白鼠；我们的预检也不动你的日常 profile。
@@ -51,7 +51,7 @@ dsh plugin --profile <测试用新profile> add <套件目录>\dist\dsh-companion
 - **防误触鼠标盾牌附件**：`extras/coopanion-mouse-guard/` 是只适用于本机带语音定制层的 `@takboo/dsh-coopanion@0.4.27` 副本的可选 AGPL 个人补丁，同样只在仓库/Release 独立提供、不在 npm tarball、不自动应用；它给桌宠快捷栏增加盾牌开关，开启后只保留蓝色盾牌可点、其余桌宠/快捷栏鼠标穿透，状态存于 Electron userData/mouse-guard.json（默认关）。用法见该目录 README，`--check` 只读、`--apply` 先校验基线并备份、`--revert` 还原。
 - 套件清单会先压制旧的 `cloudmusic-player`、`dialogue-viewer`、`dfy-voice`、`whale-memory`、`whale-town-viewer`、`daily-progress` 宿主 id 再注册套件自己的行，便于从旧独立插件迁移；旧包不在 profile 里时 DSH 可能给出非阻断的 `patch: entry ... not found` 警告，属预期。仍建议在 profile 中手动停用/移除旧独立插件，避免重名工具/路由；`dsh-companion-suite-doctor --profile <名字>` 只读提示残留，套件不自动删除伙伴数据。
 - 停用/卸载：`dsh plugin --profile <你的profile> remove dsh-companion-suite` 或在插件管理中禁用；不会删聊天记录、网易云缓存、记忆库、进度卡或其他数据。
-- 升级/迁移：0.1.x 用户升级到 0.2.0 后新增 4 个宿主行与补丁脚本，默认配置均为通用值/空值，个人路径、账号与凭据需在 profile 中自行覆盖，套件不替用户迁移或改写个人配置；0.2.1 的自动朗读新选项 `prewarm` 默认 `false`，分句流水线 `streamChunks` 默认 `true`，可在 profile 的 `cordis.patch.yml` 中覆盖（旧配置无需改动即可享受分句提速）。
+- 升级/迁移：0.1.x 用户升级到 0.2.0 后新增 4 个宿主行与补丁脚本，默认配置均为通用值/空值，个人路径、账号与凭据需在 profile 中自行覆盖，套件不替用户迁移或改写个人配置；0.2.1 的自动朗读新选项 `prewarm` 默认 `false`，分句流水线 `streamChunks` 默认 `true`，可在 profile 的 `cordis.patch.yml` 中覆盖；0.2.2 无需新增配置：已有进度卡在 `<!-- dsh:digest:start/end -->` 之间写摘要时插件只注入该摘要区（没有标记时仍按旧行为取卡开头 `maxChars` 字），自动朗读去重与陪听稳定判定自动生效。
 
 ## 使用
 
@@ -85,7 +85,7 @@ listenVoicePort: 17897
 
 ### 语音桥接与自动朗读（`dfy-voice`）
 
-内置工具 `dfy_voice_status`（查引擎状态）、`dfy_voice_convert`（调用外部 YuVoice Studio 转成 yu01 音色）、`dfy_voice_send_qq`（通过外部 OneBot/SnowLuma 发 QQ 语音）、`dfy_pet_walk`（让桌宠向左/右走几步）。自动朗读默认 `autoSpeak.enabled: false`，开启后由外部 GPT-SoVITS（`ttsUrl`）合成干声、外部 YuVoice（`serviceUrl`）转音色，再经 Windows `SoundPlayer` 在本机默认输出设备播放（非 Windows 只保留音频文件并提示）；0.2.1 起按句边合成边播并可选预热 GPT-SoVITS，桌宠 `pet_say` 气泡也会按同一流水线朗读（等工具结果确认气泡已发出后念出气泡文字，动作标记不发音）。模型、参考音频、QQ 号/群号、SnowLuma 配置全部由使用者自备。引擎不在线、模型缺失或配置不全时工具/自动朗读如实返回原因，不影响其他插件。配置见 [`plugins/dfy-voice/README.md`](./plugins/dfy-voice/README.md)。`yu01` 模型与 YuVoice Studio 为 **CC BY-NC-SA 4.0（禁止商用、冒充他人）**，不随包。
+内置工具 `dfy_voice_status`（查引擎状态）、`dfy_voice_convert`（调用外部 YuVoice Studio 转成 yu01 音色）、`dfy_voice_send_qq`（通过外部 OneBot/SnowLuma 发 QQ 语音）、`dfy_pet_walk`（让桌宠向左/右走几步）。自动朗读默认 `autoSpeak.enabled: false`，开启后由外部 GPT-SoVITS（`ttsUrl`）合成干声、外部 YuVoice（`serviceUrl`）转音色，再经 Windows `SoundPlayer` 在本机默认输出设备播放（非 Windows 只保留音频文件并提示）；0.2.1 起按句边合成边播并可选预热 GPT-SoVITS，桌宠 `pet_say` 气泡也会按同一流水线朗读（等工具结果确认气泡已发出后念出气泡文字，动作标记不发音）；0.2.2 起同一轮里重复的气泡只念一次，最终回复与刚朗读过的气泡文本足够相似时也不再重复入队朗读（`autospeak.duplicateThreshold`，默认 0.6，忽略动作标记/空白/标点）。模型、参考音频、QQ 号/群号、SnowLuma 配置全部由使用者自备。引擎不在线、模型缺失或配置不全时工具/自动朗读如实返回原因，不影响其他插件。配置见 [`plugins/dfy-voice/README.md`](./plugins/dfy-voice/README.md)。`yu01` 模型与 YuVoice Studio 为 **CC BY-NC-SA 4.0（禁止商用、冒充他人）**，不随包。
 
 ### 四层记忆（`whale-memory`）
 

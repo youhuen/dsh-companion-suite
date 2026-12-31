@@ -1,6 +1,6 @@
 {
   "name": "dsh-dfy-voice",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "description": "DSH 变声与语音插件：调用本机 YuVoice Studio RVC 引擎把音频转成 yu01 音色、经 OneBot 发 QQ 语音、可指挥已接入的桌宠散步，并在每轮正式回复结束后经 GPT-SoVITS + YuVoice 自动朗读（外部引擎与模型自备）。",
   "license": "MIT",

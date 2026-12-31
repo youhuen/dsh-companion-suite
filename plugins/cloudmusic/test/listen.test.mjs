@@ -485,10 +485,11 @@ test('日志歌名/歌手暂时为空：先用 dailyNames 里真实歌名补全�
   assert.match(h.sent[1].payload.content[0].text, /歌手暂未识别/)
 })
 
-test('新曲在稳定前暂停/一直没起播：放弃不通知；等待语音检查时歌被切走：投递前复核跳过', async () => {
+test('新曲在最长等待内短暂暂停：恢复后重新稳定再投递一次；超时或一直没起播：放弃不通知；等待语音检查时歌被切走：投递前复核跳过', async () => {
   const h = harness()
   h.service.enable()
   await h.service.tick()
+  // 新歌先短暂播放一下、接着在稳定前暂停，但仍在 maxWaitMs 窗口内恢复
   h.setState(song('2002', '缓冲中暂停', '某歌手', { playing: false }))
   await h.service.tick()
   h.advance(100)
@@ -497,11 +498,40 @@ test('新曲在稳定前暂停/一直没起播：放弃不通知；等待语音�
   h.advance(500)
   h.setState(song('2002', '缓冲中暂停', '某歌手', { playing: false }))
   assert.equal(await h.service.tick(), false)
-  assert.equal(h.service.lastSkip.reason, 'skippedNotPlaying')
-  h.advance(5000)
+  assert.equal(h.service.pending.id, '2002')
+  assert.equal(h.service.counters.skippedNotPlaying, 0)
+  h.advance(200)
+  h.setState(song('2002', '缓冲中暂停', '某歌手', { playing: true }))
+  assert.equal(await h.service.tick(), false)
+  h.advance(999)
   assert.equal(await h.service.tick(), false)
   assert.equal(h.sent.length, 0)
-  // 一直没有起播
+  h.advance(2)
+  assert.equal(await h.service.tick(), true)
+  assert.equal(h.sent.length, 1)
+  assert.match(h.sent[0].payload.content[0].text, /《缓冲中暂停》/)
+  assert.equal(h.service.counters.delivered, 1)
+  assert.equal(h.service.counters.skippedNotPlaying, 0)
+
+  // 在最长等待窗口内先播后暂停，但暂停到超过 maxWaitMs 才放弃；之后同曲恢复不补发
+  h.setState(song('2102', '窗口内放弃', '某歌手', { playing: true }))
+  await h.service.tick()
+  h.advance(300)
+  h.setState(song('2102', '窗口内放弃', '某歌手', { playing: false }))
+  assert.equal(await h.service.tick(), false)
+  assert.equal(h.service.pending.id, '2102')
+  assert.equal(h.service.counters.skippedNotPlaying, 0)
+  h.advance(3200)
+  assert.equal(await h.service.tick(), false)
+  assert.equal(h.service.pending, null)
+  assert.equal(h.service.lastSkip.reason, 'skippedNotPlaying')
+  assert.equal(h.service.counters.skippedNotPlaying, 1)
+  h.setState(song('2102', '窗口内放弃', '某歌手', { playing: true }))
+  h.advance(5000)
+  assert.equal(await h.service.tick(), false)
+  assert.equal(h.sent.length, 1)
+
+  // 一直没有起播：窗口到期放弃一次
   h.setState(song('3003', '一直没起播', '某歌手', { playing: false }))
   await h.service.tick()
   h.advance(3500)

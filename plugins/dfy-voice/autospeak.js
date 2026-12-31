@@ -48,6 +48,40 @@ export function extractPetSaySpeech(script, maxChars = 1200) {
   return cleanForSpeech(s, maxChars)
 }
 
+/**
+ * 同一轮里气泡文本与最终回复文本的相似度（字符二元组 Dice）。
+ * 去掉【动作】/<动作> 标记、空白、标点和符号后比较；用于避免同一句话被
+ * pet_say 气泡和 turn/end 最终回复各朗读一遍。纯函数，便于单测。
+ */
+export function speechSimilarity(a, b) {
+  const norm = (s) => String(s ?? '')
+    .toLowerCase()
+    .replace(/【[^】]*】/g, '')
+    .replace(/<[^<>]*>/g, '')
+    .replace(/[\s\p{P}\p{S}]/gu, '')
+  const A = norm(a)
+  const B = norm(b)
+  if (!A || !B) return 0
+  if (A === B) return 1
+  if (A.length < 2 || B.length < 2) return 0
+  const grams = (s) => {
+    const m = new Map()
+    for (let i = 0; i < s.length - 1; i++) {
+      const g = s.slice(i, i + 2)
+      m.set(g, (m.get(g) ?? 0) + 1)
+    }
+    return m
+  }
+  const ma = grams(A)
+  const mb = grams(B)
+  let inter = 0
+  for (const [g, c] of ma) {
+    const d = mb.get(g)
+    if (d) inter += Math.min(c, d)
+  }
+  return (2 * inter) / ((A.length - 1) + (B.length - 1))
+}
+
 /** 清洗 Markdown/代码/表情等不适合朗读的内容；超长时保留前段并补一句提示。 */
 export function cleanForSpeech(raw, maxChars = 1200) {
   let t = String(raw ?? '')
@@ -301,6 +335,9 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
   // 桌宠气泡（pet_say）也自动朗读：工具调用时只记下脚本，等对应成功结果回来才入队，
   // 防止桌宠窗口没开/调用失败时凭空念出没弹出的气泡。
   const pendingPetSay = new Map()
+  // 每轮已成功入队的气泡文本：同一轮里重复的气泡、或与气泡重复的最终回复不再念第二遍。
+  const spokenBubblesBySession = new Map()
+  const dupThreshold = Math.max(0, Math.min(1, Number(acfg.duplicateThreshold ?? 0.6)))
   const doEnsureTts = (signal) => (deps.ensureTts ? deps.ensureTts(signal) : ensureTts(signal))
   const doSynthesize = (text, signal, meta) => (deps.synthesize ? deps.synthesize(text, signal, meta) : synthesize(text, signal, meta))
   const doPlayFile = (file) => (deps.playFile ? deps.playFile(file) : playFile(file))
@@ -727,12 +764,14 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
       if (event.type === 'user/message') {
         pendingBySession.delete(sid)
         pendingPetSay.clear()
+        spokenBubblesBySession.delete(sid)
         interrupt('用户发了新消息')
         return
       }
       if (event.type === 'turn/start') {
         pendingBySession.delete(sid)
         pendingPetSay.clear()
+        spokenBubblesBySession.delete(sid)
         return
       }
       if (event.type === 'tool/call') {
@@ -770,6 +809,14 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
           alog(`按住语音输入中，跳过气泡朗读 session=${sid} callId=${callId}`)
           return
         }
+        const spokenBubbles = spokenBubblesBySession.get(sid) ?? []
+        const dupBubble = spokenBubbles.find((b) => b.turn === entry.turn && speechSimilarity(b.text, entry.text) >= 0.85)
+        if (dupBubble) {
+          alog(`跳过重复气泡朗读（与本轮已入队气泡相似） session=${sid} turn=${entry.turn} callId=${callId} sim=${speechSimilarity(dupBubble.text, entry.text).toFixed(3)}`)
+          return
+        }
+        spokenBubbles.push({ turn: entry.turn, text: entry.text })
+        spokenBubblesBySession.set(sid, spokenBubbles)
         const capturedAt = Date.now()
         alog(`捕获气泡朗读 session=${sid} turn=${entry.turn} callId=${callId} preview=${preview(entry.text)}`)
         queue.push({ sessionId: sid, turn: entry.turn, text: entry.text, generation, capturedAt })
@@ -794,6 +841,8 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
         const turn = event.data?.turn
         const entry = pendingBySession.get(sid)
         pendingBySession.delete(sid)
+        const spokenBubbles = spokenBubblesBySession.get(sid) ?? []
+        spokenBubblesBySession.delete(sid)
         const kind = event.data?.reason?.kind
         if (!entry || entry.turn !== turn || !entry.text) return
         if (kind !== 'completed') {
@@ -802,6 +851,17 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
         }
         if (muted) {
           alog(`按住语音输入中，跳过朗读 session=${sid} turn=${turn}`)
+          return
+        }
+        let bestBubble = null
+        let bestSim = 0
+        for (const b of spokenBubbles) {
+          if (b.turn !== turn) continue
+          const sim = speechSimilarity(b.text, entry.text)
+          if (sim > bestSim) { bestSim = sim; bestBubble = b }
+        }
+        if (bestBubble && bestSim >= dupThreshold) {
+          alog(`跳过最终回复朗读（与气泡重复） session=${sid} turn=${turn} sim=${bestSim.toFixed(3)} threshold=${dupThreshold} preview=${preview(entry.text)}`)
           return
         }
         const capturedAt = Date.now()
@@ -824,6 +884,7 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
         queue.length = 0
         pendingBySession.clear()
         pendingPetSay.clear()
+        spokenBubblesBySession.clear()
     try {
       activeSynthAbort?.abort()
     } catch {
