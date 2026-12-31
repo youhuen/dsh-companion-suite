@@ -1,6 +1,6 @@
 # 变更记录 · dsh-companion-suite
 
-本项目遵循语义化版本。**0.2.5（2026-12-31）已发布到公共 npm（`latest=0.2.5`）并创建 GitHub Release [`v0.2.5`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.5)；实际 registry 元数据、隔离验收与本机同步结果见 `docs/PUBLISHING.md` §4.10。** 上一个已发布版本是 `0.2.4`（2026-12-31，见 §4.9）、更早为 `0.2.3`（2026-12-31，见 §4.8）、`0.2.2`（2026-12-31，见 §4.7）、`0.2.1`（2026-12-31，含可选的圣诞装与防误触鼠标盾牌独立附件，见 §4.6）、`0.2.0`（2026-12-30）、`0.1.2`（2026-12-30）、`0.1.1`（2026-12-28）、`0.1.0`（2026-12-27）。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
+本项目遵循语义化版本。**0.2.5（2026-12-31）已发布到公共 npm（`latest=0.2.5`、发布时间 `2026-12-31T15:13:34.263Z`）并创建 GitHub Release [`v0.2.5`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.5)；实际 registry 元数据、隔离验收与本机同步结果见 `docs/PUBLISHING.md` §4.10。** 上一个已发布版本是 `0.2.4`（2026-12-31，见 §4.9）、更早为 `0.2.3`（2026-12-31，见 §4.8）、`0.2.2`（2026-12-31，见 §4.7）、`0.2.1`（2026-12-31，含可选的圣诞装与防误触鼠标盾牌独立附件，见 §4.6）、`0.2.0`（2026-12-30）、`0.1.2`（2026-12-30）、`0.1.1`（2026-12-28）、`0.1.0`（2026-12-27）。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
 
 ## [0.2.5] — 2026-12-31 · 自动朗读可靠性与 GPU 并行推理修复
 
@@ -15,6 +15,7 @@
 
 ### 发布状态
 - 根包与 `cloudmusic`、`daily-progress`、`dfy-voice`、`whale-memory`、`whale-town-viewer` 子包升 `0.2.5`（`plugins/dialogue` 保持 `0.1.0`）；`scripts/verify-pack.mjs` 版本断言同步。发布元数据见 `docs/PUBLISHING.md` §4.10。
+- 2026-12-31 已发布到公共 npm 与 GitHub：`latest=0.2.5`、发布时间 `2026-12-31T15:13:34.263Z`（北京时间 23:13:34）；tarball 781,295 字节、112 个文件，SHA256 `8eb03f49b39111371d53fa7afb2a99b7b3a05d73c60f844666a537bd5adc560b`、shasum `841f1bc93c0945640123c899c965bd940523ae3b`、integrity `sha512-Mhqid6BDlW3W1efKgZGYpNVinsJr33Zgn6NL6ahZHBxxpJ7kfwSj97k7IJjBBAg9VbsG8LHv+AJJx/Q2KFTihQ==`。GitHub 发布提交 `c8c03546ff798c8ebd463004ac50134973681cbb`、annotated tag `v0.2.5`（对象 `7efa08d3023828a9e4d7e0d10c26a8e763db4a52`）、Release `v0.2.5`（id `505508003`，非草稿非预发布，无新附件；可选附件沿用 `v0.2.1` Release）。公共 registry 隔离安装与真实启动验收 `ok:true`、desktop 副本同步 0.2.5 与哈希核对均已完成；详情见 `docs/PUBLISHING.md` §4.10。
 
 ## [0.2.4] — 2026-12-31 · 陪听手动/非日推换歌补全歌名与歌手
 
