@@ -1,6 +1,6 @@
 {
   "name": "dsh-daily-progress",
-  "version": "0.3.3",
+  "version": "0.3.4",
   "private": true,
   "description": "DSH 共享进度卡插件：把指定工作区的一份 Markdown 进度卡按轮只读注入目标会话的系统提示；未配置工作区或卡片路径时不注入，不读写聊天记录，不触发动作。",
   "license": "MIT",

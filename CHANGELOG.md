@@ -1,6 +1,22 @@
 # 变更记录 · dsh-companion-suite
 
-本项目遵循语义化版本。**0.3.3（2027-01-01）为候选修复版：修复桌宠重启后窗口可见但不出图（渲染器 init 握手竞态）、补渲染器握手门禁；发布状态待发布后更新。最新已发布版本为 0.3.2（2027-01-01），发布记录见 `docs/PUBLISHING.md` §4.12。0.3.1（§4.11）与 0.2.5（§4.10）已发布；0.3.0 已从 latest 撤回并标记 deprecated。**
+本项目遵循语义化版本。**0.3.3（2027-01-01）已发布到公共 npm（`latest=0.3.3`，发布时间 `2027-01-01T14:49:28.487Z`）并创建 GitHub Release [`v0.3.3`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.3.3)，发布记录见 `docs/PUBLISHING.md` §4.13。补充更正：DSH 页面内可拖动/会跳的浮层桌宠是独立插件 `@linxin666/dsh-pet`（常驻 profile 依赖与 bundles），0.3.x 安装时它曾被依赖更新清掉，现已恢复为 0.4.37 并固定；此前把壁纸引擎的鲸鱼挂件误认作该桌宠，0.3.3 对 Electron `plugins/pet` 的修复尚未在真实重启后完成视觉验收。**
+
+本项目遵循语义化版本。**0.3.4（2027-01-01）为当前版本**：移除套件内置且不完整的桌宠插件 `plugins/pet`，不再停用/覆盖 `@takboo/dsh-coopanion`，桌宠由独立的 Coopanion（本机为 profile `file:` 定制版）提供；陪听事件改为明确要求联网查歌曲资料与网友评论并说自己的看法。0.3.0–0.3.3 因桌宠覆盖/回归问题已停止推荐使用（npm 标记 deprecated），发布记录见 `docs/PUBLISHING.md` §4.14。
+
+## [0.3.4] — 2027-01-01 · 移除内置桌宠覆盖，陪听改为查资料+看评论+自己的看法
+
+### 修复 · 不再覆盖桌面桌宠
+- 删除套件内置的 `plugins/pet`（其 `web/index.html` 为原版残缺页、缺 `voice-worklet.js` 与鲸鱼素材，且根补丁会停用 `@takboo/dsh-coopanion` 并插入 `companion-suite-pet`，导致市场更新把真正可拖动/会跳的 Coopanion 桌宠顶掉或变成透明空窗）。
+- 根 `cordis.patch.yml` 移除 `- id: dsh-coopanion disabled:true` 与 `companion-suite-pet` 插入；根 `package.json` 移除 `@takboo/dsh-coopanion` 与 `zod` 直接依赖，避免 pnpm 更新时改写 profile 中的本地定制 Coopanion。
+- 发布门禁新增负向断言：tarball 不得含 `plugins/pet/**`、根补丁不得含 `companion-suite-pet` 或 `dsh-coopanion` 覆盖行、根依赖不得含 `@takboo/dsh-coopanion`/`zod`。
+
+### 改进 · 网易云音乐陪听
+- `plugins/cloudmusic/lib/listen.mjs` 的陪听事件提示改为：每首歌主动用 `web_search` / `web_fetch` 查歌曲、歌手、歌词或背景，并看听众评论/网友评价；结合真实播放信息、查到的资料和网友评论，用自己的立场与感受多聊几句，不只报歌名和进度；查不到就如实说明，不编造歌词/背景/评论，不操作播放器，不冒充点歌/换歌。
+- `plugins/cloudmusic/test/listen.test.mjs` 新增提示回归测试（web_search/web_fetch/评论/自己的立场和感受/不要只报歌名进度/查不到如实/不再出现“信息不够就简单说正在听这首”）；陪听单测 22/22、cloudmusic 167/167。
+
+### 发布状态
+- 根包与 `cloudmusic`/`daily-progress`/`dfy-voice`/`whale-memory`/`whale-town-viewer` 子包升 `0.3.4`（`plugins/dialogue` 保持 `0.1.0`）；`plugins/pet` 已从套件移除。发布元数据见 `docs/PUBLISHING.md` §4.14。
 
 本项目遵循语义化版本。**0.2.5（2026-12-31）已发布到公共 npm（`latest=0.2.5`、发布时间 `2026-12-31T15:13:34.263Z`）并创建 GitHub Release [`v0.2.5`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.5)；实际 registry 元数据、隔离验收与本机同步结果见 `docs/PUBLISHING.md` §4.10。** 上一个已发布版本是 `0.2.4`（2026-12-31，见 §4.9）、更早为 `0.2.3`（2026-12-31，见 §4.8）、`0.2.2`（2026-12-31，见 §4.7）、`0.2.1`（2026-12-31，含可选的圣诞装与防误触鼠标盾牌独立附件，见 §4.6）、`0.2.0`（2026-12-30）、`0.1.2`（2026-12-30）、`0.1.1`（2026-12-28）、`0.1.0`（2026-12-27）。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
 
@@ -9,13 +25,13 @@
 ### 修复 · `plugins/pet`
 - `desktop/preload.cjs`：`subscribe()` 注册 `ipcRenderer.on('pet:update', listener)` 后发送 `pet:frame-request`，通知主进程渲染器已准备好接收当前帧。
 - `desktop/main.cjs`：新增 `ipcMain.on('pet:frame-request', ...)` 在收到请求时重发 `lastFrame`；`pet:geometry-request` 处理也补发 `lastFrame`；`did-finish-load` 时保留原有补发。解决主进程 `init` 消息早于渲染器模块执行、监听器尚未订阅导致丢失，`#pet` 一直 `hidden`、窗口透明空白的问题。
-- 本机先验证再发布：同步 installed 后经 plugin_manager 多次停/启 `include:companion-suite-pet`，CUA 截 DSH 主窗连续 5 轮都看到桌宠与气泡；随后对真实 DSH 重启再次验收。
+- 本机预验证说明：同步 installed 后经 plugin_manager 停/启 `include:companion-suite-pet`，CUA 截 DSH 主窗看到的蓝鲸与气泡后经确认为 wallpaper-engine 的鲸鱼挂件，并非 Electron 透明窗桌宠；用户真正使用的 DSH 浮层桌宠是 `@linxin666/dsh-pet@0.4.37`（缺失后已恢复）。0.3.3 的 Electron 桌宠出图效果尚待在真实重启后复验。
 
 ### 加强 · 发布门禁
 - `scripts/verify-release-gate.mjs` 新增渲染器握手断言：preload 订阅后发送 `pet:frame-request`；main 收到 `pet:frame-request` 时发送 `pet:update` lastFrame；`pet:geometry-request` 路径也重发 lastFrame。`scripts/verify-pack.mjs` 版本断言同步 0.3.3。
 
 ### 发布状态
-- 待发布（本机验证已完成，git/Release/npm 发布后更新本节）。
+- 已发布：npm `dsh-companion-suite@0.3.3`（latest，publishedAt `2027-01-01T14:49:28.487Z`）、GitHub Release `v0.3.3`（id `506567637`）；公共 tarball 1,611,833 B、SHA256 `38ab48c8ebabf2feb17c22e3202f284061062defc940e92106de340dc2357710`；全新 `DSH_HOME` 公共 npm 隔离验收 `ok=true`（7 个宿主行、web 首页含 dialogue+cloudmusic client、health/state 200）。独立浮层桌宠 `@linxin666/dsh-pet@0.4.37` 已钉回本机 profile 依赖与 bundles。
 - 根包与 `cloudmusic`/`daily-progress`/`dfy-voice`/`pet`/`whale-memory`/`whale-town-viewer` 子包均升 `0.3.3`（`plugins/dialogue` 保持 `0.1.0`）。
 
 ## [0.3.2] — 2027-01-01 · 修复陪听事件缺 role 导致聊天历史校验失败

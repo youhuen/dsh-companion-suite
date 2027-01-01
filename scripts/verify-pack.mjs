@@ -51,11 +51,6 @@ const REQUIRED = [
   'plugins/whale-memory/index.js',
   'plugins/whale-memory/LICENSE',
   'plugins/whale-memory/README.md',
-  'plugins/pet/package.json',
-  'plugins/pet/dist/index.js',
-  'plugins/pet/desktop/main.cjs',
-  'plugins/pet/desktop/voice-hotkey.cjs',
-  'plugins/pet/desktop/voice-hotkey-win.cs',
   'plugins/whale-town-viewer/package.json',
   'plugins/whale-town-viewer/lib/index.js',
   'plugins/whale-town-viewer/lib/client.js',
@@ -88,9 +83,6 @@ const ALLOWED_IMAGES = new Set([
   'package/plugins/cloudmusic/docs/subtitle-clean.png',
   'package/plugins/cloudmusic/docs/theme-compare.png',
   'package/plugins/whale-town-viewer/icon.svg',
-  'package/plugins/pet/assets/coopanion.png',
-  'package/plugins/pet/assets/coopanion.svg',
-  'package/plugins/pet/desktop/icon.png',
 ])
 const IMAGE_RE = /\.(png|jpe?g|webp|gif|ico|icns|bmp|svg|ase|aseprite|psd|tga|tiff?)$/i
 const FORBIDDEN_RE = /(^|\/)(\.git|\.github|\.env|\.env\..*|\.npmrc|node_modules|id_rsa|id_ed25519|cookies?\.json|.*\.(pem|key|p12|pfx|onnx|pth|pt|ckpt|safetensors|gguf|bin|index|wav|mp3|flac|m4a|ogg|zip|7z|rar|exe|dll|node|tgz|asar))(\/|$)/i
@@ -162,6 +154,9 @@ function main() {
     const rels = new Set(files.map((f) => f.rel))
 
     for (const req of REQUIRED) if (!rels.has(req)) fail(`缺少必需文件：${req}`)
+    for (const rel of rels) {
+      if (rel.startsWith('plugins/pet/')) fail(`套件不应再携带桌宠插件（会覆盖独立安装的 Coopanion）：${rel}`)
+    }
 
     let total = 0
     for (const { full, rel } of files) {
@@ -185,23 +180,29 @@ function main() {
 
     if (rels.has('package.json')) {
       const pkg = JSON.parse(fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8'))
-  if (pkg.name !== 'dsh-companion-suite' || pkg.version !== '0.3.3') fail(`package.json 名称/版本不符：${pkg.name}@${pkg.version}`)
+      if (pkg.name !== 'dsh-companion-suite' || pkg.version !== '0.3.4') fail(`package.json 名称/版本不符：${pkg.name}@${pkg.version}`)
       if (pkg.license !== 'AGPL-3.0-or-later') fail(`package.json license 应为 AGPL-3.0-or-later，实际 ${pkg.license}`)
-      if (pkg.dependencies?.['@takboo/dsh-coopanion'] !== '0.4.27') fail('未以锁定版本依赖 @takboo/dsh-coopanion@0.4.27')
+      if (pkg.dependencies?.['@takboo/dsh-coopanion']) fail('根依赖不应再携带 @takboo/dsh-coopanion（会覆盖用户自己的定制桌宠）')
+      if (pkg.dependencies?.zod) fail('根依赖不应再携带 zod（仅旧内置桌宠使用）')
       if (pkg.dependencies && Object.keys(pkg.dependencies).some((k) => /cloudmusic|dialogue/.test(k))) fail('根依赖不应再单独依赖旧 cloudmusic/dialogue 插件（已内置）')
       if (pkg.private === true) fail('发布用 package.json 不能是 private')
+    }
+    if (rels.has('cordis.patch.yml')) {
+      const patchText = fs.readFileSync(path.join(pkgRoot, 'cordis.patch.yml'), 'utf8')
+      if (/^\s*- id: dsh-coopanion\b/m.test(patchText)) fail('cordis.patch.yml 不应再覆盖或停用 dsh-coopanion 宿主行')
+      if (/^\s*- id:\s*companion-suite-pet\b/m.test(patchText)) fail('cordis.patch.yml 不应再插入 companion-suite-pet')
     }
     const cmPkg = rels.has('plugins/cloudmusic/package.json') ? JSON.parse(fs.readFileSync(path.join(pkgRoot, 'plugins/cloudmusic/package.json'), 'utf8')) : null
     if (cmPkg && cmPkg.name !== 'dsh-cloudmusic-player') {
       // 兼容旧数据目录/工具名可保留原插件 id；只需确认存在。
       warnings.push(`plugins/cloudmusic 包名：${cmPkg.name}`)
     }
-  if (cmPkg && cmPkg.version !== '0.3.3') fail(`plugins/cloudmusic/package.json 版本不符：${cmPkg.version}`)
-    for (const sub of ['daily-progress', 'dfy-voice', 'whale-memory', 'whale-town-viewer', 'pet']) {
+    if (cmPkg && cmPkg.version !== '0.3.4') fail(`plugins/cloudmusic/package.json 版本不符：${cmPkg.version}`)
+    for (const sub of ['daily-progress', 'dfy-voice', 'whale-memory', 'whale-town-viewer']) {
       const rel = `plugins/${sub}/package.json`
       const subPkg = rels.has(rel) ? JSON.parse(fs.readFileSync(path.join(pkgRoot, rel), 'utf8')) : null
-  if (subPkg && subPkg.version !== '0.3.3') fail(`${rel} 版本不符：${subPkg.version}`)
-      if (subPkg && sub !== 'pet' && subPkg.license !== 'MIT') fail(`${rel} license 应为 MIT，实际 ${subPkg.license}`)
+      if (subPkg && subPkg.version !== '0.3.4') fail(`${rel} 版本不符：${subPkg.version}`)
+      if (subPkg && subPkg.license !== 'MIT') fail(`${rel} license 应为 MIT，实际 ${subPkg.license}`)
     }
     const maxFile = 5 * 1024 * 1024
     for (const { full, rel } of files) if (fs.statSync(full).size > maxFile) fail(`单文件过大（>5MB）：${rel}`)

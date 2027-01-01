@@ -159,7 +159,7 @@ test('基线不冒泡：开启时已经在放的歌不发；真正手动换歌�
   await custom.tickAt(1000)
   await custom.toStable('202', 2000)
   assert.equal(custom.followups.length, 1)
-  assert.match(custom.followups[0].content[0].text, /用小助手测试名的口吻/)
+  assert.match(custom.followups[0].content[0].text, /以小助手测试名的身份主动陪听/)
   // 发出后同一首继续/暂停继续都不重复
   h.state.elog = { ...h.state.elog, positionMs: 9000 }
   assert.equal(await h.tickAt(11500), false)

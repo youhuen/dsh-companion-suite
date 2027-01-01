@@ -1,7 +1,0 @@
-{
-  "name": "dsh-companion-suite-pet",
-  "version": "0.3.3",
-  "description": "Customized desktop pet runtime bundled with dsh-companion-suite (local voice hotkey, mouse guard, outfits). Artwork and models are not included.",
-  "license": "AGPL-3.0-or-later",
-  "main": "./dist/index.js"
-}

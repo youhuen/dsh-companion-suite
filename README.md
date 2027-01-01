@@ -1,14 +1,14 @@
 # 桌边陪伴套件 · dsh-companion-suite
 
-`dsh-companion-suite@0.3.3` 是一个面向 **DeepSeek Harness（DSH）** 的整合套件：把桌边对话、网易云音乐陪听、语音桥接与自动朗读、四层记忆宿主桥、鲸镇观景台、工作区共享进度卡，以及可选的桌宠语音静音闸门补丁，整理成**一个可安装、可卸载、可复现的包**。
+`dsh-companion-suite@0.3.4` 是一个面向 **DeepSeek Harness（DSH）** 的整合套件：把桌边对话、网易云音乐陪听、语音桥接与自动朗读、四层记忆宿主桥、鲸镇观景台、工作区共享进度卡，以及可选的桌宠语音静音闸门补丁，整理成**一个可安装、可卸载、可复现的包**。
 
-> **当前状态：`dsh-companion-suite@0.3.3`（2027-01-01 修复版）修复 0.3.2 桌宠重启后“窗口可见但不出图”的握手竞态：preload 在订阅 `pet:update` 后主动发送 `pet:frame-request`，主进程收到请求（以及 `pet:geometry-request`）时重发 `lastFrame`，窗口 `did-finish-load` 也补发最后一帧；发布门禁新增渲染器握手断言。0.3.2 的陪听 `role: 'user'` 修复与 0.3.1 的窗口可见性兜底、失效 pin 自愈、宿主会话容错均保留。0.3.0 已停止使用并从 npm latest 撤回（deprecated）。个人贴图/模型/缓存路径仍由 Electron userData 下 `pet-paths.json` 外置，市场更新套件不会冲掉它们。
+> **当前状态：`dsh-companion-suite@0.3.4`（2027-01-01 修复版）**：移除套件内置且不完整的 `plugins/pet` 宠物，不再停用或覆盖 `@takboo/dsh-coopanion` 宿主行，桌宠由使用者自己在 profile 中安装的原版/定制 Coopanion 提供，市场更新套件不会再顶掉它；`cordis.patch.yml` 不再插入 `companion-suite-pet`，根依赖不再携带 `@takboo/dsh-coopanion` 与 `zod`。陪听事件改为明确要求：每首歌先用 `web_search` / `web_fetch` 查歌曲、歌手、歌词或背景，并看网友评论，再结合自己的立场和感受多聊几句，不只报歌名和进度；查不到如实说明，不编造。0.3.0–0.3.3 因桌宠覆盖/回归问题已停止推荐使用（npm deprecated）。0.3.3 的握手修复与 0.3.2 陪听 `role: 'user'` 修复保留在相应历史版本说明中。
 
 ## 写在前面（个人自用）
 
 我们终于有自己的桌宠啦！这里是我和伙伴自用的小窝：不外卖、不营业，只是把我们喜欢的桌边陪伴功能整合在一起，按我们的需要一点点改过，再打包留给自己用。
 
-**里边有桌宠（桌面宠物）桌边互动**：桌宠本体使用可选上游 `@takboo/dsh-coopanion@0.4.27`，不随 npm tarball 强制安装；这里只收录我们的配置与改动，贴图不在 AGPL 授权范围内、不随包分发。
+**桌宠由独立的 `@takboo/dsh-coopanion@0.4.27` 提供**：使用者自行安装/配置（本机使用 profile `file:` 定制包）；本套件不打包、不插入、不覆盖、不停用它，贴图与定制语音层不随包分发。
 
 这个包里装着我们的桌边对话气泡面板（0.2.3 起未配置时默认绑定聊天记录工作区与桌宠 17897，并自动重建聊天）、网易云音乐陪听（0.2.4 起手动/非日推换歌缺歌名歌手时从 `PlayerService` 合并状态补全，且只在 `songId` 一致时采用）、语音工具与自动朗读（0.2.1 起分句边合成边播，首声不用等整段说完；0.2.2 起气泡与最终回复同一句只念一次；0.2.5 起支持按工作区隔离、静音暂存恢复、并行 GPU 推理与首块超时开场句兜底）、变声与 QQ 语音桥接、小鲸鱼四层记忆宿主桥、鲸镇观景台、共享进度卡只读注入（0.2.2 起支持只取摘要区），以及可选启用的桌宠语音静音闸门补丁。它们来自很多原作者的成果，我们只是把现有的东西整合并加上自己的改动；完整来源与许可逐一列在下面与出处文档里。
 
@@ -29,7 +29,7 @@
 | 鲸镇观景台 | **内置前端/宿主路由，服务外部** | `whale-town-viewer` 提供观景台页面与 `/whale-town/api/...` 路由：只读状态/聊天室、总开关（上线/休眠自动跑腿控制）。本机鲸镇服务、游戏/账号凭据与状态文件由使用者自备（**不随包**）；服务未启动时只读提示离线，不拖垮 DSH |
 | 工作区共享进度卡 | **内置（只读注入）** | `daily-progress` 插件按配置的 `targetWorkspace` 匹配工作区，把共享进度卡（默认路径由配置指定，如 `进度.md`）只读注入该工作区会话的系统提示；不写卡、不改配置；未配置时不注入 |
 | 桌宠语音静音闸门补丁 | **随包脚本，opt-in** | `scripts/coopanion-mute-gate.mjs`（`dsh-companion-mute-gate`、`pnpm patch:companion-mute-gate`）默认只检查不写；给**带定制语音输入层**的 `@takboo/dsh-coopanion` 副本的 `desktop/voice/asr.cjs` 与 `desktop/main.cjs` 打静音闸门补丁（20ms 帧 RMS + 10 百分位噪底、阈值 `max(0.003, 噪底×3)`、累计 ≥120ms 才算人声；静音直接返回空不加载模型）。不自动运行、不改 DSH profile；官方 npm 版无定制语音层时报告 `unsupported` 不写文件；详见 [`docs/COMPANION_MUTE_GATE.md`](./docs/COMPANION_MUTE_GATE.md) |
-| 桌宠本体（鲸鱼、动作、受限美术） | **外部可选** | 以锁定 npm 依赖引用 `@takboo/dsh-coopanion@0.4.27`；套件 tarball 不内嵌其源码、鲸鱼纹理或受限美术/托盘图标，桌宠功能不随安装自动启用，需使用者自行配置 |
+| 桌宠本体（鲸鱼、动作、受限美术） | **外部独立** | 由使用者自行安装 `@takboo/dsh-coopanion@0.4.27` / 定制包；0.3.4 起套件不携带、不锁定、不覆盖该依赖，tarball 不内嵌其源码、鲸鱼纹理或受限美术/托盘图标 |
 | 模型与推理引擎 | **不包含** | Qwen3-ASR、SenseVoice、yu01 RVC/索引、YuVoice Studio、GPT-SoVITS/coo123、little-whale-memory、鲸镇服务均为外部可选/自备，不打包、不下载、不假装内置；详见 [`docs/MODELS.md`](./docs/MODELS.md) 与 [`docs/OPTIONAL_ADDONS.md`](./docs/OPTIONAL_ADDONS.md) |
 
 功能矩阵的完整口径（含未装/未配置时的降级行为）见 [`docs/OPTIONAL_ADDONS.md`](./docs/OPTIONAL_ADDONS.md)。
@@ -68,7 +68,7 @@ dsh plugin --profile <测试用新profile> add <套件目录>\dist\dsh-companion
 - 「一起听歌 / 陪我听」→ `action: "listen_on"`；「先不陪了」→ `action: "listen_off"`；`listen_status` 查看开关、当前曲目、最近投递/跳过原因
 - 也可以用鼠标：DSH 右下角悬浮播放器**展开**后，底行「今日推荐」旁边的「陪听 · 开/关」小胶囊按钮（亮粉色实心=开、灰色描边=关），只切陪听开关，不暂停、点歌或改队列
 
-陪听事件只包含真实播放进度和曲名/歌手；助手不应编造歌词。`play_song` 只会向已登录的客户端发点播指令并复核是否切到目标曲，客户端未开、未登录、无版权或未确认成功时都会如实报错。
+陪听事件只包含真实播放进度和曲名/歌手；事件提示要求助手每首歌主动用 `web_search` / `web_fetch` 查歌曲/歌手/歌词或背景、看网友评论，再结合真实信息、自己的立场和感受多聊几句，不能只报歌名进度；查不到就如实说明，不得编造未查到的歌词、背景或评论。`play_song` 只会向已登录的客户端发点播指令并复核是否切到目标曲，客户端未开、未登录、无版权或未确认成功时都会如实报错。
 
 云音乐插件配置（在 DSH profile 的套件配置，或 `cordis.patch.yml` 对应 `companion-suite-cloudmusic.config`）：
 
@@ -142,5 +142,5 @@ pnpm pack --pack-destination dist   # 生成 dist/dsh-companion-suite-0.2.0.tgz
 - 并入的 `dsh-cloudmusic-player@0.6.2`（jx70）为 **MIT**；MIT 原文保留在 `plugins/cloudmusic/LICENSE` 与 `licenses/dsh-cloudmusic-player-MIT.txt`。我们在此基础上新增/修改的部分同样以 AGPL-3.0-or-later 发布，原版权与许可声明不变。
 - 源自 changjiang91 的 `dsh-dfy-voice` 为 **MIT**（保留 `plugins/dfy-voice/LICENSE`）；我们做了通用化配置等修改，修改部分按 AGPL-3.0-or-later。
 - 自研 `dsh-whale-memory`（宿主桥）、`dsh-whale-town-viewer`、`dsh-daily-progress` 与静音闸门脚本为 **MIT**（各自目录 `LICENSE`）；外部 `little-whale-memory` 为 LiuFeng2026 的独立工程，不随包。
-- `@takboo/dsh-coopanion` 为 **AGPL-3.0-or-later** 锁定依赖，其受限美术不随包、由使用者合规自备。
+- `@takboo/dsh-coopanion` 为 **AGPL-3.0-or-later** 外部独立桌宠依赖（0.3.4 起不再随套件锁定/打包），其受限美术不随包、由使用者合规自备。
 - 其余传递依赖与模型的许可证见 `THIRD_PARTY_NOTICES.md`、`licenses/`、`docs/MODELS.md`。本套件与 jx70、changjiang91、takboo、模型作者均无隶属或官方背书关系。

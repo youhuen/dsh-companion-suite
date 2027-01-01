@@ -593,3 +593,21 @@ test('关闭后不再观察；重新开启重新建立基线，不补发关闭�
   assert.equal(await h.service.tick(), false)
   assert.equal(h.sent.length, 0)
 })
+
+test('陪听事件提示：每首歌都要求联网查资料与网友评论，并说自己的看法，不只报歌名进度', async () => {
+  const h = harness()
+  h.service.enable()
+  await h.service.tick()
+  h.setState(song('7007', '测试陪听歌', '测试歌手'))
+  await h.service.tick()
+  h.advance(1001)
+  assert.equal(await h.service.tick(), true)
+  const text = h.sent[0].payload.content[0].text
+  assert.match(text, /web_search/)
+  assert.match(text, /web_fetch/)
+  assert.match(text, /评论/)
+  assert.match(text, /自己的立场和感受/)
+  assert.match(text, /不要只报歌名和进度/)
+  assert.match(text, /查不到.*如实/)
+  assert.doesNotMatch(text, /信息不够就简单说正在听这首/)
+})

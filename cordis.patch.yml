@@ -20,21 +20,9 @@
   disabled: true
 - id: daily-progress
   disabled: true
-# 0.3.1：桌宠本体改为本套件内置的定制版（本地语音热键/鼠标盾/自定装扮等），
-# 停用原版 @takboo/dsh-coopanion 宿主行，避免同时启动两个桌宠进程。
-- id: dsh-coopanion
-  disabled: true
+# 0.3.4：桌宠由使用者自行安装/配置的 @takboo/dsh-coopanion 提供，
+# 本套件不再插入 companion-suite-pet，也不再停用或覆盖 dsh-coopanion 宿主行。
 - insert:
-    - id: companion-suite-pet
-      name: ./plugins/pet/dist/index.js
-      config:
-        size: 180
-        roam: true
-        diagnostics: false
-        companionship: off
-        notifications: true
-        bubbleDurationMs: 12000
-        autoStart: true
     - id: companion-suite-cloudmusic
       name: ./plugins/cloudmusic/index.js
       config:
