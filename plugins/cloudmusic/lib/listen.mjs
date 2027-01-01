@@ -634,7 +634,7 @@ export class ListenService {
 
     const text = this.#eventText(snapshot, now)
     try {
-      await target.agent.followup({ content: [{ type: 'text', text }], source: { kind: this.cfg.sourceKind } })
+      await target.agent.followup({ role: 'user', content: [{ type: 'text', text }], source: { kind: this.cfg.sourceKind } })
     } catch (err) {
       this.counters.failed++
       this.lastSkip = { reason: 'failed', at: this.now(), songId: snapshot.id }

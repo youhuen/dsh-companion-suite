@@ -1,8 +1,8 @@
 # 桌边陪伴套件 · dsh-companion-suite
 
-`dsh-companion-suite@0.3.1` 是一个面向 **DeepSeek Harness（DSH）** 的整合套件：把桌边对话、网易云音乐陪听、语音桥接与自动朗读、四层记忆宿主桥、鲸镇观景台、工作区共享进度卡，以及可选的桌宠语音静音闸门补丁，整理成**一个可安装、可卸载、可复现的包**。
+`dsh-companion-suite@0.3.2` 是一个面向 **DeepSeek Harness（DSH）** 的整合套件：把桌边对话、网易云音乐陪听、语音桥接与自动朗读、四层记忆宿主桥、鲸镇观景台、工作区共享进度卡，以及可选的桌宠语音静音闸门补丁，整理成**一个可安装、可卸载、可复现的包**。
 
-> **当前状态：`dsh-companion-suite@0.3.1`（2027-01-01 修复版）把定制桌宠本体保留在内置 `plugins/pet`，并修好 0.3.0 暴露的启动与语音绑定回归：窗口启动可见性兜底（`show()` 回退、`window-ready`/`visibility-retry` 日志）、失效聊天 pin 的宿主机探测与自愈（`healChatPin`、快照缺 pin 时以宿主机探测为准）、pet host 单个损坏会话不再中断整个历史加载；0.3.1 须通过 `scripts/verify-release-gate.mjs` 发布门禁才允许上传。0.3.0 已停止使用并从 npm latest 撤回（deprecated），请安装 0.3.1。个人贴图/模型/缓存路径仍由 Electron userData 下 `pet-paths.json` 外置，市场更新套件不会冲掉它们。
+> **当前状态：`dsh-companion-suite@0.3.2`（2027-01-01 修复版）修复 0.3.1 的桌宠启动/语音绑定回归（窗口可见性兜底、失效 pin 自愈、宿主会话容错、发布门禁），并修复 0.3.1 陪听事件漏写 `role: "user"` 导致聊天会话历史校验失败的问题（`plugins/cloudmusic/lib/listen.mjs` 补 `role: 'user'`，检查门禁新增该项）。0.3.0 已停止使用并从 npm latest 撤回（deprecated）。个人贴图/模型/缓存路径仍由 Electron userData 下 `pet-paths.json` 外置，市场更新套件不会冲掉它们。
 
 ## 写在前面（个人自用）
 

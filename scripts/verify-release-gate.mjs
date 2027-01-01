@@ -3,7 +3,7 @@
  * 发布门禁：任何新 tgz 上传到 npm / GitHub Release 之前必须先跑本脚本。
  *
  * 用法：
- *   node scripts/verify-release-gate.mjs --tarball dist/dsh-companion-suite-0.3.1.tgz
+ *   node scripts/verify-release-gate.mjs --tarball dist/dsh-companion-suite-0.3.2.tgz
  *   node scripts/verify-release-gate.mjs            # 自动找 dist/ 下最新的 tgz
  *
  * 检查内容（任何一项失败都会以非 0 退出，禁止发布）：
@@ -83,6 +83,8 @@ try {
     const patch = fs.readFileSync(path.join(pkgRoot, 'cordis.patch.yml'), 'utf8')
     check('套件补丁: 内置桌宠入口存在', patch.includes('id: companion-suite-pet') && patch.includes('name: ./plugins/pet/dist/index.js'))
     check('套件补丁: 停用原版桌宠避免双进程', /- id: dsh-coopanion\s*\n\s*disabled: true/.test(patch))
+    const cmListen = fs.readFileSync(path.join(pkgRoot, 'plugins/cloudmusic/lib/listen.mjs'), 'utf8')
+    check('陪听事件: user/message 必须带 role user', /followup\(\{[^}]*role:\s*'user'/.test(cmListen))
   } finally {
     fs.rmSync(tmp, { recursive: true, force: true })
   }

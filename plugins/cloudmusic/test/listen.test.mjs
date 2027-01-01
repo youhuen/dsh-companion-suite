@@ -156,6 +156,7 @@ test('伙伴手动换到另一首，稳定播放 1 秒后只投递一次真实�
   assert.equal(h.sent.length, 1)
   const msg = h.sent[0]
   assert.equal(msg.sessionId, SESSION_A)
+  assert.equal(msg.payload.role, 'user')
   assert.equal(msg.payload.source.kind, LISTEN_DEFAULTS.sourceKind)
   assert.equal(msg.payload.content.length, 1)
   assert.equal(msg.payload.content[0].type, 'text')
