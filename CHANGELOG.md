@@ -1,5 +1,7 @@
 # 变更记录 · dsh-companion-suite
 
+本项目遵循语义化版本。**最新已发布：0.3.2（2027-01-01）已发布到公共 npm（`latest=0.3.2`、发布时间 `2027-01-01T14:32:43.874Z`、tarball 1,608,540 B、SHA256 `1d845eb1a1198b513225093e518a60f7af63720bd4dd83c8281c1331f5ecbfd3`）并创建 GitHub Release [`v0.3.2`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.3.2)（id `506556520`）；发布记录见 `docs/PUBLISHING.md` §4.12。0.3.1（`latest` 于 14:24:56Z，见 §4.11）与 0.2.5（§4.10）已发布；0.3.0 已从 latest 撤回并标记 deprecated。**
+
 本项目遵循语义化版本。**0.2.5（2026-12-31）已发布到公共 npm（`latest=0.2.5`、发布时间 `2026-12-31T15:13:34.263Z`）并创建 GitHub Release [`v0.2.5`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.5)；实际 registry 元数据、隔离验收与本机同步结果见 `docs/PUBLISHING.md` §4.10。** 上一个已发布版本是 `0.2.4`（2026-12-31，见 §4.9）、更早为 `0.2.3`（2026-12-31，见 §4.8）、`0.2.2`（2026-12-31，见 §4.7）、`0.2.1`（2026-12-31，含可选的圣诞装与防误触鼠标盾牌独立附件，见 §4.6）、`0.2.0`（2026-12-30）、`0.1.2`（2026-12-30）、`0.1.1`（2026-12-28）、`0.1.0`（2026-12-27）。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
 
 ## [0.3.2] — 2027-01-01 · 修复陪听事件缺 role 导致聊天历史校验失败
@@ -12,6 +14,7 @@
 - `scripts/verify-release-gate.mjs` 新增检查：云音乐 `listen.mjs` 的 `followup` 必须带 `role: 'user'`，防止回归；版本断言同步为 0.3.2。
 
 ### 发布状态
+- 2027-01-01 已发布到公共 npm 与 GitHub：latest=0.3.2，发布时间 2027-01-01T14:32:43.874Z，tarball 1,608,540 B，SHA256 1d845eb1a1198b513225093e518a60f7af63720bd4dd83c8281c1331f5ecbfd3；GitHub Release v0.3.2（id 506556520，published_at 2027-01-01T14:30:28Z）；公共隔离验收 ok=true；本机 desktop 同步 0.3.2 并校验文件哈希一致。
 - 根包与 `cloudmusic`/`daily-progress`/`dfy-voice`/`pet`/`whale-memory`/`whale-town-viewer` 子包均升 `0.3.2`（`plugins/dialogue` 保持 `0.1.0`）；发布元数据见 `docs/PUBLISHING.md` §4.12。
 
 ## [0.3.1] — 2027-01-01 · 修复 0.3.0 桌宠不显示/语音绑定回归，加入发布门禁
