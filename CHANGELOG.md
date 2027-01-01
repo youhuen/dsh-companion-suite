@@ -13,11 +13,11 @@
 - `cordis.patch.yml` 新增 `companion-suite-setup` 宿主行；版本升 0.3.5。
 
 ### 发布状态
-- 待发布完成后回填（npm/GitHub/隔离验收数据）。
+- 已发布到公共 npm（`dsh-companion-suite@0.3.5`，`latest=0.3.5`，公共 tarball 已下载核对哈希）与 GitHub Release [`v0.3.5`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.3.5)（published `2027-01-01T16:22:37Z`，北京时间 2027-01-02 00:22）；本地 commit `b01b2b9`，远端发布提交 `cb7e558`。附件 `voice-openers-0.3.5.zip`（321,007 B，SHA256 `a7e9f636…`）已上传。公共 npm 全新 DSH_HOME 隔离验收 `ok=true`（7 个宿主行、setup 面板/路由、一键下载、试听全部通过）；本机已切到 0.3.5 并保留定制 Coopanion，健康检查全 PASS。详细记录见 `docs/PUBLISHING.md` §4.15。
 
 本项目遵循语义化版本。**0.3.3（2027-01-01）已发布到公共 npm（发布时间 `2027-01-01T14:49:28.487Z`）并创建 GitHub Release [`v0.3.3`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.3.3)，发布记录见 `docs/PUBLISHING.md` §4.13。该版本及其页面内 `@linxin666/dsh-pet` 说明有误：真实桌宠是独立 `@takboo/dsh-coopanion` 定制包；`@linxin666/dsh-pet` 0.4.37 已于本机移除；0.3.0–0.3.3 均已 deprecated，并被 0.3.4 取代。**
 
-本项目遵循语义化版本。**0.3.4（2027-01-01）为当前版本并已发布到公共 npm（`latest=0.3.4`，发布时间 `2027-01-01T15:37:44.183Z`）与 GitHub Release [`v0.3.4`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.3.4)**：移除套件内置且不完整的桌宠插件 `plugins/pet`，不再停用/覆盖 `@takboo/dsh-coopanion`，桌宠由独立的 Coopanion（本机为 profile `file:` 定制版）提供；陪听事件改为明确要求联网查歌曲资料与网友评论并说自己的看法。0.3.0–0.3.3 因桌宠覆盖/回归问题已停止推荐使用（npm deprecated、GitHub Release 标为 pre-release 并附弃用警告），详细元数据、弃用与验收记录见 `docs/PUBLISHING.md` §4.14。
+本项目遵循语义化版本。**0.3.4（2027-01-01）已发布到公共 npm（发布时间 `2027-01-01T15:37:44.183Z`）与 GitHub Release [`v0.3.4`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.3.4)**：移除套件内置且不完整的桌宠插件 `plugins/pet`，不再停用/覆盖 `@takboo/dsh-coopanion`，桌宠由独立的 Coopanion（本机为 profile `file:` 定制版）提供；陪听事件改为明确要求联网查歌曲资料与网友评论并说自己的看法。0.3.0–0.3.3 因桌宠覆盖/回归问题已停止推荐使用（npm deprecated、GitHub Release 标为 pre-release 并附弃用警告），详细元数据、弃用与验收记录见 `docs/PUBLISHING.md` §4.14。
 
 ## [0.3.4] — 2027-01-01 · 移除内置桌宠覆盖，陪听改为查资料+看评论+自己的看法
 
