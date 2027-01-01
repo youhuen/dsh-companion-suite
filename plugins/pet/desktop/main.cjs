@@ -968,7 +968,15 @@ app.whenReady().then(async () => {
     displays.publish();
   });
   ipcMain.on('pet:geometry-request', event => {
-    if (event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame) displays.publish();
+    if (event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame) {
+      displays.publish();
+      if (lastFrame) event.sender.send('pet:update', lastFrame);
+    }
+  });
+  ipcMain.on('pet:frame-request', event => {
+    if (event.sender === win.webContents && event.senderFrame === win.webContents.mainFrame && lastFrame) {
+      event.sender.send('pet:update', lastFrame);
+    }
   });
   ipcMain.on('pet:diagnostics-response', (event, message) => {
     if (event.sender !== win.webContents || event.senderFrame !== win.webContents.mainFrame || options?.diagnostics !== true || !diagnosticRead || message?.requestId !== diagnosticRead.requestId) return;

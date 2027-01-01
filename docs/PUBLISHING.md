@@ -218,11 +218,18 @@ $bin = '<DSH 安装目录>\resources\app.asar\dsh\node_modules\@deepseek-ai\dsh\
 ### 4.12 0.3.2 预检、发布与公共 npm 隔离验收（2027-01-01）
 - 发现聊天工作区历史加载失败：session-618d2648-3b93-489d-bebd-1c8d414ae35f 有 8 条 user/message（seq 45/54/63/71/197/213/229/245）缺 role="user"（source.kind=cloudmusic-listen），DSH 校验失败。
 - 修复 plugins/cloudmusic/lib/listen.mjs 的 followup 调用补 role:'user'；test/listen.test.mjs 断言 payload.role==='user'；verify-release-gate.mjs 新增门禁检查；版本升 0.3.2（根包、cloudmusic/daily-progress/dfy-voice/pet/whale-memory/whale-town-viewer；dialogue 保持 0.1.0）。
-- 备份会话与插件文件到 B:\桌宠\backups\20270101-session-role-fix\；离线修复脚本 B:\日常\token-opt\repair-session-roles.mjs 仅给该会话 8 条事件原子补 role，decompressed 395900→396012，recompressed 168950→107770；用 DSH 自己的 adoptSessionEvent 校验 258/258 通过。
+- 备份会话与插件文件到个人备份目录；离线修复脚本仅给该会话 8 条事件原子补 role，decompressed 395900→396012，recompressed 168950→107770；用 DSH 自己的 adoptSessionEvent 校验 258/258 通过。
 - 测试：根 78/78、listen 21/21、cloudmusic 166/166、licenses 22 包通过；pnpm pack 产出 dist/dsh-companion-suite-0.3.2.tgz（1,608,540 B，SHA256 1d845eb1a1198b513225093e518a60f7af63720bd4dd83c8281c1331f5ecbfd3，shasum 52a5450a936620302a2859f3026d63f0251fc62c，integrity sha512-cNBNJW4Dy2ZoSxpWoQ6DVwCVN3X+8RLiexGeLG8b25VBgzAi0ZjgakAqv2Q2Fs2OogXBKsviEQCGEixZ3rXcjg==）；verify-release-gate 全过（含陪听事件 role 检查）。
 - 发布：本地提交 316dbf120d61629ecc2a7021118cbbd5ef668d41；经 GitHub API 基于远端 main 创建发布提交 66a0b62a44083e3381c6510c25a35a3bb866f037 与 annotated tag v0.3.2（对象 36ec2ee75a0fdec31042ffa0352f94aca4b5df8c）；GitHub Release v0.3.2（id 506556520，published_at 2027-01-01T14:30:28Z，非草稿非预发布，无新附件）；npm publish 0.3.2 成功（2027-01-01T14:32:43.874Z，npm latest=0.3.2），公共 tarball 下载 1,608,540 B 哈希与本地一致。
 - 公共 npm 隔离验收：全新 DSH_HOME verify-0.3.2-20270101、profile suite-public-0320 从公共 npm 安装 dsh-companion-suite@0.3.2，doctor 通过、dump-config 7 个 companion-suite-* 行齐全、隔离 web 首页 200（dialogue+cloudmusic client）、health/state ok=true；安装版 listen.mjs 含 role:'user'；RESULT ok=true（report-local.json）。
 - 本机 desktop profile 已更新依赖 0.3.2（pnpm install --ignore-scripts --prefer-offline），核对 package.json、plugins/cloudmusic/lib/listen.mjs、listen.test.mjs、scripts/verify-release-gate.mjs、plugins/dfy-voice/autospeak.js、plugins/pet/desktop/main.cjs 与公共包安装副本 SHA256 全一致；重载 include:companion-suite-cloudmusic（false→true，均 applied），chat-pin 保持 session-618d2648...；修复后的会话文件再次通过 DSH 校验 258/258。
+
+### 4.13 0.3.3 预检、发布与公共 npm 隔离验收（2027-01-01）
+- 现象：0.3.2 重启后桌宠窗口 `visible` 但透明空白；根因是宿主 `plugins/pet/dist/index.js` 在子进程 ready 后立即发送 `init`，而渲染器模块执行晚于 `did-finish-load`，host init 丢失导致 `#pet` 永远 `hidden`、`render()` 不执行。
+- 修复：`plugins/pet/desktop/preload.cjs` 的 `subscribe()` 注册监听后发送 `pet:frame-request`；`desktop/main.cjs` 新增 `pet:frame-request` 监听并重发 `lastFrame`，`pet:geometry-request` 路径也重发 `lastFrame`；`did-finish-load` 原有补发保留。
+- 门禁与版本：`scripts/verify-release-gate.mjs` 新增 preload 补帧请求、main 重发、geometry-request 重发三项断言；`verify-pack.mjs` 版本断言改 0.3.3；根包与 `cloudmusic`/`daily-progress`/`dfy-voice`/`pet`/`whale-memory`/`whale-town-viewer` 子包升 0.3.3（`dialogue` 保持 0.1.0）；README/CHANGELOG 更新。
+- 本机预验证：源码与 installed 同步后经 plugin_manager 停/启 `include:companion-suite-pet`，CUA 截 DSH 主窗连续 5 轮见到桌宠与气泡（14:39:16Z 起，最后截图对象 sha256 `f1b7cee8…a899ff`）；pet 透明窗口自身 PrintWindow 截图为白色，不能作为出图依据。
+- 待发布：测试、打包、门禁、公共 npm 隔离验收、GitHub Release/npm 发布与本机升级结果在完成后回填本节。
 
 ## 5. 向 awesome-dsh-plugin 提 PR（PR #27923 已于 2026-12-29 合并；0.2.0 条目描述更新 PR #28339 于 2026-12-30 提交，待审阅）
 

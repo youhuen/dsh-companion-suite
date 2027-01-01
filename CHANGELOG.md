@@ -1,8 +1,22 @@
 # 变更记录 · dsh-companion-suite
 
-本项目遵循语义化版本。**最新已发布：0.3.2（2027-01-01）已发布到公共 npm（`latest=0.3.2`、发布时间 `2027-01-01T14:32:43.874Z`、tarball 1,608,540 B、SHA256 `1d845eb1a1198b513225093e518a60f7af63720bd4dd83c8281c1331f5ecbfd3`）并创建 GitHub Release [`v0.3.2`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.3.2)（id `506556520`）；发布记录见 `docs/PUBLISHING.md` §4.12。0.3.1（`latest` 于 14:24:56Z，见 §4.11）与 0.2.5（§4.10）已发布；0.3.0 已从 latest 撤回并标记 deprecated。**
+本项目遵循语义化版本。**0.3.3（2027-01-01）为候选修复版：修复桌宠重启后窗口可见但不出图（渲染器 init 握手竞态）、补渲染器握手门禁；发布状态待发布后更新。最新已发布版本为 0.3.2（2027-01-01），发布记录见 `docs/PUBLISHING.md` §4.12。0.3.1（§4.11）与 0.2.5（§4.10）已发布；0.3.0 已从 latest 撤回并标记 deprecated。**
 
 本项目遵循语义化版本。**0.2.5（2026-12-31）已发布到公共 npm（`latest=0.2.5`、发布时间 `2026-12-31T15:13:34.263Z`）并创建 GitHub Release [`v0.2.5`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.5)；实际 registry 元数据、隔离验收与本机同步结果见 `docs/PUBLISHING.md` §4.10。** 上一个已发布版本是 `0.2.4`（2026-12-31，见 §4.9）、更早为 `0.2.3`（2026-12-31，见 §4.8）、`0.2.2`（2026-12-31，见 §4.7）、`0.2.1`（2026-12-31，含可选的圣诞装与防误触鼠标盾牌独立附件，见 §4.6）、`0.2.0`（2026-12-30）、`0.1.2`（2026-12-30）、`0.1.1`（2026-12-28）、`0.1.0`（2026-12-27）。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
+
+## [0.3.3] — 2027-01-01 · 修复桌宠重启后“窗口可见但不出图”的渲染器初始化竞态
+
+### 修复 · `plugins/pet`
+- `desktop/preload.cjs`：`subscribe()` 注册 `ipcRenderer.on('pet:update', listener)` 后发送 `pet:frame-request`，通知主进程渲染器已准备好接收当前帧。
+- `desktop/main.cjs`：新增 `ipcMain.on('pet:frame-request', ...)` 在收到请求时重发 `lastFrame`；`pet:geometry-request` 处理也补发 `lastFrame`；`did-finish-load` 时保留原有补发。解决主进程 `init` 消息早于渲染器模块执行、监听器尚未订阅导致丢失，`#pet` 一直 `hidden`、窗口透明空白的问题。
+- 本机先验证再发布：同步 installed 后经 plugin_manager 多次停/启 `include:companion-suite-pet`，CUA 截 DSH 主窗连续 5 轮都看到桌宠与气泡；随后对真实 DSH 重启再次验收。
+
+### 加强 · 发布门禁
+- `scripts/verify-release-gate.mjs` 新增渲染器握手断言：preload 订阅后发送 `pet:frame-request`；main 收到 `pet:frame-request` 时发送 `pet:update` lastFrame；`pet:geometry-request` 路径也重发 lastFrame。`scripts/verify-pack.mjs` 版本断言同步 0.3.3。
+
+### 发布状态
+- 待发布（本机验证已完成，git/Release/npm 发布后更新本节）。
+- 根包与 `cloudmusic`/`daily-progress`/`dfy-voice`/`pet`/`whale-memory`/`whale-town-viewer` 子包均升 `0.3.3`（`plugins/dialogue` 保持 `0.1.0`）。
 
 ## [0.3.2] — 2027-01-01 · 修复陪听事件缺 role 导致聊天历史校验失败
 

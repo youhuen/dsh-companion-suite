@@ -3,7 +3,7 @@
  * 发布门禁：任何新 tgz 上传到 npm / GitHub Release 之前必须先跑本脚本。
  *
  * 用法：
- *   node scripts/verify-release-gate.mjs --tarball dist/dsh-companion-suite-0.3.2.tgz
+ *   node scripts/verify-release-gate.mjs --tarball dist/dsh-companion-suite-0.3.3.tgz
  *   node scripts/verify-release-gate.mjs            # 自动找 dist/ 下最新的 tgz
  *
  * 检查内容（任何一项失败都会以非 0 退出，禁止发布）：
@@ -12,6 +12,7 @@
  *   3. 桌宠启动与语音绑定的关键回归代码不能丢：
  *      - desktop/main.cjs 具备窗口可见性兜底（window-ready / visibility-retry / show() fallback）；
  *      - desktop/main.cjs 具备失效 pin 的宿主机探测与自愈（healChatPin / pin-pending-host-check）；
+ *      - 渲染器握手：preload 订阅后发送 pet:frame-request，main 重发 lastFrame（防 init 早到丢失）；
  *      - desktop/main.cjs 与 voice-hotkey.cjs、voice-hotkey-win.cs 均随包交付；
  *      - host dist/index.js 单个损坏会话不得中断整个历史加载，且保留 chat-probe 处理；
  *   4. 打印版本、sha256 与报告 JSON，供发布记录与验收留档。
@@ -72,6 +73,10 @@ try {
     check('窗口兜底: show() fallback 存在', main.includes("if (win && !win.isDestroyed() && !win.isVisible()) win.show();"))
     check('窗口兜底: window-ready 日志存在', main.includes("voiceLog('window-ready'"))
     check('窗口兜底: visibility-retry 存在', main.includes("voiceLog('visibility-retry'"))
+    const preload = fs.readFileSync(path.join(pkgRoot, 'plugins/pet/desktop/preload.cjs'), 'utf8')
+    check('渲染器握手: preload 订阅后请求补帧', preload.includes("ipcRenderer.on('pet:update', listener)") && preload.includes("ipcRenderer.send('pet:frame-request')"))
+    check('渲染器握手: main 收到补帧请求后重发 lastFrame', main.includes("ipcMain.on('pet:frame-request'") && main.includes("event.sender.send('pet:update', lastFrame)"))
+    check('渲染器握手: geometry-request 也重发 lastFrame', /pet:geometry-request[\s\S]{0,220}if \(lastFrame\) event\.sender\.send\('pet:update', lastFrame\)/.test(main))
     check('语音自愈: healChatPin 存在', main.includes('function healChatPin('))
     check('语音自愈: 快照缺 pin 时可探测提交', main.includes("voiceLog('pin-pending-host-check'"))
     check('语音自愈: chat-rebind 保留', main.includes("voiceLog('chat-rebind'"))
