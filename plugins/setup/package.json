@@ -1,0 +1,44 @@
+{
+  "name": "dsh-companion-suite-setup",
+  "version": "0.3.5",
+  "private": true,
+  "description": "大肥鱼套件设置页：运行环境体检、缺失素材一键下载、语音试听。",
+  "license": "AGPL-3.0-or-later",
+  "author": "dsh-companion-suite contributors",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "assets",
+    "icon.svg",
+    "LICENSE",
+    "README.md"
+  ],
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle",
+    "companion",
+    "setup"
+  ],
+  "dependencies": {},
+  "engines": {
+    "node": ">=22.19"
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-modules"
+      ]
+    },
+    "icon": "./icon.svg"
+  }
+}

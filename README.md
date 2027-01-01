@@ -1,8 +1,8 @@
 # 桌边陪伴套件 · dsh-companion-suite
 
-`dsh-companion-suite@0.3.4` 是一个面向 **DeepSeek Harness（DSH）** 的整合套件：把桌边对话、网易云音乐陪听、语音桥接与自动朗读、四层记忆宿主桥、鲸镇观景台、工作区共享进度卡，以及可选的桌宠语音静音闸门补丁，整理成**一个可安装、可卸载、可复现的包**。
+`dsh-companion-suite@0.3.5` 是一个面向 **DeepSeek Harness（DSH）** 的整合套件：把桌边对话、网易云音乐陪听、语音桥接与自动朗读、四层记忆宿主桥、鲸镇观景台、工作区共享进度卡、安装体检面板，以及可选的桌宠语音静音闸门补丁，整理成**一个可安装、可卸载、可复现的包**。
 
-> **当前状态：`dsh-companion-suite@0.3.4`（2027-01-01 修复版，已发布到公共 npm `latest=0.3.4`）**：移除套件内置且不完整的 `plugins/pet` 宠物，不再停用或覆盖 `@takboo/dsh-coopanion` 宿主行，桌宠由使用者自己在 profile 中安装的原版/定制 Coopanion 提供，市场更新套件不会再顶掉它；`cordis.patch.yml` 不再插入 `companion-suite-pet`，根依赖不再携带 `@takboo/dsh-coopanion` 与 `zod`。陪听事件改为明确要求：每首歌先用 `web_search` / `web_fetch` 查歌曲、歌手、歌词或背景，并看网友评论，再结合自己的立场和感受多聊几句，不只报歌名和进度；查不到如实说明，不编造。0.3.0–0.3.3 因桌宠覆盖/回归问题已停止推荐使用（npm deprecated、GitHub Release 标为 pre-release 并附弃用警告）；0.3.3 的握手修复与 0.3.2 陪听 `role: 'user'` 修复保留在相应历史版本说明中。
+> **当前状态：`dsh-companion-suite@0.3.5`（2027-01-02，已发布到公共 npm `latest=0.3.5`）**：在 0.3.4 不覆盖独立 `@takboo/dsh-coopanion` 的基础上，陪听新增「暂停几秒后继续播放」的续播语音反馈（约 1 秒以上停顿、进度连续、30 秒冷却，不刷屏）；新增套件详情页的「运行环境与语音试听」面板：列出内置、可下载与外部依赖，缺的素材可一键下载并校验 SHA256，可试听内置示例语音；内置两条预合成开场语音 `opener-1/2.wav`（yu01 音色，仅作试听/兜底，不作为模型分发）。大型引擎/模型/宠物本体仍不随 npm 包附带：本页面提供真实体检与来源说明，自备组件与上游许可详见 `docs/SOURCES.md`；套件仍不捆绑、不覆盖 `@takboo/dsh-coopanion`。
 
 ## 写在前面（个人自用）
 
@@ -18,7 +18,7 @@
 
 ## 这个包带来什么
 
-一个 tarball 内含 **6 个宿主行插件**（`cordis.patch.yml` 统一注册），另附一个默认只检查、不自动运行的独立补丁脚本：
+一个 tarball 内含 **7 个宿主行插件**（`cordis.patch.yml` 统一注册），另附一个默认只检查、不自动运行的独立补丁脚本：
 
 | 能力 | 是否随包 | 说明 |
 |---|---|---|
@@ -28,9 +28,10 @@
 | 四层记忆（鲸鱼识海） | **内置宿主桥，外部工程** | `whale-memory` 插件提供 `whale_memory_recall`、`whale_memory_remember`、`whale_memory_diary`、`whale_memory_status`，每轮按用户消息召回旧事注入、支持写入与日记；实际记忆库由外部工程 `little-whale-memory V2.0.2` 提供（**不随包**），未安装时如实报错不崩 |
 | 鲸镇观景台 | **内置前端/宿主路由，服务外部** | `whale-town-viewer` 提供观景台页面与 `/whale-town/api/...` 路由：只读状态/聊天室、总开关（上线/休眠自动跑腿控制）。本机鲸镇服务、游戏/账号凭据与状态文件由使用者自备（**不随包**）；服务未启动时只读提示离线，不拖垮 DSH |
 | 工作区共享进度卡 | **内置（只读注入）** | `daily-progress` 插件按配置的 `targetWorkspace` 匹配工作区，把共享进度卡（默认路径由配置指定，如 `进度.md`）只读注入该工作区会话的系统提示；不写卡、不改配置；未配置时不注入 |
+| 安装体检与语音试听面板 | **内置（`plugins/setup`）** | 套件插件详情页内的「运行环境与语音试听」：体检内置组件/示例语音/本机 TTS 与 RVC 服务；缺失的示例语音包可**一键下载**（GitHub Release 小资产，SHA256 校验 + 解压到用户数据目录）；可选一句内置语音试听。大型引擎/模型仅显示就绪状态与来源说明，不伪造下载 |
 | 桌宠语音静音闸门补丁 | **随包脚本，opt-in** | `scripts/coopanion-mute-gate.mjs`（`dsh-companion-mute-gate`、`pnpm patch:companion-mute-gate`）默认只检查不写；给**带定制语音输入层**的 `@takboo/dsh-coopanion` 副本的 `desktop/voice/asr.cjs` 与 `desktop/main.cjs` 打静音闸门补丁（20ms 帧 RMS + 10 百分位噪底、阈值 `max(0.003, 噪底×3)`、累计 ≥120ms 才算人声；静音直接返回空不加载模型）。不自动运行、不改 DSH profile；官方 npm 版无定制语音层时报告 `unsupported` 不写文件；详见 [`docs/COMPANION_MUTE_GATE.md`](./docs/COMPANION_MUTE_GATE.md) |
 | 桌宠本体（鲸鱼、动作、受限美术） | **外部独立** | 由使用者自行安装 `@takboo/dsh-coopanion@0.4.27` / 定制包；0.3.4 起套件不携带、不锁定、不覆盖该依赖，tarball 不内嵌其源码、鲸鱼纹理或受限美术/托盘图标 |
-| 模型与推理引擎 | **不包含** | Qwen3-ASR、SenseVoice、yu01 RVC/索引、YuVoice Studio、GPT-SoVITS/coo123、little-whale-memory、鲸镇服务均为外部可选/自备，不打包、不下载、不假装内置；详见 [`docs/MODELS.md`](./docs/MODELS.md) 与 [`docs/OPTIONAL_ADDONS.md`](./docs/OPTIONAL_ADDONS.md) |
+| 模型与推理引擎 | **不包含（面板可体检/来源指引）** | Qwen3-ASR、SenseVoice、yu01 RVC/索引、YuVoice Studio、GPT-SoVITS/coo123、little-whale-memory、鲸镇服务仍为外部可选/自备，不打包、不假装内置；设置面板只探测服务是否在线并显示来源说明；详见 [`docs/MODELS.md`](./docs/MODELS.md) 与 [`docs/OPTIONAL_ADDONS.md`](./docs/OPTIONAL_ADDONS.md) |
 
 功能矩阵的完整口径（含未装/未配置时的降级行为）见 [`docs/OPTIONAL_ADDONS.md`](./docs/OPTIONAL_ADDONS.md)。
 
@@ -39,11 +40,11 @@
 要求：DSH `>=0.3.0-rc.4 <0.4.0`（`engines.dsh`；本次未改），Node.js `>=22.19`，pnpm 由 DSH 管理。套件已在 DSH `0.4.0-rc.2` 上做过隔离兼容验收。推荐从公共 npm 安装（显式写版本号）；也可用本地 tarball 离线安装：
 
 ```powershell
-# 从 npm 安装 0.2.5（刚发布 24 小时内请显式写版本号）
-dsh plugin --profile <你的profile> add dsh-companion-suite@0.3.0
+# 从 npm 安装 0.3.5（刚发布 24 小时内请显式写版本号）
+dsh plugin --profile <你的profile> add dsh-companion-suite@0.3.5
 
 # 或从仓库的本地 tarball 离线安装
-dsh plugin --profile <测试用新profile> add <套件目录>\dist\dsh-companion-suite-0.3.0.tgz
+dsh plugin --profile <测试用新profile> add <套件目录>\dist\dsh-companion-suite-0.3.5.tgz
 ```
 
 - **先在测试 profile 验证**，不要拿正在用的 `desktop` 当小白鼠；我们的预检也不动你的日常 profile。

@@ -124,3 +124,7 @@
 ## 4.5 `scripts/coopanion-mute-gate.mjs`（自研 opt-in 静音补丁，S10）
 
 默认只检查不写；`--package <目录> --apply` 才给带定制语音层（`desktop/voice/asr.cjs`、`desktop/main.cjs`）的 `@takboo/dsh-coopanion` 副本写静音闸门补丁，写前备份 `.dfy-mute-gate.bak`，`--revert` 回滚；官方 npm 版（无定制语音层）报告 `unsupported` 不写文件。不自动运行、不改 DSH profile、不随包复制上游源码。脚本及测试许可 MIT；目标 coopanion 仍为其 AGPL-3.0-or-later（不因本脚本改变）。详见 `docs/COMPANION_MUTE_GATE.md`。
+
+## 4.6 `plugins/setup`（自研安装体检与试听面板，AGPL-3.0-or-later）
+
+`index.js`、`client.js`、`icon.svg` 为套件自研（作者 dsh-companion-suite contributors，AGPL-3.0-or-later）；设置页挂载在 `plugins.bundle.settings`。`assets/opener-1.wav`、`assets/opener-2.wav` 是用本机 yu01 音色模型（GPT-SoVITS + YuVoice RVC）自产的预合成开场语，仅作试听/朗读兜底；音色授权为 CC BY-NC-SA 4.0（禁止商用/冒充），本套件不包含模型权重、引擎或调用账号。示例语音包下载仅指向本套件 GitHub Release 的小附件，SHA256 校验后解压到用户数据目录；YuVoice Studio / GPT-SoVITS 仅探测本机服务，不随包下载或分发，来源见 S5 与 `docs/MODELS.md`。

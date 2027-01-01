@@ -41,6 +41,7 @@ function harness(overrides = {}) {
   }
   const service = new ListenService({
     player,
+    config: overrides.config,
     defaultEnabled: overrides.defaultEnabled,
     log: (m) => logs.push(m),
     now: () => nowMs,
@@ -120,7 +121,7 @@ test('defaultEnabled:false 时保持旧行为：默认关闭、不装定时器�
   assert.equal(h.service.enabled, false)
 })
 
-test('开启时正在放的歌只当基线，不冒泡；同曲暂停继续/拖进度/调音量/重复日志都不触发', async () => {
+test('开启时正在放的歌只当基线，不冒泡；短暂停顿/拖进度/调音量/重复日志都不触发', async () => {
   const h = harness()
   h.service.enable()
   assert.equal(await h.service.tick(), false)
@@ -128,13 +129,17 @@ test('开启时正在放的歌只当基线，不冒泡；同曲暂停继续/拖�
   h.advance(5000)
   h.setState(song('1001', '起点的歌', '起点歌手', { playing: false, positionMs: 2000 }))
   assert.equal(await h.service.tick(), false)
+  // 短于 resumeMinPauseMs(1000ms) 的短暂停顿只算缓冲/误触，不触发续播反馈
+  h.advance(300)
   h.setState(song('1001', '起点的歌', '起点歌手', { playing: true, positionMs: 2200 }))
+  assert.equal(await h.service.tick(), false)
   h.advance(5000)
   assert.equal(await h.service.tick(), false)
   h.setState(song('1001', '起点的歌', '起点歌手', { playing: true, positionMs: 9000 }))
   assert.equal(await h.service.tick(), false)
   assert.equal(h.sent.length, 0)
   assert.equal(h.service.counters.delivered, 0)
+  assert.equal(h.service.counters.skippedResumeShort, 1)
 })
 
 test('伙伴手动换到另一首，稳定播放 1 秒后只投递一次真实事件到配置的聊天工作区当前聊天', async () => {
@@ -610,4 +615,125 @@ test('陪听事件提示：每首歌都要求联网查资料与网友评论，�
   assert.match(text, /不要只报歌名和进度/)
   assert.match(text, /查不到.*如实/)
   assert.doesNotMatch(text, /信息不够就简单说正在听这首/)
+})
+
+test('同曲暂停超过 1 秒后再继续：等稳定后投递一条续播事件，只读一句声音反馈，且不重复', async () => {
+  const h = harness()
+  h.setState(song('3003', '慢慢喜欢你', '莫文蔚'))
+  h.service.enable()
+  await h.service.tick()
+  h.advance(5000)
+  h.setState(song('3003', '慢慢喜欢你', '莫文蔚', { playing: false, positionMs: 2000 }))
+  assert.equal(await h.service.tick(), false)
+  h.advance(1500)
+  h.setState(song('3003', '慢慢喜欢你', '莫文蔚', { playing: true, positionMs: 2200 }))
+  assert.equal(await h.service.tick(), false)
+  assert.equal(h.service.resumePending.pausedMs, 1500)
+  h.advance(300)
+  assert.equal(await h.service.tick(), false)
+  h.advance(300)
+  assert.equal(await h.service.tick(), true)
+  assert.equal(h.sent.length, 1)
+  const text = h.sent[0].payload.content[0].text
+  assert.match(text, /暂停后又继续播放了/)
+  assert.match(text, /同一首歌，不是换歌/)
+  assert.match(text, /慢慢喜欢你/)
+  assert.match(text, /莫文蔚/)
+  assert.match(text, /15~40字/)
+  assert.match(text, /不要调用 web_search/)
+  assert.match(text, /自动朗读/)
+  assert.match(text, /不要用 pet_say/)
+  assert.equal(h.service.lastDelivered.kind, 'resume')
+  assert.equal(h.service.lastDelivered.pausedMs, 1500)
+  assert.equal(h.service.lastDelivered.songId, '3003')
+  assert.equal(h.service.counters.delivered, 1)
+  h.advance(5000)
+  h.setState(song('3003', '慢慢喜欢你', '莫文蔚', { playing: true, positionMs: 7300 }))
+  assert.equal(await h.service.tick(), false)
+  assert.equal(h.sent.length, 1)
+})
+
+test('暂停不足 1 秒不触发续播反馈', async () => {
+  const h = harness()
+  h.service.enable()
+  await h.service.tick()
+  h.setState(song('1001', '起点的歌', '起点歌手', { playing: false, positionMs: 2000 }))
+  await h.service.tick()
+  h.advance(900)
+  h.setState(song('1001', '起点的歌', '起点歌手', { playing: true, positionMs: 2100 }))
+  assert.equal(await h.service.tick(), false)
+  h.advance(2000)
+  assert.equal(await h.service.tick(), false)
+  assert.equal(h.sent.length, 0)
+  assert.equal(h.service.counters.skippedResumeShort, 1)
+})
+
+test('暂停后进度跳变（像切了位置/重新载入）不触发续播反馈', async () => {
+  const h = harness()
+  h.service.enable()
+  await h.service.tick()
+  h.setState(song('1001', '起点的歌', '起点歌手', { playing: false, positionMs: 2000 }))
+  await h.service.tick()
+  h.advance(2000)
+  h.setState(song('1001', '起点的歌', '起点歌手', { playing: true, positionMs: 9000 }))
+  assert.equal(await h.service.tick(), false)
+  h.advance(2000)
+  assert.equal(await h.service.tick(), false)
+  assert.equal(h.sent.length, 0)
+  assert.equal(h.service.counters.skippedResumeSeek, 1)
+})
+
+test('续播反馈有 30 秒冷却：短时间连续暂停继续只投递第一次，冷却后再恢复', async () => {
+  const h = harness()
+  h.service.enable()
+  await h.service.tick()
+  const pauseResume = async (pos) => {
+    h.setState(song('1001', '起点的歌', '起点歌手', { playing: false, positionMs: pos }))
+    await h.service.tick()
+    h.advance(1500)
+    h.setState(song('1001', '起点的歌', '起点歌手', { playing: true, positionMs: pos + 200 }))
+    await h.service.tick()
+    h.advance(600)
+    return h.service.tick()
+  }
+  assert.equal(await pauseResume(2000), true)
+  assert.equal(h.sent.length, 1)
+  assert.equal(await pauseResume(5000), false)
+  assert.equal(h.sent.length, 1)
+  assert.equal(h.service.counters.skippedResumeCooldown, 1)
+  h.advance(30001)
+  assert.equal(await pauseResume(9000), true)
+  assert.equal(h.sent.length, 2)
+})
+
+test('音乐插件自己的暂停/继续操作不会触发续播反馈', async () => {
+  const h = harness()
+  h.service.enable()
+  await h.service.tick()
+  h.player.emit('self-action', { action: 'pause' })
+  h.setState(song('1001', '起点的歌', '起点歌手', { playing: false, positionMs: 2000 }))
+  assert.equal(await h.service.tick(), false)
+  h.advance(1500)
+  h.setState(song('1001', '起点的歌', '起点歌手', { playing: true, positionMs: 2200 }))
+  assert.equal(await h.service.tick(), false)
+  h.advance(1000)
+  assert.equal(await h.service.tick(), false)
+  h.advance(7000)
+  assert.equal(await h.service.tick(), false)
+  assert.equal(h.sent.length, 0)
+  assert.equal(h.service.counters.delivered, 0)
+})
+
+test('resumeComment 关闭时不产生续播反馈', async () => {
+  const h = harness({ config: { resumeComment: false } })
+  h.service.enable()
+  await h.service.tick()
+  h.setState(song('1001', '起点的歌', '起点歌手', { playing: false, positionMs: 2000 }))
+  await h.service.tick()
+  h.advance(1500)
+  h.setState(song('1001', '起点的歌', '起点歌手', { playing: true, positionMs: 2200 }))
+  await h.service.tick()
+  h.advance(1000)
+  assert.equal(await h.service.tick(), false)
+  assert.equal(h.sent.length, 0)
 })

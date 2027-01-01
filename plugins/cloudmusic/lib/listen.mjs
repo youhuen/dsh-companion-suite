@@ -33,6 +33,12 @@ export const LISTEN_DEFAULTS = Object.freeze({
   cooldownMs: 8000,
   /** 自己换歌动作的兜底抑制时长（正常会在动作返回或看到新曲时提前解除） */
   selfTtlMs: 9000,
+  /** 暂停后重新播放的语音反馈：开关、最短暂停、稳定等待与冷却 */
+  resumeComment: true,
+  resumeMinPauseMs: 1000,
+  resumeSettleMs: 600,
+  resumeCooldownMs: 30000,
+  resumeSeekToleranceMs: 3000,
   voiceCheckTimeoutMs: 450,
   voiceHost: '127.0.0.1',
   voicePort: 17897,
@@ -155,6 +161,9 @@ export class ListenService {
     this.pending = null
     this.suppress = null
     this.lastNotifiedAt = 0
+    this.lastResumeAt = 0
+    this.paused = null
+    this.resumePending = null
     this.lastDelivered = null
     this.lastSkip = null
     this.lastSuppressed = null
@@ -243,6 +252,9 @@ export class ListenService {
       skippedNoTarget: 0,
       skippedStale: 0,
       failed: 0,
+      skippedResumeShort: 0,
+      skippedResumeSeek: 0,
+      skippedResumeCooldown: 0,
     }
   }
 
@@ -269,6 +281,9 @@ export class ListenService {
     this.pending = null
     this.suppress = null
     this.lastNotifiedAt = 0
+    this.lastResumeAt = 0
+    this.paused = null
+    this.resumePending = null
     this.lastDelivered = null
     this.lastSkip = null
     this.lastSuppressed = null
@@ -349,6 +364,10 @@ export class ListenService {
         settleMs: this.cfg.settleMs,
         cooldownMs: this.cfg.cooldownMs,
         selfTtlMs: this.cfg.selfTtlMs,
+        resumeComment: this.cfg.resumeComment,
+        resumeMinPauseMs: this.cfg.resumeMinPauseMs,
+        resumeSettleMs: this.cfg.resumeSettleMs,
+        resumeCooldownMs: this.cfg.resumeCooldownMs,
         chatCwd: this.cfg.chatCwd || '',
         assistantName: this.cfg.assistantName || '助手',
         pinEnabled: !!this.pinPath,
@@ -400,6 +419,8 @@ export class ListenService {
 
     if (id !== this.lastSeenId) {
       this.lastSeenId = id
+      this.paused = null
+      this.resumePending = null
       this.pending = {
         id,
         title,
@@ -416,7 +437,87 @@ export class ListenService {
     }
 
     const p = this.pending
-    if (!p || p.id !== id) return false
+    if (!p || p.id !== id) {
+      // 换歌稳定之后（pending 已清空）才观察「同曲暂停 → 继续/重新播放」。
+      // 切歌瞬间的缓冲/非播放态仍由上面的 pending 逻辑处理，不当作暂停反馈。
+      if (!this.cfg.resumeComment || (p && p.id === id)) return false
+      if (!es.playing) {
+        if (!this.paused || this.paused.id !== id) {
+          this.paused = {
+            id,
+            pausedAt: now,
+            positionMs: Math.max(0, Number(es.positionMs) || 0),
+            title,
+            artist,
+          }
+          // 重新暂停时，丢弃尚未投递的续播观察；以这次暂停为准。
+          if (this.resumePending && this.resumePending.id === id) this.resumePending = null
+        }
+        return false
+      }
+      const positionMs = Math.max(0, Number(es.positionMs) || 0)
+      const durationMs = Math.max(0, Number(es.durationMs) || 0)
+      if (this.paused && this.paused.id === id) {
+        const prev = this.paused
+        const pausedFor = now - prev.pausedAt
+        const pausedAtPos = prev.positionMs
+        this.paused = null
+        if (pausedFor < this.cfg.resumeMinPauseMs) {
+          this.counters.skippedResumeShort++
+          this.lastCandidate = { songId: id, title, artist, at: now, kind: 'resume-too-short' }
+          return false
+        }
+        if (Math.abs(positionMs - pausedAtPos) > this.cfg.resumeSeekToleranceMs) {
+          this.counters.skippedResumeSeek++
+          this.lastCandidate = { songId: id, title, artist, at: now, kind: 'resume-seek' }
+          return false
+        }
+        this.resumePending = {
+          id,
+          title: title || prev.title || '',
+          artist: artist || prev.artist || '',
+          durationMs,
+          pausedAt: prev.pausedAt,
+          pausedMs: pausedFor,
+          resumedAt: now,
+          positionMs,
+        }
+        this.lastCandidate = { songId: id, title: this.resumePending.title, artist: this.resumePending.artist, at: now, kind: 'resume' }
+        return false
+      }
+      const rp = this.resumePending
+      if (!rp || rp.id !== id) return false
+      if (title) rp.title = title
+      if (artist) rp.artist = artist
+      if (durationMs > 0) rp.durationMs = durationMs
+      if (now - rp.resumedAt < this.cfg.resumeSettleMs) return false
+      this.resumePending = null
+      if (this.lastResumeAt && now - this.lastResumeAt < this.cfg.resumeCooldownMs) {
+        this.#skip('skippedResumeCooldown', { songId: id })
+        return false
+      }
+      const snapshot = {
+        id,
+        title: rp.title,
+        artist: rp.artist,
+        durationMs: rp.durationMs,
+        positionMs,
+        observedAt: rp.resumedAt,
+        kind: 'resume',
+        pausedMs: rp.pausedMs,
+      }
+      this.busy = true
+      try {
+        const ok = await this.#deliver(snapshot, now)
+        if (ok) {
+          this.lastNotifiedAt = this.now()
+          this.lastResumeAt = now
+        }
+        return ok
+      } finally {
+        this.busy = false
+      }
+    }
 
     if (!es.playing) {
       // 切歌瞬间客户端日志可能出现短暂非播放态（缓冲/切轨）。最长等待窗口内
@@ -537,6 +638,18 @@ export class ListenService {
     const title = snapshot.title || '歌名暂未识别'
     const artist = snapshot.artist || '歌手暂未识别'
     const total = snapshot.durationMs > 0 ? ` / ${clock(snapshot.durationMs)}` : ''
+    if (snapshot.kind === 'resume') {
+      const pausedSec = Math.max(1, Math.round((Number(snapshot.pausedMs) || 0) / 1000))
+      return [
+        '【陪听事件 · 暂停后又继续播放了】（同一首歌，不是换歌）',
+        `这不是伙伴发来的话，而是陪听插件读到本机网易云把同一首歌暂停了约 ${pausedSec} 秒后又继续/重新播放，自动送来的事件。`,
+        `现在播放：《${title}》${artist ? ` - ${artist}` : ''}`,
+        `真实进度：${clock(snapshot.positionMs)}${total}（来自网易云客户端日志 elog，songId=${snapshot.id}）`,
+        `事件时间：${localTime(at)}`,
+        `请以${persona}的身份，用一句话（约15~40字）自然接上，像朋友回到刚才那首歌一样说一句真实的听感；不要重复报歌名和进度，不要调用 web_search 或任何工具，不要编造歌词/评论，也不要操作播放器。`,
+        '这条回复会被自动朗读；请只说这一小句，不要用 pet_say 另行冒泡，不要分点或长篇解释。',
+      ].join('\n')
+    }
     return [
       '【陪听事件 · 本机网易云真的换歌了】',
       '这不是伙伴发来的话，而是 cloudmusic-player 的陪听插件读到本机网易云确实换到了另一首歌，自动送来的事件；你刚才没有点歌或切歌。',
@@ -649,11 +762,13 @@ export class ListenService {
       songId: snapshot.id,
       title: snapshot.title,
       artist: snapshot.artist,
+      kind: snapshot.kind || 'change',
+      ...(snapshot.kind === 'resume' ? { pausedMs: snapshot.pausedMs } : {}),
       at: now,
       sessionId: target.sessionId,
       rebound: !!target.rebound,
     }
-    this.log(`已投递换歌事件：songId=${snapshot.id}`)
+    this.log(`${snapshot.kind === 'resume' ? '已投递续播事件' : '已投递换歌事件'}：songId=${snapshot.id}`)
     return true
   }
 }

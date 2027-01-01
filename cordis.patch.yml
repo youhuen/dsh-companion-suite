@@ -95,3 +95,8 @@
         maxChars: 1600
         order: 946
         statusFile: ''
+    - id: companion-suite-setup
+      name: ./plugins/setup/index.js
+      config:
+        rootDir: ''
+        manifestPath: ''

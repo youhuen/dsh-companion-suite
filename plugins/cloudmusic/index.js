@@ -223,6 +223,31 @@ export const Config = z.object({
     .max(65535)
     .default(17897)
     .description('可选：桌宠/语音宿主端口；检测不到或接口不可用时陪听会安静跳过，不假称已投递'),
+  listenResumeComment: z
+    .boolean()
+    .default(true)
+    .description('同曲暂停超过 listenResumeMinPauseMs 后再继续/重新播放时，让陪听助手说一句语音反馈'),
+  listenResumeMinPauseMs: z
+    .number()
+    .step(100)
+    .min(500)
+    .max(10000)
+    .default(1000)
+    .description('暂停至少多久才算一次「暂停后继续」，短于此时长的缓冲/误触不触发'),
+  listenResumeSettleMs: z
+    .number()
+    .step(100)
+    .min(200)
+    .max(5000)
+    .default(600)
+    .description('恢复播放后稳定观察多久才投递续播反馈'),
+  listenResumeCooldownMs: z
+    .number()
+    .step(1000)
+    .min(5000)
+    .max(300000)
+    .default(30000)
+    .description('两次续播反馈之间的冷却（毫秒）'),
 })
 
 /** 默认配置；用户可以在 profile 的 patch 层覆盖（升级不丢） */
@@ -254,6 +279,10 @@ export const DEFAULTS = {
   listenPinPath: '',
   listenVoiceHost: '127.0.0.1',
   listenVoicePort: 17897,
+  listenResumeComment: true,
+  listenResumeMinPauseMs: 1000,
+  listenResumeSettleMs: 600,
+  listenResumeCooldownMs: 30000,
   requestTimeoutMs: PLAYER_DEFAULTS.requestTimeoutMs,
   restartLimit: PLAYER_DEFAULTS.restartLimit,
 }
@@ -362,6 +391,10 @@ export function apply(ctx, config) {
       assistantName: getConfig().listenAssistantName,
       voiceHost: getConfig().listenVoiceHost,
       voicePort: getConfig().listenVoicePort,
+      resumeComment: getConfig().listenResumeComment,
+      resumeMinPauseMs: getConfig().listenResumeMinPauseMs,
+      resumeSettleMs: getConfig().listenResumeSettleMs,
+      resumeCooldownMs: getConfig().listenResumeCooldownMs,
     },
     pinPath: getConfig().listenPinPath || undefined,
   })

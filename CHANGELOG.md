@@ -1,5 +1,20 @@
 # 变更记录 · dsh-companion-suite
 
+本项目遵循语义化版本。**0.3.5（2027-01-02）为当前版本**：陪听新增暂停后续播语音反馈；新增套件设置页「运行环境与语音试听」面板（体检、缺失示例语音包一键下载、内置语音试听）；新增 `plugins/setup` 宿主行（共 7 个），套件仍不捆绑或覆盖 `@takboo/dsh-coopanion`。详细发布元数据见 `docs/PUBLISHING.md` §4.15。
+
+## [0.3.5] — 2027-01-02 · 暂停续播反馈与安装体检/试听面板
+
+### 新增 · 网易云陪听续播反馈
+- `plugins/cloudmusic/lib/listen.mjs`：同一首歌暂停 ≥1 秒后继续播放、进度连续（容差 3 秒）且稳定 600ms，投递一次「陪听事件 · 暂停后又继续播放了」；默认 30 秒冷却；提示模型只用约 15~40 字自然接一句、不调用工具/不操作播放器，避免刷屏与延迟。新增 `listenResumeComment/listenResumeMinPauseMs/listenResumeSettleMs/listenResumeCooldownMs` 配置。
+- `plugins/cloudmusic/test/listen.test.mjs` 新增 6 项回归（触发与去重、短暂停、进度跳变、冷却、自身动作抑制、关闭开关）。
+
+### 新增 · 套件设置页与缺失组件下载
+- `plugins/setup/`：健康体检（内置素材、示例语音包、YuVoice/GPT-SoVITS 服务探测）与语音试听面板；`/api/companion-suite-setup/*` 路由，支持示例语音包（GitHub Release 资产 `voice-openers-0.3.5.zip`）流式下载、SHA256 校验、解压、取消与状态轮询，以及内置预合成开场语音试听。大型引擎/模型不随包、不伪造下载，只显示状态与来源说明。
+- `cordis.patch.yml` 新增 `companion-suite-setup` 宿主行；版本升 0.3.5。
+
+### 发布状态
+- 待发布完成后回填（npm/GitHub/隔离验收数据）。
+
 本项目遵循语义化版本。**0.3.3（2027-01-01）已发布到公共 npm（发布时间 `2027-01-01T14:49:28.487Z`）并创建 GitHub Release [`v0.3.3`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.3.3)，发布记录见 `docs/PUBLISHING.md` §4.13。该版本及其页面内 `@linxin666/dsh-pet` 说明有误：真实桌宠是独立 `@takboo/dsh-coopanion` 定制包；`@linxin666/dsh-pet` 0.4.37 已于本机移除；0.3.0–0.3.3 均已 deprecated，并被 0.3.4 取代。**
 
 本项目遵循语义化版本。**0.3.4（2027-01-01）为当前版本并已发布到公共 npm（`latest=0.3.4`，发布时间 `2027-01-01T15:37:44.183Z`）与 GitHub Release [`v0.3.4`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.3.4)**：移除套件内置且不完整的桌宠插件 `plugins/pet`，不再停用/覆盖 `@takboo/dsh-coopanion`，桌宠由独立的 Coopanion（本机为 profile `file:` 定制版）提供；陪听事件改为明确要求联网查歌曲资料与网友评论并说自己的看法。0.3.0–0.3.3 因桌宠覆盖/回归问题已停止推荐使用（npm deprecated、GitHub Release 标为 pre-release 并附弃用警告），详细元数据、弃用与验收记录见 `docs/PUBLISHING.md` §4.14。
