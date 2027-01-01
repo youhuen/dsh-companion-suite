@@ -1,8 +1,8 @@
 # 桌边陪伴套件 · dsh-companion-suite
 
-`dsh-companion-suite@0.2.5` 是一个面向 **DeepSeek Harness（DSH）** 的整合套件：把桌边对话、网易云音乐陪听、语音桥接与自动朗读、四层记忆宿主桥、鲸镇观景台、工作区共享进度卡，以及可选的桌宠语音静音闸门补丁，整理成**一个可安装、可卸载、可复现的包**。
+`dsh-companion-suite@0.3.1` 是一个面向 **DeepSeek Harness（DSH）** 的整合套件：把桌边对话、网易云音乐陪听、语音桥接与自动朗读、四层记忆宿主桥、鲸镇观景台、工作区共享进度卡，以及可选的桌宠语音静音闸门补丁，整理成**一个可安装、可卸载、可复现的包**。
 
-> **当前状态：`dsh-companion-suite@0.2.5`（2026-12-31）完善自动朗读：支持 `targetCwd` 只让目标工作区会话触发朗读（其他工作区的传话不再打断）、按住语音输入静音时暂存未开始播放的句子并在松开后补读、气泡与最终回复近似重复时默认按 0.5 阈值去重；TTS 请求改用 `cut5` 分句 + 并行推理 + `batch_size=8`，新增首块超时预缓存开场句兜底与可选 `bufferAllChunks` 合并播放；同时包含 0.2.4 的陪听歌名歌手补全、0.2.3 的对话面板默认绑定与自动重建修复。GitHub Release `v0.2.5` 不带新附件；可选圣诞装与防误触鼠标盾牌独立附件（均不在 npm tarball 内）沿用 `v0.2.1` Release。** 本 README 顶部说明以 `0.2.5` 为准，实际发布元数据与隔离验收记录见 [`docs/PUBLISHING.md`](./docs/PUBLISHING.md) §4.10。已发布过的历史版本为 `0.1.0`（2026-12-27）、`0.1.1`（2026-12-28）、`0.1.2`（2026-12-30）、`0.2.0`（2026-12-30）、`0.2.1`（2026-12-31）、`0.2.2`（2026-12-31）、`0.2.3`（2026-12-31）、`0.2.4`（2026-12-31）；npm 上每个已发布版本的 tarball 都是不可变快照；发布后的状态说明只追加到 GitHub `main` 的文档提交，不改写已发布 tag 或 npm 快照。本包发在 [youhuen/dsh-companion-suite](https://github.com/youhuen/dsh-companion-suite)，**不会**发到 jx70、changjiang91、takboo 等原作者账号或原包名下。
+> **当前状态：`dsh-companion-suite@0.3.1`（2027-01-01 修复版）把定制桌宠本体保留在内置 `plugins/pet`，并修好 0.3.0 暴露的启动与语音绑定回归：窗口启动可见性兜底（`show()` 回退、`window-ready`/`visibility-retry` 日志）、失效聊天 pin 的宿主机探测与自愈（`healChatPin`、快照缺 pin 时以宿主机探测为准）、pet host 单个损坏会话不再中断整个历史加载；0.3.1 须通过 `scripts/verify-release-gate.mjs` 发布门禁才允许上传。0.3.0 已停止使用并从 npm latest 撤回（deprecated），请安装 0.3.1。个人贴图/模型/缓存路径仍由 Electron userData 下 `pet-paths.json` 外置，市场更新套件不会冲掉它们。
 
 ## 写在前面（个人自用）
 
@@ -40,10 +40,10 @@
 
 ```powershell
 # 从 npm 安装 0.2.5（刚发布 24 小时内请显式写版本号）
-dsh plugin --profile <你的profile> add dsh-companion-suite@0.2.5
+dsh plugin --profile <你的profile> add dsh-companion-suite@0.3.0
 
 # 或从仓库的本地 tarball 离线安装
-dsh plugin --profile <测试用新profile> add <套件目录>\dist\dsh-companion-suite-0.2.5.tgz
+dsh plugin --profile <测试用新profile> add <套件目录>\dist\dsh-companion-suite-0.3.0.tgz
 ```
 
 - **先在测试 profile 验证**，不要拿正在用的 `desktop` 当小白鼠；我们的预检也不动你的日常 profile。

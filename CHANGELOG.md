@@ -2,6 +2,30 @@
 
 本项目遵循语义化版本。**0.2.5（2026-12-31）已发布到公共 npm（`latest=0.2.5`、发布时间 `2026-12-31T15:13:34.263Z`）并创建 GitHub Release [`v0.2.5`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.5)；实际 registry 元数据、隔离验收与本机同步结果见 `docs/PUBLISHING.md` §4.10。** 上一个已发布版本是 `0.2.4`（2026-12-31，见 §4.9）、更早为 `0.2.3`（2026-12-31，见 §4.8）、`0.2.2`（2026-12-31，见 §4.7）、`0.2.1`（2026-12-31，含可选的圣诞装与防误触鼠标盾牌独立附件，见 §4.6）、`0.2.0`（2026-12-30）、`0.1.2`（2026-12-30）、`0.1.1`（2026-12-28）、`0.1.0`（2026-12-27）。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
 
+## [0.3.1] — 2027-01-01 · 修复 0.3.0 桌宠不显示/语音绑定回归，加入发布门禁
+
+### 修复 · `plugins/pet`
+- 窗口可见性兜底：`show()` 在 `showInactive()` 未生效时回退到 `win.show()`；加载后记录 `window-ready`，并按 250ms / 1.5s / 4s 重试可见性（`visibility-retry`），避免桌宠进程健康但窗口隐藏。
+- 语音目标自愈：新增 `healChatPin()` 在快照更新时探测失效 pin 并自动改绑到当前聊天工作区最新有效会话；快照尚未包含已 pin 会话时不再直接失败，改由宿主机 `chat-probe` 校验后提交；保留 `chat-rebind` 日志。
+- pet host：加载历史会话时逐条 try/catch，某一个损坏/已删除会话不会中断整批加载（否则聊天工作区会话缺失导致 `chat-pin-unavailable`）。
+- 个人配置迁移：旧 `dsh-coopanion` 偏好（size/roam/diagnostics/companionship/bubbleDurationMs）在 profile 中迁移到 `companion-suite-pet`。
+- 新增 `scripts/verify-release-gate.mjs` 发布门禁：核对版本、运行 `verify-pack`、检查窗口兜底/语音自愈/语音热键/宿主容错等关键标记；任何失败非 0 退出，禁止发布。
+
+### 撤回 · 0.3.0
+- 0.3.0 因启动隐藏与语音绑定回归已从 npm `latest` 撤回并标记 deprecated，GitHub Release 标为 pre-release 与警告；请安装 0.3.1。
+
+## [0.3.0] — 2027-01-01 · 定制桌宠并入套件，市场更新不再冲掉本地功能
+
+### 新增 · `plugins/pet`（源自 @takboo/dsh-coopanion 0.4.27，AGPL-3.0-or-later）
+- 套件内置定制桌宠宿主，停用原版 `dsh-coopanion` 宿主行（原版客户端仍由 @takboo 包提供），避免双开。
+- 保留本地语音输入热键（Windows voice-hotkey + Qwen3-ASR 1.7B int8）、按住说话静音联动、防误触鼠标盾偏好、yu01 触摸台词缓存、聊天会话 cwd 过滤与自动重绑。
+- 本机专属路径改由 Electron userData 下的 `pet-paths.json` 提供：`webRoot`（个人 web 根目录，含鲸鱼贴图与 outfits）、`asrQwenDir`、`asrSherpaDir`、`asrModelDir`、`yu01CacheDir`、`chatWorkspace`；未配置时回退包内 web 与 userData 默认目录。
+- 包内不含鲸鱼贴图、模型、语音缓存、密钥或个人路径；verify-pack 放行 3 个上游桌宠图标资源。
+
+### 构建与测试
+- 根 package.json 新增直接依赖 `zod@4.6.5`（pet 宿主解码用），pnpm-lock 同步；根/子包版本 0.3.0，`scripts/verify-pack.mjs` 断言更新。
+- 根测试 78/78、cloudmusic 166/166、autospeak 17/17、licenses 22 包全部通过；tarball 180 个文件，verify-pack 通过。
+
 ## [0.2.5] — 2026-12-31 · 自动朗读可靠性与 GPU 并行推理修复
 
 ### 修复 · `plugins/dfy-voice` 自动朗读

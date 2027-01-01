@@ -51,6 +51,11 @@ const REQUIRED = [
   'plugins/whale-memory/index.js',
   'plugins/whale-memory/LICENSE',
   'plugins/whale-memory/README.md',
+  'plugins/pet/package.json',
+  'plugins/pet/dist/index.js',
+  'plugins/pet/desktop/main.cjs',
+  'plugins/pet/desktop/voice-hotkey.cjs',
+  'plugins/pet/desktop/voice-hotkey-win.cs',
   'plugins/whale-town-viewer/package.json',
   'plugins/whale-town-viewer/lib/index.js',
   'plugins/whale-town-viewer/lib/client.js',
@@ -83,6 +88,9 @@ const ALLOWED_IMAGES = new Set([
   'package/plugins/cloudmusic/docs/subtitle-clean.png',
   'package/plugins/cloudmusic/docs/theme-compare.png',
   'package/plugins/whale-town-viewer/icon.svg',
+  'package/plugins/pet/assets/coopanion.png',
+  'package/plugins/pet/assets/coopanion.svg',
+  'package/plugins/pet/desktop/icon.png',
 ])
 const IMAGE_RE = /\.(png|jpe?g|webp|gif|ico|icns|bmp|svg|ase|aseprite|psd|tga|tiff?)$/i
 const FORBIDDEN_RE = /(^|\/)(\.git|\.github|\.env|\.env\..*|\.npmrc|node_modules|id_rsa|id_ed25519|cookies?\.json|.*\.(pem|key|p12|pfx|onnx|pth|pt|ckpt|safetensors|gguf|bin|index|wav|mp3|flac|m4a|ogg|zip|7z|rar|exe|dll|node|tgz|asar))(\/|$)/i
@@ -177,7 +185,7 @@ function main() {
 
     if (rels.has('package.json')) {
       const pkg = JSON.parse(fs.readFileSync(path.join(pkgRoot, 'package.json'), 'utf8'))
-  if (pkg.name !== 'dsh-companion-suite' || pkg.version !== '0.2.5') fail(`package.json 名称/版本不符：${pkg.name}@${pkg.version}`)
+  if (pkg.name !== 'dsh-companion-suite' || pkg.version !== '0.3.1') fail(`package.json 名称/版本不符：${pkg.name}@${pkg.version}`)
       if (pkg.license !== 'AGPL-3.0-or-later') fail(`package.json license 应为 AGPL-3.0-or-later，实际 ${pkg.license}`)
       if (pkg.dependencies?.['@takboo/dsh-coopanion'] !== '0.4.27') fail('未以锁定版本依赖 @takboo/dsh-coopanion@0.4.27')
       if (pkg.dependencies && Object.keys(pkg.dependencies).some((k) => /cloudmusic|dialogue/.test(k))) fail('根依赖不应再单独依赖旧 cloudmusic/dialogue 插件（已内置）')
@@ -188,12 +196,12 @@ function main() {
       // 兼容旧数据目录/工具名可保留原插件 id；只需确认存在。
       warnings.push(`plugins/cloudmusic 包名：${cmPkg.name}`)
     }
-  if (cmPkg && cmPkg.version !== '0.2.5') fail(`plugins/cloudmusic/package.json 版本不符：${cmPkg.version}`)
-    for (const sub of ['daily-progress', 'dfy-voice', 'whale-memory', 'whale-town-viewer']) {
+  if (cmPkg && cmPkg.version !== '0.3.1') fail(`plugins/cloudmusic/package.json 版本不符：${cmPkg.version}`)
+    for (const sub of ['daily-progress', 'dfy-voice', 'whale-memory', 'whale-town-viewer', 'pet']) {
       const rel = `plugins/${sub}/package.json`
       const subPkg = rels.has(rel) ? JSON.parse(fs.readFileSync(path.join(pkgRoot, rel), 'utf8')) : null
-  if (subPkg && subPkg.version !== '0.2.5') fail(`${rel} 版本不符：${subPkg.version}`)
-      if (subPkg && subPkg.license !== 'MIT') fail(`${rel} license 应为 MIT，实际 ${subPkg.license}`)
+  if (subPkg && subPkg.version !== '0.3.1') fail(`${rel} 版本不符：${subPkg.version}`)
+      if (subPkg && sub !== 'pet' && subPkg.license !== 'MIT') fail(`${rel} license 应为 MIT，实际 ${subPkg.license}`)
     }
     const maxFile = 5 * 1024 * 1024
     for (const { full, rel } of files) if (fs.statSync(full).size > maxFile) fail(`单文件过大（>5MB）：${rel}`)

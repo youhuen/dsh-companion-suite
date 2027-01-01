@@ -1,4 +1,4 @@
-# dsh-companion-suite@0.2.0 — bundle patch（单包承载全部宿主行）
+# dsh-companion-suite@0.3.1 — bundle patch（单包承载全部宿主行）
 #
 # 1) 先停用个人插件/旧重名插件的行，避免同时注册两套同名工具或路由：
 #    cloudmusic-player、dialogue-viewer、dfy-voice、whale-memory、
@@ -20,7 +20,21 @@
   disabled: true
 - id: daily-progress
   disabled: true
+# 0.3.1：桌宠本体改为本套件内置的定制版（本地语音热键/鼠标盾/自定装扮等），
+# 停用原版 @takboo/dsh-coopanion 宿主行，避免同时启动两个桌宠进程。
+- id: dsh-coopanion
+  disabled: true
 - insert:
+    - id: companion-suite-pet
+      name: ./plugins/pet/dist/index.js
+      config:
+        size: 180
+        roam: true
+        diagnostics: false
+        companionship: off
+        notifications: true
+        bubbleDurationMs: 12000
+        autoStart: true
     - id: companion-suite-cloudmusic
       name: ./plugins/cloudmusic/index.js
       config:
