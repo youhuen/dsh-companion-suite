@@ -1,8 +1,8 @@
 # 变更记录 · dsh-companion-suite
 
-本项目遵循语义化版本。**0.3.3（2027-01-01）已发布到公共 npm（`latest=0.3.3`，发布时间 `2027-01-01T14:49:28.487Z`）并创建 GitHub Release [`v0.3.3`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.3.3)，发布记录见 `docs/PUBLISHING.md` §4.13。补充更正：DSH 页面内可拖动/会跳的浮层桌宠是独立插件 `@linxin666/dsh-pet`（常驻 profile 依赖与 bundles），0.3.x 安装时它曾被依赖更新清掉，现已恢复为 0.4.37 并固定；此前把壁纸引擎的鲸鱼挂件误认作该桌宠，0.3.3 对 Electron `plugins/pet` 的修复尚未在真实重启后完成视觉验收。**
+本项目遵循语义化版本。**0.3.3（2027-01-01）已发布到公共 npm（发布时间 `2027-01-01T14:49:28.487Z`）并创建 GitHub Release [`v0.3.3`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.3.3)，发布记录见 `docs/PUBLISHING.md` §4.13。该版本及其页面内 `@linxin666/dsh-pet` 说明有误：真实桌宠是独立 `@takboo/dsh-coopanion` 定制包；`@linxin666/dsh-pet` 0.4.37 已于本机移除；0.3.0–0.3.3 均已 deprecated，并被 0.3.4 取代。**
 
-本项目遵循语义化版本。**0.3.4（2027-01-01）为当前版本**：移除套件内置且不完整的桌宠插件 `plugins/pet`，不再停用/覆盖 `@takboo/dsh-coopanion`，桌宠由独立的 Coopanion（本机为 profile `file:` 定制版）提供；陪听事件改为明确要求联网查歌曲资料与网友评论并说自己的看法。0.3.0–0.3.3 因桌宠覆盖/回归问题已停止推荐使用（npm 标记 deprecated），发布记录见 `docs/PUBLISHING.md` §4.14。
+本项目遵循语义化版本。**0.3.4（2027-01-01）为当前版本并已发布到公共 npm（`latest=0.3.4`，发布时间 `2027-01-01T15:37:44.183Z`）与 GitHub Release [`v0.3.4`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.3.4)**：移除套件内置且不完整的桌宠插件 `plugins/pet`，不再停用/覆盖 `@takboo/dsh-coopanion`，桌宠由独立的 Coopanion（本机为 profile `file:` 定制版）提供；陪听事件改为明确要求联网查歌曲资料与网友评论并说自己的看法。0.3.0–0.3.3 因桌宠覆盖/回归问题已停止推荐使用（npm deprecated、GitHub Release 标为 pre-release 并附弃用警告），详细元数据、弃用与验收记录见 `docs/PUBLISHING.md` §4.14。
 
 ## [0.3.4] — 2027-01-01 · 移除内置桌宠覆盖，陪听改为查资料+看评论+自己的看法
 
@@ -16,7 +16,8 @@
 - `plugins/cloudmusic/test/listen.test.mjs` 新增提示回归测试（web_search/web_fetch/评论/自己的立场和感受/不要只报歌名进度/查不到如实/不再出现“信息不够就简单说正在听这首”）；陪听单测 22/22、cloudmusic 167/167。
 
 ### 发布状态
-- 根包与 `cloudmusic`/`daily-progress`/`dfy-voice`/`whale-memory`/`whale-town-viewer` 子包升 `0.3.4`（`plugins/dialogue` 保持 `0.1.0`）；`plugins/pet` 已从套件移除。发布元数据见 `docs/PUBLISHING.md` §4.14。
+- 已发布：npm `dsh-companion-suite@0.3.4`（`latest=0.3.4`，publishedAt `2027-01-01T15:37:44.183Z`），tarball 792,958 B，SHA256 `82576dc40a023444c21d1e8dcce4e1065b72583dc3a96530fe2080edb12394b2`；GitHub Release `v0.3.4`（id `506614324`，`https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.3.4`）。
+- 根包与 `cloudmusic`/`daily-progress`/`dfy-voice`/`whale-memory`/`whale-town-viewer` 子包升 `0.3.4`（`plugins/dialogue` 保持 `0.1.0`）；`plugins/pet` 已从套件移除。测试：root 78/78、cloudmusic 167/167、listen 22/22、autospeak 17/17、extras 3/3、licenses 22 包；`verify-pack` 通过（113 文件，解包 1841.6 KiB）；`verify-release-gate` 13 项全 PASS。全新 DSH_HOME 公共 npm 隔离验收 `ok=true`；本机 profile 已切回 npm `0.3.4` 并保留定制 `@takboo/dsh-coopanion`。完整记录见 `docs/PUBLISHING.md` §4.14。
 
 本项目遵循语义化版本。**0.2.5（2026-12-31）已发布到公共 npm（`latest=0.2.5`、发布时间 `2026-12-31T15:13:34.263Z`）并创建 GitHub Release [`v0.2.5`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.2.5)；实际 registry 元数据、隔离验收与本机同步结果见 `docs/PUBLISHING.md` §4.10。** 上一个已发布版本是 `0.2.4`（2026-12-31，见 §4.9）、更早为 `0.2.3`（2026-12-31，见 §4.8）、`0.2.2`（2026-12-31，见 §4.7）、`0.2.1`（2026-12-31，含可选的圣诞装与防误触鼠标盾牌独立附件，见 §4.6）、`0.2.0`（2026-12-30）、`0.1.2`（2026-12-30）、`0.1.1`（2026-12-28）、`0.1.0`（2026-12-27）。npm 上每个已发布版本的 tarball 都是不可变快照（内含发布时的 README/CHANGELOG 文字）；发布后的状态说明只追加到仓库文档提交，不改写已发布 tag 或 npm 快照。
 

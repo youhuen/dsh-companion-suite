@@ -2,7 +2,7 @@
 
 `dsh-companion-suite@0.3.4` 是一个面向 **DeepSeek Harness（DSH）** 的整合套件：把桌边对话、网易云音乐陪听、语音桥接与自动朗读、四层记忆宿主桥、鲸镇观景台、工作区共享进度卡，以及可选的桌宠语音静音闸门补丁，整理成**一个可安装、可卸载、可复现的包**。
 
-> **当前状态：`dsh-companion-suite@0.3.4`（2027-01-01 修复版）**：移除套件内置且不完整的 `plugins/pet` 宠物，不再停用或覆盖 `@takboo/dsh-coopanion` 宿主行，桌宠由使用者自己在 profile 中安装的原版/定制 Coopanion 提供，市场更新套件不会再顶掉它；`cordis.patch.yml` 不再插入 `companion-suite-pet`，根依赖不再携带 `@takboo/dsh-coopanion` 与 `zod`。陪听事件改为明确要求：每首歌先用 `web_search` / `web_fetch` 查歌曲、歌手、歌词或背景，并看网友评论，再结合自己的立场和感受多聊几句，不只报歌名和进度；查不到如实说明，不编造。0.3.0–0.3.3 因桌宠覆盖/回归问题已停止推荐使用（npm deprecated）。0.3.3 的握手修复与 0.3.2 陪听 `role: 'user'` 修复保留在相应历史版本说明中。
+> **当前状态：`dsh-companion-suite@0.3.4`（2027-01-01 修复版，已发布到公共 npm `latest=0.3.4`）**：移除套件内置且不完整的 `plugins/pet` 宠物，不再停用或覆盖 `@takboo/dsh-coopanion` 宿主行，桌宠由使用者自己在 profile 中安装的原版/定制 Coopanion 提供，市场更新套件不会再顶掉它；`cordis.patch.yml` 不再插入 `companion-suite-pet`，根依赖不再携带 `@takboo/dsh-coopanion` 与 `zod`。陪听事件改为明确要求：每首歌先用 `web_search` / `web_fetch` 查歌曲、歌手、歌词或背景，并看网友评论，再结合自己的立场和感受多聊几句，不只报歌名和进度；查不到如实说明，不编造。0.3.0–0.3.3 因桌宠覆盖/回归问题已停止推荐使用（npm deprecated、GitHub Release 标为 pre-release 并附弃用警告）；0.3.3 的握手修复与 0.3.2 陪听 `role: 'user'` 修复保留在相应历史版本说明中。
 
 ## 写在前面（个人自用）
 
