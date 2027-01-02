@@ -1,6 +1,6 @@
 # 变更记录 · dsh-companion-suite
 
-本项目遵循语义化版本。**0.3.5（2027-01-02）已撤回**（npm latest 回退 0.3.4、0.3.5 deprecated，GitHub Release/tag 已删除），原因：首块 TTS 变慢 + 开场白兜底行为不达伙伴预期。**0.3.6 为当前版本（2027-01-02，已通过伙伴审核）**：包含 0.3.5 的陪听续播反馈与安装体检/试听面板，并修复：按住语音键打断后松开不再补读（安静结束）、GPT-SoVITS 健康检查超时不再重复拉起引擎（端口复用 + 锁文件）。
+本项目遵循语义化版本。**0.3.5（2027-01-02）已撤回**（npm latest 回退 0.3.4、0.3.5 deprecated，GitHub Release/tag 已删除），原因：首块 TTS 变慢 + 开场白兜底行为不达伙伴预期。**0.3.6 为当前版本（2027-01-02，已通过伙伴审核并发布到公共 npm 与 GitHub Release）**：包含 0.3.5 的陪听续播反馈与安装体检/试听面板，并修复：按住语音键打断后松开不再补读（安静结束）、GPT-SoVITS 健康检查超时不再重复拉起引擎（端口复用 + 锁文件）。
 
 ## [0.3.6] — 2027-01-02 · 打断不补读 + TTS 引擎端口复用（含 0.3.5 功能，已通过伙伴审核）
 
@@ -13,7 +13,9 @@
 - 版本升 0.3.6（根 + cloudmusic/daily-progress/dfy-voice/whale-memory/whale-town-viewer/setup 共 7 包；dialogue 仍 0.1.0）。
 
 ### 发布状态
-- **已通过伙伴审核，按发布流程发布到公共 npm 与 GitHub Release**（元数据与验收记录见 `docs/PUBLISHING.md` §4.16）。
+- 已发布到公共 npm：`dsh-companion-suite@0.3.6`（`latest=0.3.6`，publishedAt `2027-01-02T09:06:27.744Z`，tarball 1,147,697 B，SHA256 `735b3788…`，SHA1 `325c26f1…`）与 GitHub Release [`v0.3.6`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.3.6)（id `507424905`，published `2027-01-02T09:05:01Z`）。
+- 发布提交：本地 `364082c`、本地 annotated tag `v0.3.6`（对象 `32cdba45…`）；GitHub `main` 发布提交 `ff5740fa…`（tree `4f5c4953…` 与本地 tree 一致）、远端 tag 对象 `cd1d4140…`。附件 `voice-openers-0.3.5.zip`（321,007 B，SHA256 `a7e9f636…`）已上传。
+- 公共 npm 全新 `DSH_HOME` 隔离验收 `ok=true`（7 个宿主行、无 `plugins/pet`、无 Coopanion 依赖、setup 5 组件、语音包一键下载与试听、健康/状态路由全部通过；首次下载遇 GitHub 连接瞬断，重试后通过）。本机已切到 npm 0.3.6（保留定制 Coopanion），health-check 全 PASS。详细记录见 `docs/PUBLISHING.md` §4.16。0.3.5 的 npm 弃用说明已更新为指向 0.3.6。
 
 ## [0.3.5] — 2027-01-02 · 暂停续播反馈与安装体检/试听面板
 
