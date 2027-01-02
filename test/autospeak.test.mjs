@@ -4,7 +4,17 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import http from 'node:http'
-import { buildTtsRequestBody, createAutoSpeak, extractPetSaySpeech, splitForSpeech } from '../plugins/dfy-voice/autospeak.js'
+import {
+  buildTtsRequestBody,
+  createAutoSpeak,
+  extractPetSaySpeech,
+  isProcessAlive,
+  readEngineLock,
+  releaseEngineLock,
+  splitForSpeech,
+  tryAcquireEngineLock,
+  writeEngineLock,
+} from '../plugins/dfy-voice/autospeak.js'
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
@@ -499,28 +509,25 @@ test('targetCwd：只朗读目标工作区的根会话，其他工作区的传�
   }
 })
 
-test('静音暂存恢复：按住语音输入取消未出声的合成，松开后重新合成并只播放一次', async () => {
+test('静音打断：按住语音输入取消合成，松开后不补读、安静结束', async () => {
   let probeMuted = false
   const server = await startMuteServer(() => probeMuted)
   const spoken = []
   const plays = []
   const deps = {
     synthesize: async (t, signal) => {
-      const n = spoken.length + 1
       spoken.push(t)
-      if (n === 1) {
-        await new Promise((resolve, reject) => {
-          const timer = setTimeout(resolve, 1000)
-          const onAbort = () => {
-            clearTimeout(timer)
-            reject(new Error('aborted'))
-          }
-          if (signal?.aborted) return onAbort()
-          signal?.addEventListener('abort', onAbort, { once: true })
-        })
-      }
+      await new Promise((resolve, reject) => {
+        const timer = setTimeout(resolve, 1000)
+        const onAbort = () => {
+          clearTimeout(timer)
+          reject(new Error('aborted'))
+        }
+        if (signal?.aborted) return onAbort()
+        signal?.addEventListener('abort', onAbort, { once: true })
+      })
       if (signal?.aborted) throw new Error('aborted')
-      return { file: `C:\\fake\\mute-${n}.wav`, ms: 1, rvcOk: true }
+      return { file: `C:\\fake\\mute-${spoken.length}.wav`, ms: 1, rvcOk: true }
     },
     playFile: async (file) => {
       plays.push(file)
@@ -529,23 +536,24 @@ test('静音暂存恢复：按住语音输入取消未出声的合成，松开�
   }
   const rig = makeRig({ acfg: { muteProbeUrl: server.url }, deps })
   try {
-    emitTurn(rig.auto, '这句话先憋着，松开再读。', 1)
+    emitTurn(rig.auto, '这句话先憋着，按了语音键就作废。', 1)
     await waitFor(() => spoken.length === 1, 2000, rig.log())
     probeMuted = true
-    await waitFor(() => rig.log().includes('暂存被静音中断的朗读 条数=1'), 2000, rig.log())
+    await waitFor(() => rig.log().includes('桌宠按住语音输入，暂时静音自动朗读'), 2000, rig.log())
     assert.equal(plays.length, 0)
     probeMuted = false
-    await waitFor(() => plays.length === 1 && rig.log().includes('播放结束 exit=0'), 3000, rig.log())
-    assert.deepEqual(spoken, ['这句话先憋着，松开再读。', '这句话先憋着，松开再读。'])
-    assert.deepEqual(plays, ['C:\\fake\\mute-2.wav'])
-    assert.match(rig.log(), /恢复被静音中断的朗读 队列长度=1/)
+    await sleep(350)
+    assert.equal(spoken.length, 1)
+    assert.equal(plays.length, 0)
+    assert.match(rig.log(), /松开语音输入，恢复自动朗读（不补读）/)
+    assert.doesNotMatch(rig.log(), /恢复被静音中断的朗读|暂存被静音中断/)
   } finally {
     rig.cleanup()
     await server.close()
   }
 })
 
-test('静音暂存期间目标会话来了新消息：松开后也不补读旧句', async () => {
+test('静音打断期间目标会话来了新消息：松开后也不补读旧句', async () => {
   let probeMuted = false
   const server = await startMuteServer(() => probeMuted)
   const spoken = []
@@ -576,7 +584,7 @@ test('静音暂存期间目标会话来了新消息：松开后也不补读旧�
     emitTurn(rig.auto, '旧句先憋着，等会儿说。', 1)
     await waitFor(() => spoken.length === 1, 2000, rig.log())
     probeMuted = true
-    await waitFor(() => rig.log().includes('暂存被静音中断的朗读 条数=1'), 2000, rig.log())
+    await waitFor(() => rig.log().includes('桌宠按住语音输入，暂时静音自动朗读'), 2000, rig.log())
     rig.auto.onSessionEvent(session, { type: 'user/message', data: {} })
     probeMuted = false
     await sleep(350)
@@ -739,5 +747,117 @@ test('bufferAllChunks：等所有分块合成完，合并成一个 WAV 一次播
   } finally {
     rig.cleanup()
     fs.rmSync(tmp, { recursive: true, force: true })
+  }
+})
+
+test('开场句最多只播一次：配两条也只播第一条一遍，正文合成慢时安静等待不循环', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'autospeak-opener-once-'))
+  const opener1 = path.join(dir, 'opener-1.wav')
+  const opener2 = path.join(dir, 'opener-2.wav')
+  fs.writeFileSync(opener1, 'RIFF')
+  fs.writeFileSync(opener2, 'RIFF')
+  const events = []
+  const openerPlays = []
+  const deps = {
+    synthesize: async () => {
+      events.push('synth-start')
+      await sleep(160)
+      events.push('synth-done')
+      return { file: 'C:\\fake\\slow-chunk.wav', ms: 1, rvcOk: true }
+    },
+    playFile: async (file) => {
+      if (file === opener1 || file === opener2) {
+        openerPlays.push(path.basename(file))
+        events.push(`opener-start-${path.basename(file)}`)
+        await sleep(12)
+        events.push(`opener-end-${path.basename(file)}`)
+        return { ok: true }
+      }
+      events.push('chunk-start')
+      await sleep(10)
+      events.push('chunk-end')
+      return { ok: true }
+    },
+  }
+  const rig = makeRig({ acfg: { firstChunkFallbackMs: 20, fallbackOpeners: [opener1, opener2], firstChunkChars: 24, chunkChars: 60 }, deps })
+  try {
+    emitTurn(rig.auto, '只有一块的回复。', 1)
+    await waitFor(() => rig.log().includes('播放结束 exit=0'), 3000, rig.log())
+    assert.deepEqual(openerPlays, ['opener-1.wav'], '开场句只播第一条一次，不循环也不轮播')
+    assert.ok(events.indexOf('opener-start-opener-1.wav') < events.indexOf('synth-done'))
+    assert.ok(events.indexOf('opener-end-opener-1.wav') < events.indexOf('synth-done'))
+    assert.ok(events.indexOf('chunk-start') > events.indexOf('synth-done'))
+    assert.doesNotMatch(rig.log(), /round=2/)
+    assert.equal(openerPlays.filter((f) => f === 'opener-1.wav').length, 1)
+    assert.equal(openerPlays.filter((f) => f === 'opener-2.wav').length, 0)
+  } finally {
+    rig.cleanup()
+    fs.rmSync(dir, { recursive: true, force: true })
+  }
+})
+
+test('静音打断已开始播放：松开后安静结束，不补读', async () => {
+  let probeMuted = false
+  const server = await startMuteServer(() => probeMuted)
+  const spoken = []
+  const plays = []
+  const deps = {
+    synthesize: async (text) => {
+      spoken.push(text)
+      return { file: `C:\\fake\\resume-${spoken.length}.wav`, ms: 1, rvcOk: true }
+    },
+    playFile: async (file) => {
+      plays.push(file)
+      if (plays.length === 1) return new Promise(() => {})
+      return { ok: true }
+    },
+  }
+  const rig = makeRig({ acfg: { muteProbeUrl: server.url }, deps })
+  try {
+    emitTurn(rig.auto, '这轮被打断就安静结束，不补读。', 1)
+    await waitFor(() => plays.length === 1 && rig.log().includes('播放开始'), 2000, rig.log())
+    probeMuted = true
+    await waitFor(() => rig.log().includes('打断当前播放（按住语音输入）'), 2000, rig.log())
+    assert.equal(plays.length, 1)
+    probeMuted = false
+    await sleep(350)
+    assert.equal(plays.length, 1)
+    assert.equal(spoken.length, 1)
+    assert.match(rig.log(), /松开语音输入，恢复自动朗读（不补读）/)
+    assert.doesNotMatch(rig.log(), /恢复被静音中断的朗读|暂存被静音中断/)
+  } finally {
+    rig.cleanup()
+    await server.close()
+  }
+})
+
+test('引擎单实例锁：活进程持锁时拒绝，死进程或过期锁可接管并释放', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'autospeak-lock-'))
+  const lockFile = path.join(dir, 'gpt-sovits.lock')
+  try {
+    const first = tryAcquireEngineLock(lockFile, process.pid)
+    assert.equal(first.acquired, true)
+    assert.equal(readEngineLock(lockFile).pid, process.pid)
+    assert.equal(isProcessAlive(process.pid), true)
+
+    const second = tryAcquireEngineLock(lockFile, 999999)
+    assert.equal(second.acquired, false)
+    assert.equal(second.owner, process.pid)
+
+    writeEngineLock(lockFile, 999999)
+    assert.equal(isProcessAlive(999999), false)
+    const third = tryAcquireEngineLock(lockFile, process.pid)
+    assert.equal(third.acquired, true)
+    releaseEngineLock(lockFile, 999999)
+    assert.equal(fs.existsSync(lockFile), true)
+    releaseEngineLock(lockFile, process.pid)
+    assert.equal(fs.existsSync(lockFile), false)
+
+    fs.writeFileSync(lockFile, JSON.stringify({ pid: process.pid, startedAt: Date.now() - 11 * 60 * 1000 }))
+    const fourth = tryAcquireEngineLock(lockFile, 123456)
+    assert.equal(fourth.acquired, true)
+    assert.equal(readEngineLock(lockFile).pid, 123456)
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true })
   }
 })

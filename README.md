@@ -1,8 +1,8 @@
 # 桌边陪伴套件 · dsh-companion-suite
 
-`dsh-companion-suite@0.3.5` 是一个面向 **DeepSeek Harness（DSH）** 的整合套件：把桌边对话、网易云音乐陪听、语音桥接与自动朗读、四层记忆宿主桥、鲸镇观景台、工作区共享进度卡、安装体检面板，以及可选的桌宠语音静音闸门补丁，整理成**一个可安装、可卸载、可复现的包**。
+`dsh-companion-suite@0.3.6` 是一个面向 **DeepSeek Harness（DSH）** 的整合套件：把桌边对话、网易云音乐陪听、语音桥接与自动朗读、四层记忆宿主桥、鲸镇观景台、工作区共享进度卡、安装体检面板，以及可选的桌宠语音静音闸门补丁，整理成**一个可安装、可卸载、可复现的包**。
 
-> **当前状态：`dsh-companion-suite@0.3.5`（2027-01-02，已发布到公共 npm `latest=0.3.5`）**：在 0.3.4 不覆盖独立 `@takboo/dsh-coopanion` 的基础上，陪听新增「暂停几秒后继续播放」的续播语音反馈（约 1 秒以上停顿、进度连续、30 秒冷却，不刷屏）；新增套件详情页的「运行环境与语音试听」面板：列出内置、可下载与外部依赖，缺的素材可一键下载并校验 SHA256，可试听内置示例语音；内置两条预合成开场语音 `opener-1/2.wav`（yu01 音色，仅作试听/兜底，不作为模型分发）。大型引擎/模型/宠物本体仍不随 npm 包附带：本页面提供真实体检与来源说明，自备组件与上游许可详见 `docs/SOURCES.md`；套件仍不捆绑、不覆盖 `@takboo/dsh-coopanion`。
+> **当前状态：`dsh-companion-suite@0.3.6`（2027-01-02，已通过伙伴审核并发布）**：包含 0.3.5 的陪听「暂停几秒后继续播放」续播反馈与套件详情页「运行环境与语音试听」面板（缺的示例语音可一键下载并校验 SHA256，可试听内置示例语音），并修复了 0.3.5 在实机暴露的问题：按住语音键打断后松开不再补读（安静结束）；GPT-SoVITS 健康检查超时不再重复拉起引擎（端口复用 + PID 锁文件），避免重复加载模型抢占 GPU；自动朗读开场白兜底默认关闭。0.3.5 已撤回，升级请用 0.3.6。大型引擎/模型/宠物本体仍不随 npm 包附带：面板提供真实体检与来源说明，自备组件与上游许可详见 `docs/SOURCES.md`；套件仍不捆绑、不覆盖 `@takboo/dsh-coopanion`。
 
 ## 写在前面（个人自用）
 
@@ -40,11 +40,11 @@
 要求：DSH `>=0.3.0-rc.4 <0.4.0`（`engines.dsh`；本次未改），Node.js `>=22.19`，pnpm 由 DSH 管理。套件已在 DSH `0.4.0-rc.2` 上做过隔离兼容验收。推荐从公共 npm 安装（显式写版本号）；也可用本地 tarball 离线安装：
 
 ```powershell
-# 从 npm 安装 0.3.5（刚发布 24 小时内请显式写版本号）
-dsh plugin --profile <你的profile> add dsh-companion-suite@0.3.5
+# 从 npm 安装 0.3.6（刚发布 24 小时内请显式写版本号）
+dsh plugin --profile <你的profile> add dsh-companion-suite@0.3.6
 
 # 或从仓库的本地 tarball 离线安装
-dsh plugin --profile <测试用新profile> add <套件目录>\dist\dsh-companion-suite-0.3.5.tgz
+dsh plugin --profile <测试用新profile> add <套件目录>\dist\dsh-companion-suite-0.3.6.tgz
 ```
 
 - **先在测试 profile 验证**，不要拿正在用的 `desktop` 当小白鼠；我们的预检也不动你的日常 profile。

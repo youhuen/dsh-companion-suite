@@ -16,7 +16,7 @@ export const inject = ['webServer']
 const NS = '/api/companion-suite-setup'
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const ASSETS = path.join(HERE, 'assets')
-const VOICE_ZIP_URL = 'https://github.com/youhuen/dsh-companion-suite/releases/download/v0.3.5/voice-openers-0.3.5.zip'
+const VOICE_ZIP_URL = 'https://github.com/youhuen/dsh-companion-suite/releases/download/v0.3.6/voice-openers-0.3.5.zip'
 const VOICE_ZIP_SHA256 = 'a7e9f6369993ae7541eaafcbd323db608967c720ed0c30c6cd6bef90997f53fd'
 const VOICE_ZIP_SIZE = 321007
 

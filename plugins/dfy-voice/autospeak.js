@@ -10,6 +10,7 @@ import fs from 'node:fs'
 import fsp from 'node:fs/promises'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
+import { connect } from 'node:net'
 
 // 本机播放只用 Windows 自带的 PowerShell SoundPlayer；其它平台上自动朗读
 // 仍可生成音频文件，但播放会返回“不支持”，不会让插件崩溃。
@@ -18,6 +19,73 @@ const SOUND_SCRIPT =
   "$ErrorActionPreference='Stop'; $p=New-Object System.Media.SoundPlayer $env:DFY_AUDIO_PATH; $p.PlaySync(); Write-Output 'SOUNDPLAYER_OK'"
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+
+// ------------------------------------------------------------ 引擎单实例锁
+// 只放行一个进程启动 GPT-SoVITS：锁文件里记着持锁 PID；进程还活着就等待它拉起
+// 服务，进程已退出或锁过期才接管。只负责启动防重，不改变任何推理/音频参数。
+export function isProcessAlive(pid) {
+  const n = Number(pid)
+  if (!Number.isInteger(n) || n <= 0) return false
+  try {
+    process.kill(n, 0)
+    return true
+  } catch (e) {
+    return e?.code === 'EPERM'
+  }
+}
+
+export function readEngineLock(lockFile) {
+  try {
+    const j = JSON.parse(fs.readFileSync(lockFile, 'utf8'))
+    return j && typeof j === 'object' ? j : null
+  } catch {
+    return null
+  }
+}
+
+export function writeEngineLock(lockFile, pid) {
+  try {
+    fs.mkdirSync(path.dirname(lockFile), { recursive: true })
+    fs.writeFileSync(lockFile, JSON.stringify({ pid: Number(pid), startedAt: Date.now() }), 'utf8')
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function tryAcquireEngineLock(lockFile, ownerPid, staleMs = 10 * 60 * 1000) {
+  const payload = JSON.stringify({ pid: Number(ownerPid), startedAt: Date.now() })
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      fs.mkdirSync(path.dirname(lockFile), { recursive: true })
+      fs.writeFileSync(lockFile, payload, { encoding: 'utf8', flag: 'wx' })
+      return { acquired: true, owner: Number(ownerPid) }
+    } catch (e) {
+      if (e?.code !== 'EEXIST') return { acquired: false, error: e?.message ?? String(e) }
+    }
+    const cur = readEngineLock(lockFile)
+    const stale = !cur || !isProcessAlive(cur.pid) || (Number.isFinite(cur.startedAt) && Date.now() - cur.startedAt > staleMs)
+    if (stale) {
+      try {
+        fs.rmSync(lockFile, { force: true })
+      } catch {
+        /* 忽略清理失败 */
+      }
+      continue
+    }
+    return { acquired: false, owner: Number(cur.pid) }
+  }
+  return { acquired: false }
+}
+
+export function releaseEngineLock(lockFile, ownerPid) {
+  try {
+    const cur = readEngineLock(lockFile)
+    if (cur && Number(cur.pid) === Number(ownerPid)) fs.rmSync(lockFile, { force: true })
+  } catch {
+    /* 忽略清理失败 */
+  }
+}
 
 function stamp() {
   const d = new Date()
@@ -385,6 +453,7 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
   const logFile = path.join(cfg.outDir, 'auto-speak.log')
   const ttsBase = String(acfg.ttsUrl || 'http://127.0.0.1:9882').replace(/\/+$/, '')
   const rvcBase = String(cfg.serviceUrl || 'http://127.0.0.1:7801').replace(/\/+$/, '')
+  const ttsLockFile = path.join(cfg.outDir, 'gpt-sovits.lock')
   const maxChars = Number(acfg.maxChars || 1200)
   const ttsLogDir = acfg.ttsLogDir || path.join(cfg.outDir, 'tts-logs')
   const streamChunks = acfg.streamChunks !== false
@@ -438,8 +507,6 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
   let activeSynthAbort = null
   let prewarmTimer = null
   const queue = []
-  // 按住语音输入时暂时取消但尚未出声的条目：松开后补读，期间来了新消息则作废。
-  const pausedByMute = []
   let activeItem = null
   let activePlayedAny = false
   const pendingBySession = new Map()
@@ -466,11 +533,73 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
     }
   }
 
+  const ttsPortOpen = (host, port) =>
+    new Promise((resolve) => {
+      const socket = connect({ host, port })
+      const finish = (open) => {
+        socket.removeAllListeners()
+        socket.destroy()
+        resolve(open)
+      }
+      socket.setTimeout(800, () => finish(false))
+      socket.once('connect', () => finish(true))
+      socket.once('error', () => finish(false))
+    })
+
   const ensureTts = async (signal) => {
     if (await ttsHealthy(signal)) return
     if (ttsStarting) return ttsStarting
     ttsStarting = (async () => {
       if (disposed) throw new Error('插件已卸载')
+      const u = new URL(ttsBase)
+      const host = u.hostname || '127.0.0.1'
+      const port = Number(u.port || 9882)
+      // TTS 单 worker 在合成时事件循环会被阻塞，/docs 可能暂时超时；只要端口已被
+      // 占用就复用已有进程等待恢复，避免重载插件时再加载一份模型抢显存/端口。
+      if (await ttsPortOpen(host, port)) {
+        alog(`SYS 检测到 GPT-SoVITS 已在运行（port=${port}，可能正忙），复用已有进程`)
+        const reuseDeadline = Date.now() + Number(acfg.startupTimeoutMs || 120000)
+        while (Date.now() < reuseDeadline) {
+          if (disposed) throw new Error('插件已卸载')
+          if (signal?.aborted) throw new Error('aborted')
+          if (await ttsHealthy(signal)) {
+            alog('SYS GPT-SoVITS 就绪（复用已有进程）')
+            return
+          }
+          await sleep(1500)
+        }
+        throw new Error('GPT-SoVITS 端口被占用但服务未就绪')
+      }
+      // 端口还没开时再查 PID 锁：可能另一个进程正处在启动/加载模型阶段。
+      const startDeadline = Date.now() + Number(acfg.startupTimeoutMs || 120000)
+      let lockOwner = 0
+      for (;;) {
+        const lock = tryAcquireEngineLock(ttsLockFile, process.pid)
+        if (lock.acquired) {
+          lockOwner = process.pid
+          break
+        }
+        const owner = Number(lock.owner || 0)
+        if (owner && owner !== process.pid && isProcessAlive(owner)) {
+          alog(`SYS 检测到其他进程正在启动/管理 GPT-SoVITS（pid=${owner}），等待其就绪`)
+          while (Date.now() < startDeadline) {
+            if (disposed) throw new Error('插件已卸载')
+            if (signal?.aborted) throw new Error('aborted')
+            if (await ttsHealthy(signal)) {
+              alog('SYS GPT-SoVITS 就绪（复用已有进程）')
+              return
+            }
+            await sleep(1500)
+          }
+          throw new Error('GPT-SoVITS 单实例锁被其他进程持有且等待超时')
+        }
+        if (owner === process.pid) {
+          releaseEngineLock(ttsLockFile, process.pid)
+          if (Date.now() < startDeadline) continue
+        }
+        if (Date.now() >= startDeadline) throw new Error('无法获取 GPT-SoVITS 单实例锁')
+        await sleep(200)
+      }
       const pythonExe = String(acfg.pythonExe || '')
       const apiDir = String(acfg.apiDir || '')
       const apiScript = path.join(apiDir, 'api_v2.py')
@@ -483,12 +612,14 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
       const errLog = path.join(ttsLogDir, `auto-tts-${stamp()}.err.log`)
       const outFd = fs.openSync(outLog, 'a')
       const errFd = fs.openSync(errLog, 'a')
-      const u = new URL(ttsBase)
       const args = ['-s', '-X', 'utf8', '-u', 'api_v2.py', '-a', u.hostname || '127.0.0.1', '-p', String(u.port || 9882), '-c', ttsConfig]
       let child
       let spawnError = null
+      let spawnedPid = 0
       try {
         child = spawn(pythonExe, args, { cwd: apiDir, detached: true, windowsHide: true, stdio: ['ignore', outFd, errFd] })
+        spawnedPid = Number(child?.pid || 0)
+        if (spawnedPid) writeEngineLock(ttsLockFile, spawnedPid)
         child.on('error', (e) => {
           spawnError = e
         })
@@ -502,17 +633,26 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
         }
       }
       alog(`SYS 拉起 GPT-SoVITS pid=${child?.pid ?? '?'} port=${u.port || 9882}`)
-      const deadline = Date.now() + Number(acfg.startupTimeoutMs || 120000)
-      while (Date.now() < deadline) {
-        if (disposed) throw new Error('插件已卸载')
-        if (spawnError) throw new Error(`GPT-SoVITS 启动失败：${spawnError.message}`)
-        if (await ttsHealthy()) {
-          alog('SYS GPT-SoVITS 就绪')
-          return
+      const deadline = startDeadline
+      try {
+        while (Date.now() < deadline) {
+          if (disposed) throw new Error('插件已卸载')
+          if (signal?.aborted) throw new Error('aborted')
+          if (spawnError) throw new Error(`GPT-SoVITS 启动失败：${spawnError.message}`)
+          if (await ttsHealthy()) {
+            alog('SYS GPT-SoVITS 就绪')
+            return
+          }
+          await sleep(1500)
         }
-        await sleep(1500)
+        throw new Error(`GPT-SoVITS 启动超时（看 ${errLog}）`)
+      } catch (e) {
+        if (spawnedPid) releaseEngineLock(ttsLockFile, spawnedPid)
+        else if (lockOwner === process.pid) releaseEngineLock(ttsLockFile, process.pid)
+        throw e
+      } finally {
+        if (lockOwner === process.pid) releaseEngineLock(ttsLockFile, process.pid)
       }
-      throw new Error(`GPT-SoVITS 启动超时（看 ${errLog}）`)
     })()
     try {
       return await ttsStarting
@@ -791,14 +931,11 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
           const early = await Promise.race([firstGate, timeout])
           if (early === null && !firstSettled && !isCancelled()) {
             alog(`首块超时兜底 ${label} waitMs=${firstChunkFallbackMs} openers=${fallbackOpeners.length}`)
-            let oi = 0
-            while (!firstSettled && !isCancelled()) {
-              const opener = fallbackOpeners[oi % fallbackOpeners.length]
-              oi += 1
-              if (!fs.existsSync(opener)) {
-                alog(`兜底开场句不存在 ${opener}`)
-                break
-              }
+            // 开场句最多只播一次（只使用列表里第一条）；正文没合成完时安静等待，不再循环。
+            const opener = fallbackOpeners[0]
+            if (!fs.existsSync(opener)) {
+              alog(`兜底开场句不存在 ${opener}`)
+            } else if (!firstSettled && !isCancelled()) {
               if (!firstPlayStarted) {
                 alog(`播放开始 ${label} file=${path.basename(opener)}`)
                 firstPlayStarted = true
@@ -806,7 +943,7 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
                 const firstMs = item.capturedAt ? Date.now() - item.capturedAt : 0
                 alog(`首声延迟 ${label} ms=${firstMs} chunk=0/${total}`)
               }
-              alog(`播放兜底开场句 ${label} file=${path.basename(opener)} round=${oi}`)
+              alog(`播放兜底开场句 ${label} file=${path.basename(opener)}`)
               activePlayedAny = true
               let p
               try {
@@ -817,16 +954,13 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
               if (p.cancelled) {
                 alog(`播放被打断 ${label}`)
                 interrupted = true
-                break
-              }
-              if (p.ok) {
+              } else if (p.ok) {
                 playedAny = true
                 lastChunkEndAt = Date.now()
                 alog(`兜底开场句播放结束 ${label} file=${path.basename(opener)} exit=0`)
               } else {
                 lastError = `兜底播放失败 exit=${p.code ?? '?'} ${p.error ?? p.signal ?? ''}`
                 alog(`兜底开场句播放失败 ${label}：exit=${p.code ?? '?'} ${p.error ?? p.signal ?? ''}`)
-                break
               }
             }
             if (interrupted) {
@@ -903,17 +1037,7 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
     }
   }
 
-  const interrupt = (reason = '用户新消息', opts = {}) => {
-    if (opts.preserveForMute) {
-      pausedByMute.length = 0
-      if (activeItem && !activePlayedAny) pausedByMute.push(activeItem)
-      for (const item of queue) {
-        if (item.generation === generation) pausedByMute.push(item)
-      }
-      if (pausedByMute.length) alog(`暂存被静音中断的朗读 条数=${pausedByMute.length}`)
-    } else {
-      pausedByMute.length = 0
-    }
+  const interrupt = (reason = '用户新消息') => {
     generation += 1
     if (queue.length) {
       queue.length = 0
@@ -944,17 +1068,10 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
     muted = next
     if (next) {
       alog('桌宠按住语音输入，暂时静音自动朗读')
-      interrupt('按住语音输入', { preserveForMute: true })
+      interrupt('按住语音输入')
     } else {
-      alog('桌宠松开语音输入，恢复自动朗读')
-      if (pausedByMute.length && !disposed) {
-        const resume = pausedByMute.splice(0)
-        for (const item of resume) {
-          queue.push({ ...item, generation, capturedAt: Date.now() })
-        }
-        alog(`恢复被静音中断的朗读 队列长度=${queue.length}`)
-        pump()
-      }
+      // 打断后松开就安静结束，不补读（伙伴拍板 2027-01-02）。
+      alog('桌宠松开语音输入，恢复自动朗读（不补读）')
     }
   }
   const pollMute = async () => {
@@ -1002,7 +1119,6 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
         pendingBySession.delete(sid)
         pendingPetSay.clear()
         spokenBubblesBySession.delete(sid)
-        pausedByMute.length = 0
         interrupt('用户发了新消息')
         return
       }
@@ -1010,7 +1126,6 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
         pendingBySession.delete(sid)
         pendingPetSay.clear()
         spokenBubblesBySession.delete(sid)
-        pausedByMute.length = 0
         return
       }
       if (event.type === 'tool/call') {
@@ -1121,7 +1236,6 @@ export function createAutoSpeak({ cfg, ensureRvc, deps = {} }) {
     if (muteTimer) clearInterval(muteTimer)
     if (prewarmTimer) clearTimeout(prewarmTimer)
     queue.length = 0
-    pausedByMute.length = 0
     activeItem = null
     pendingBySession.clear()
     pendingPetSay.clear()

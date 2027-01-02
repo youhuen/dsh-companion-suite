@@ -1,6 +1,19 @@
 # 变更记录 · dsh-companion-suite
 
-本项目遵循语义化版本。**0.3.5（2027-01-02）为当前版本**：陪听新增暂停后续播语音反馈；新增套件设置页「运行环境与语音试听」面板（体检、缺失示例语音包一键下载、内置语音试听）；新增 `plugins/setup` 宿主行（共 7 个），套件仍不捆绑或覆盖 `@takboo/dsh-coopanion`。详细发布元数据见 `docs/PUBLISHING.md` §4.15。
+本项目遵循语义化版本。**0.3.5（2027-01-02）已撤回**（npm latest 回退 0.3.4、0.3.5 deprecated，GitHub Release/tag 已删除），原因：首块 TTS 变慢 + 开场白兜底行为不达伙伴预期。**0.3.6 为当前版本（2027-01-02，已通过伙伴审核）**：包含 0.3.5 的陪听续播反馈与安装体检/试听面板，并修复：按住语音键打断后松开不再补读（安静结束）、GPT-SoVITS 健康检查超时不再重复拉起引擎（端口复用 + 锁文件）。
+
+## [0.3.6] — 2027-01-02 · 打断不补读 + TTS 引擎端口复用（含 0.3.5 功能，已通过伙伴审核）
+
+### 变更
+- `plugins/dfy-voice/autospeak.js`：按住语音键打断当前朗读后，松开**不再从头补读**，安静结束；`interrupt()` 去掉 `preserveForMute` 分支，`setMuted(false)` 只记录日志。
+- `plugins/dfy-voice/autospeak.js`：`ensureTts()` 健康检查失败时先探测 9882 端口是否已被占用，占用则复用已有 GPT-SoVITS 进程等待就绪，不再重复拉起引擎（修复健康检查超时→重复 spawn→抢 GPU→首块 TTS 变慢的根因）；端口未开时再用 `gpt-sovits.lock`（PID + 锁文件，过期/死进程自动接管）做跨进程单实例守卫。
+- `plugins/setup/index.js`：示例语音包下载地址改为本版本的 GitHub Release 资产（`v0.3.6/voice-openers-0.3.5.zip`），避免使用已撤回的 v0.3.5 链接导致一键下载失效。
+- 完整保留 0.3.5 的陪听续播反馈与「运行环境与语音试听」安装体检面板（见下一节）；0.3.5 的撤回仅因随后发现首块变慢与兜底开场白问题，已在 0.3.6 修复。
+- `test/autospeak.test.mjs`：新增「静音打断安静结束 / 打断期间新消息不补读 / 已开始播放松开后不补读」三项回归与「引擎单实例锁：活进程持锁时拒绝，死进程或过期锁可接管并释放」一项，autospeak 测试 20/20 通过。
+- 版本升 0.3.6（根 + cloudmusic/daily-progress/dfy-voice/whale-memory/whale-town-viewer/setup 共 7 包；dialogue 仍 0.1.0）。
+
+### 发布状态
+- **已通过伙伴审核，按发布流程发布到公共 npm 与 GitHub Release**（元数据与验收记录见 `docs/PUBLISHING.md` §4.16）。
 
 ## [0.3.5] — 2027-01-02 · 暂停续播反馈与安装体检/试听面板
 
@@ -13,7 +26,7 @@
 - `cordis.patch.yml` 新增 `companion-suite-setup` 宿主行；版本升 0.3.5。
 
 ### 发布状态
-- 已发布到公共 npm（`dsh-companion-suite@0.3.5`，`latest=0.3.5`，公共 tarball 已下载核对哈希）与 GitHub Release [`v0.3.5`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.3.5)（published `2027-01-01T16:22:37Z`，北京时间 2027-01-02 00:22）；本地 commit `b01b2b9`，远端发布提交 `cb7e558`。附件 `voice-openers-0.3.5.zip`（321,007 B，SHA256 `a7e9f636…`）已上传。公共 npm 全新 DSH_HOME 隔离验收 `ok=true`（7 个宿主行、setup 面板/路由、一键下载、试听全部通过）；本机已切到 0.3.5 并保留定制 Coopanion，健康检查全 PASS。详细记录见 `docs/PUBLISHING.md` §4.15。
+- **已撤回**：曾发布到公共 npm 与 GitHub Release `v0.3.5`，因首块 TTS 变慢与开场白兜底行为不达伙伴预期，2027-01-02 回退 npm `latest` 到 0.3.4、deprecated 0.3.5 并删除 GitHub Release/tag；其功能（陪听续播反馈、安装体检与试听面板）已包含在 0.3.6。发布与撤回记录见 `docs/PUBLISHING.md` §4.15。
 
 本项目遵循语义化版本。**0.3.3（2027-01-01）已发布到公共 npm（发布时间 `2027-01-01T14:49:28.487Z`）并创建 GitHub Release [`v0.3.3`](https://github.com/youhuen/dsh-companion-suite/releases/tag/v0.3.3)，发布记录见 `docs/PUBLISHING.md` §4.13。该版本及其页面内 `@linxin666/dsh-pet` 说明有误：真实桌宠是独立 `@takboo/dsh-coopanion` 定制包；`@linxin666/dsh-pet` 0.4.37 已于本机移除；0.3.0–0.3.3 均已 deprecated，并被 0.3.4 取代。**
 
